@@ -46,6 +46,9 @@ try{
  const dead=await page.evaluate(()=>[...document.links].filter(a=>a.getAttribute('href').startsWith('#')&&!document.getElementById(a.hash.slice(1))).map(a=>a.href))
  assert.deepEqual(dead,[])
  await page.locator('a[href="#history"]').first().click()
+ await page.locator('a[href="../rounds/"]').click()
+ await page.locator('a[href="../guide/#missions"]').first().click()
+ await page.locator('section#missions').waitFor({state:'attached'})
  await page.locator('a.action').first().click()
  const ready=async()=>{await page.waitForSelector('#world canvas');await page.waitForSelector('#loading',{state:'hidden'})}
  await ready();await shot('play')
