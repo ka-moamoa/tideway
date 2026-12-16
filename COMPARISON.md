@@ -1,6 +1,6 @@
 # Explore the same storm with two plans
 
-## Replay the teaser
+## Try the pump comparison
 
 With an empty plan, choose **Compare → Try Chatham Square**. In the Pin Point study area, the equivalent shortcut is **Try Pin Point**. The Pin Point teaching example near Bond Avenue was selected to make a local change visible. In the exercise, 8 of the 42 footprints within 145 m reach the exposure threshold at hour 17. A powered pump brings that count to zero at that hour. Other hours and nearby streets can still flood. The example provides no basis for siting or sizing a pump.
 

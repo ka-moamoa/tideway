@@ -1,6 +1,6 @@
 # Tideway for Savannah and Pin Point
 
-[Play now](https://ka-moamoa.github.io/tideway/play/) · [Start a campaign](https://ka-moamoa.github.io/tideway/play/#savannah/campaign) · [Preview 2060](https://ka-moamoa.github.io/tideway/play/#savannah/2060) · [Watch both videos](https://ka-moamoa.github.io/tideway/) · [Field guide](https://ka-moamoa.github.io/tideway/guide/)
+[Play now](https://ka-moamoa.github.io/tideway/play/) · [Start a campaign](https://ka-moamoa.github.io/tideway/play/#savannah/campaign) · [Preview 2060](https://ka-moamoa.github.io/tideway/play/#savannah/2060) · [Watch the teaser](https://ka-moamoa.github.io/tideway/#watch/teaser) · [Gameplay tour](https://ka-moamoa.github.io/tideway/#watch/walkthrough) · [Field guide](https://ka-moamoa.github.io/tideway/guide/)
 
 ![Savannah riverfront in Tideway](docs/media/poster.jpg)
 
@@ -11,6 +11,12 @@ Tideway is a workshop game. The flood model is uncalibrated. For real flooding a
 ## Between storms · Historical campaign
 
 Play [Debby and Helene in Savannah](https://ka-moamoa.github.io/tideway/play/#savannah/history/pair) or [Pin Point](https://ka-moamoa.github.io/tideway/play/#pin-point/history/pair), or try [all twelve storms](https://ka-moamoa.github.io/tideway/play/#savannah/history/all). Choose **Campaign → Historical campaign** in the game. Send a crew to a blocked road or local power failure, choose a bus and watch neighborhoods rebuild. Read the [historical game rules, evidence and workshop exercise](HISTORICAL.md). Observed station records drive the water. Incidents, trips and recovery times are illustrative.
+
+Watch the [two-minute gameplay tour](https://ka-moamoa.github.io/tideway/#watch/walkthrough) or share one 40-second chapter at a time. Use **Copy link** in the player to open the same chapter for your group.
+
+1. [Who gets the bus?](https://ka-moamoa.github.io/tideway/#watch/dispatch) A tree blocks the pickup road in Yamacraw. East Park loses power. Which riders can leave early?
+2. [Rewind Debby](https://ka-moamoa.github.io/tideway/#watch/rebuild) Test a rain garden and tree care. Compare the early shuttle with a larger coach, then choose where to send volunteers.
+3. [Helene arrives](https://ka-moamoa.github.io/tideway/#watch/helene) See how unfinished repairs change demand for rides. Try a different decision or switch to Pin Point.
 
 ## Historical storm library
 
@@ -35,7 +41,7 @@ Choose **Missions** beside **Flyover**. Start at Chatham Square, try a blackout 
 1. Choose **Flyover**, rewind the storm and press Play. Drag to pan, Shift-drag or right-drag to orbit and scroll to zoom. On touchscreens drag and pinch. Open **Graphics and effects** to choose the rendering detail, adjust storm effects or enable sound.
 2. Press **/** for a street, address, neighborhood or landmark on the current map. Choose **Community** to focus on a place such as The Harambee House or Pin Point Heritage Museum. Explore the income context and, downtown, the historical lending map. Ask residents which service matters here.
 3. Choose **Impacts** for the hourly peak depth map. Open **Build plan** and choose **Find exposed block** to visit a cluster of exposed footprints. Place a project on land and read the feedback. Local changes can reflect several projects at once. The 12-credit budget covers 13 choices across **Essentials**, **Neighborhood** and **Futures lab**. A flood barrier rotates before placement. A raised road snaps to a nearby road.
-4. Choose **Compare** or press **C**. Drag the divider while scrubbing the storm. With an empty downtown plan, **Compare → Try Chatham Square** loads the teaser example. Check **Access** at several hours and **View breakdown** for unintended changes and water balance.
+4. Choose **Compare** or press **C**. Drag the divider while scrubbing the storm. With an empty downtown plan, **Compare → Try Chatham Square** loads the pump example from the website. Check **Access** at several hours and **View breakdown** for unintended changes and water balance.
 5. Open the storm settings. Choose **10-year rainfall** and compare two rain patterns at the same total. Then run **Debby · WeatherNext 2 Mini** with an individual member. The Debby setting uses recorded coastal water levels. The frequency experiments use synthetic coastal conditions. Both maps include NOAA Atlas 14 estimates for 2-, 5-, 10-, 25-, 50-, 100-, 200-, 500- and 1,000-year point rainfall. In **Explore the odds**, compare 30 years of rolls at 1×, 2× or 4× the annual chance. The exercise leaves storm intensity unchanged.
 6. Try **Community → Stress test** under a blackout or clogged drains. Compare how long the nearest road stays cut. In **Evacuation drill**, test an earlier first wave or extra shuttle seats. The animation represents fictional participants traveling toward a map edge.
 7. Use **Save plan** before closing the tab or changing maps. Reopen the JSON under **Import weather or plan** in the same study area. A map switch may retain a temporary browser draft. Keep a file for a durable copy. Notes and imported rain can travel with the file. Omit personal information. The included downtown example in `examples/first-plan.json` uses one pump and leaves eight credits.
@@ -112,7 +118,7 @@ npm run test:storms
 - Run `node futures.mjs` before building if the campaign rules or solver change. It replays two example cities into `src/futures.json`. The links `#savannah/2060` and `#pin-point/2060` open those albums without using or changing local saves.
 - `src/blocks.js` models civic grants and downtime. `src/evacuation.js` tests fictional pickups on the flood model’s road graph. `src/communityView.js` presents the neighborhood album, with original artwork in `src/portraits.js` and `src/neighborhoods.js`.
 - `src/years.js` models campaign decisions. `src/campaign.js` drives the six rounds. `src/discovery.js` evaluates experiments and `src/journal.js` stores results on the device.
-- The 30-second cinematic teaser and 108-second gameplay tour in `docs/media/` follow East Park from 2030 to 2060 and compare evacuation choices. Both use game footage, original scores and English WebVTT captions. The tour uses a synthetic Kokoro voice. The historical layer carries the noncommercial terms below.
+- The 30-second cinematic teaser, two-minute gameplay tour and three 40-second chapters in `docs/media/` follow Debby and Helene in the historical campaign. Each MP4 has a matching English WebVTT file. The films use game footage, original music and synthesized effects. The tour and chapters use a synthetic Kokoro voice. The historical layer carries the noncommercial terms below.
 
 - `src/missions.js` defines scenarios, site assignments, budgets and star goals. `src/coach.js` supplies free-build feedback. `src/odds.js` draws paired 30-year samples and computes their theoretical probabilities.
 - `src/model.js`, `network.js` and `worker.js` compute the flood grid, interventions and directed road access. See [the current model](MODEL.md), [network](network.md), [model decisions](REVIEW.md) and [earlier numerical audit](HYDROLOGY.md). The audit describes the archived downtown model.

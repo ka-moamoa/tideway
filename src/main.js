@@ -302,7 +302,7 @@ function demo(){
 }
 function compareIntro(){
  return `<p>Drag the divider to see the same storm before and after a project. Move the camera or scrub the timeline to explore both sides together.</p>
- <h3>${pin?"Try a Pin Point pump":"Try the scene from the teaser"}</h3>
+ <h3>${pin?"Try a Pin Point pump":"Try a Chatham Square pump"}</h3>
  <p>Load the coastal storm at hour 17 with one stormwater pump in ${pin?"Pin Point near Bond Avenue":"Chatham Square"}. This starts a new scenario.</p>
  <p class="hint">This teaching example was chosen for a visible change. The pump location and capacity are hypothetical. Try switching off power.</p>
  <button data-act="demo" class="primary">${ic('compare')} Try ${pin?'Pin Point':'Chatham Square'}</button>

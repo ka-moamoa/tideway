@@ -4,7 +4,7 @@
 
 ## How to read a destination
 
-A neighborhood destination frames the part of the neighborhood visible on this map. A camera position does not draw an official boundary or select an area for flood statistics. In particular, the teaser’s 145 m circle at Chatham Square is an illustrative project area. The square itself is much smaller. The catalog keeps the same camera targets as the original flyover for the bridge, cathedral, City Hall, City Market, Eastern Wharf, Forsyth Park, Hutchinson Island, Johnson Square, River Street and Savannah River. These are viewing targets, so a marker can sit away from a public entrance.
+A neighborhood destination frames the part of the neighborhood visible on this map. A camera position does not draw an official boundary or select an area for flood statistics. In particular, the pump comparison’s 145 m circle at Chatham Square is an illustrative project area. The square itself is much smaller. The catalog keeps the same camera targets as the original flyover for the bridge, cathedral, City Hall, City Market, Eastern Wharf, Forsyth Park, Hutchinson Island, Johnson Square, River Street and Savannah River. These are viewing targets, so a marker can sit away from a public entrance.
 
 ## Sources and selection
 

@@ -15,8 +15,8 @@
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="preload" href="./media/poster.jpg" as="image" fetchpriority="high">
   <link rel="preload" href="./fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./launch.css?v=between">
-  <script src="./launch.js?v=2060" defer></script>
+  <link rel="stylesheet" href="./launch.css?v=between2024">
+  <script src="./launch.js?v=between2024" defer></script>
 </head>
 <body>
   <a class="skip" href="#start">Skip to game</a>
@@ -25,6 +25,7 @@
     <symbol id="next" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="triangle" viewBox="0 0 24 24"><path d="M7 4.75a1 1 0 0 1 1.53-.85L20 11.15a1 1 0 0 1 0 1.7L8.53 20.1A1 1 0 0 1 7 19.25z" fill="currentColor"/></symbol>
+    <symbol id="chain" viewBox="0 0 24 24"><path d="M10 8 13.5 4.5a4.25 4.25 0 0 1 6 6L16 14M8 10l-3.5 3.5a4.25 4.25 0 0 0 6 6L14 16M8.5 15.5l7-7" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"/></symbol>
   </svg>
   <main>
     <section class="hero" id="home" aria-labelledby="title">
@@ -34,6 +35,7 @@
       <header class="wrap mast">
         <div class="maker"><svg aria-hidden="true"><use href="#waves"/></svg><span><span>A </span>Ka Moamoa<span> project</span></span></div>
         <nav aria-label="Main navigation">
+          <a href="#chapters">Chapters</a>
           <a href="#compare">Compare</a>
           <a href="#modes">Game modes</a>
           <a href="./guide/">Field guide <svg aria-hidden="true"><use href="#out"/></svg></a>
@@ -49,13 +51,13 @@
           </div>
         </div>
         <div class="reels" role="group" aria-label="Tideway films">
-          <a class="clip" data-film="Cinematic teaser" href="./media/teaser.mp4?v=2060" data-captions="./media/teaser.vtt?v=2060" aria-label="Watch the 30-second cinematic teaser">
-            <span class="still"><img src="./media/storm.jpg?v=2060" alt=""><span><svg aria-hidden="true"><use href="#triangle"/></svg></span></span>
+          <a class="clip" data-film="Cinematic teaser" href="./media/teaser.mp4?v=between2024" data-captions="./media/teaser.vtt?v=between2024" aria-label="Watch the 30-second cinematic teaser for Debby and Helene">
+            <span class="still"><img src="./media/storm.jpg?v=between2024" alt=""><span><svg aria-hidden="true"><use href="#triangle"/></svg></span></span>
             <span class="label">Teaser <time datetime="PT30S">0:30</time></span>
           </a>
-          <a class="clip" data-film="Gameplay tour" href="./media/walkthrough.mp4?v=2060" data-captions="./media/walkthrough.vtt?v=2060" aria-label="Watch the 1 minute 48 second gameplay tour of neighborhood growth and evacuation choices">
-            <span class="still"><img src="./media/tour.jpg?v=2060" alt=""><span><svg aria-hidden="true"><use href="#triangle"/></svg></span></span>
-            <span class="label">Gameplay tour <time datetime="PT108S">1:48</time></span>
+          <a class="clip" data-film="Gameplay tour" href="./media/walkthrough.mp4?v=between2024" data-captions="./media/walkthrough.vtt?v=between2024" aria-label="Watch the 2-minute gameplay tour of evacuations and recovery between Debby and Helene">
+            <span class="still"><img src="./media/tour.jpg?v=between2024" alt=""><span><svg aria-hidden="true"><use href="#triangle"/></svg></span></span>
+            <span class="label">Gameplay tour <time datetime="PT2M">2:00</time></span>
           </a>
         </div>
       </div>
@@ -63,10 +65,53 @@
         <div class="wrap movie-head">
           <button type="button" id="back"><svg aria-hidden="true"><use href="#next"/></svg>Back to Tideway</button>
           <span id="film-title"></span>
+          <button type="button" id="copy-link"><svg aria-hidden="true"><use href="#chain"/></svg><span aria-live="polite">Copy link</span></button>
         </div>
+        <input type="url" id="film-link" aria-label="Select and copy this video link" readonly hidden>
         <video playsinline controls preload="none" aria-labelledby="film-title"></video>
-        <p class="error" role="status" hidden>The video couldn’t play here. <a href="./media/teaser.mp4?v=2060">Open the MP4</a></p>
+        <div class="wrap movie-tools">
+          <a id="download-film" download aria-label="Download MP4">Download MP4</a>
+          <a id="download-cc" download aria-label="Download English captions">Captions</a>
+          <a class="play-story" href="./play/#savannah/history/pair">Play<span> Debby to Helene</span> <svg aria-hidden="true"><use href="#next"/></svg></a>
+        </div>
+        <p class="error" role="status" hidden>The video couldn’t play here. <a href="./media/teaser.mp4?v=between2024">Open the MP4</a></p>
       </section>
+    </section>
+
+    <section id="chapters" class="local chapters" aria-labelledby="stories">
+      <div class="wrap">
+        <div>
+          <h2 id="stories">Between storms</h2>
+          <p>Debby hits Savannah. Helene follows 52 days later. Watch the historical campaign in three short chapters, then try your own plan.</p>
+          <div class="archiveLinks">
+            <a class="link" href="./play/#savannah/history/pair">Play Debby to Helene <svg aria-hidden="true"><use href="#next"/></svg></a>
+            <a class="link" href="./play/#pin-point/history">Pin Point campaigns <svg aria-hidden="true"><use href="#next"/></svg></a>
+          </div>
+        </div>
+        <ol aria-label="Gameplay chapters">
+          <li>
+            <a class="clip" data-film="Who gets the bus?" href="./media/dispatch.mp4?v=between2024" data-captions="./media/dispatch.vtt?v=between2024">
+              <span class="still"><img src="./media/dispatch.jpg?v=between2024" loading="lazy" alt=""><span><svg aria-hidden="true"><use href="#triangle"/></svg></span></span>
+              <span><strong>Who gets the bus?</strong>A fallen tree blocks one route. An outage costs eight seats.</span>
+              <time datetime="PT40S">0:40</time>
+            </a>
+          </li>
+          <li>
+            <a class="clip" data-film="Rewind Debby" href="./media/rebuild.mp4?v=between2024" data-captions="./media/rebuild.vtt?v=between2024">
+              <span class="still"><img src="./media/rebuild.jpg?v=between2024" loading="lazy" alt=""><span><svg aria-hidden="true"><use href="#triangle"/></svg></span></span>
+              <span><strong>Rewind Debby</strong>Try tree care and a rain garden. Restore power and send a repair team.</span>
+              <time datetime="PT40S">0:40</time>
+            </a>
+          </li>
+          <li>
+            <a class="clip" data-film="Helene arrives" href="./media/helene.mp4?v=between2024" data-captions="./media/helene.vtt?v=between2024">
+              <span class="still"><img src="./media/helene.jpg?v=between2024" loading="lazy" alt=""><span><svg aria-hidden="true"><use href="#triangle"/></svg></span></span>
+              <span><strong>Helene arrives</strong>Unfinished repairs add five riders in East Park. What changes in Pin Point?</span>
+              <time datetime="PT40S">0:40</time>
+            </a>
+          </li>
+        </ol>
+      </div>
     </section>
 
     <section class="wrap comparison" id="compare" aria-labelledby="compare-title">
@@ -118,13 +163,11 @@
       </div>
     </section>
 
-    <aside class="local" aria-labelledby="stories">
+    <aside class="local" aria-labelledby="library">
       <div class="wrap">
-        <h2 id="stories">Between storms</h2>
-        <p>Helene is 52 days behind Debby. When a tree blocks the pickup road and a neighborhood loses power, where will you send your only crew? Play the two storms together or lead a neighborhood through twelve storms from 2014 to 2025.</p>
+        <h2 id="library">Storm library</h2>
+        <p>Explore twelve storms from 2014 to 2025. Recorded rain and coastal water levels drive the simulation. Road closures, power outages and evacuation outcomes are fictional.</p>
         <div class="archiveLinks">
-          <a class="link" href="./play/#savannah/history/pair">Debby to Helene <svg aria-hidden="true"><use href="#next"/></svg></a>
-          <a class="link" href="./play/#pin-point/history">Pin Point campaigns <svg aria-hidden="true"><use href="#next"/></svg></a>
           <a class="link" href="./play/#savannah/storms">Savannah library <svg aria-hidden="true"><use href="#next"/></svg></a>
           <a class="link" href="./play/#pin-point/storms/matthew">Pin Point library <svg aria-hidden="true"><use href="#next"/></svg></a>
           <a class="link" href="./guide/#storms">Data guide <svg aria-hidden="true"><use href="#out"/></svg></a>

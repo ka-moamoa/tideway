@@ -2,6 +2,8 @@ Open **Campaign → Historical campaign**. **52 days apart** starts with Debby a
 
 ### Play the 52 days together
 
+Watch the [two-minute gameplay tour](https://ka-moamoa.github.io/tideway/#watch/walkthrough) or pause between three short chapters. Compare your decisions with [the first dispatch](https://ka-moamoa.github.io/tideway/#watch/dispatch), [the replay and repairs](https://ka-moamoa.github.io/tideway/#watch/rebuild) and [the arrival of Helene](https://ka-moamoa.github.io/tideway/#watch/helene). Each video has English captions.
+
 1. **Visit a pickup.** Try Yamacraw in Savannah or Kendricks in Pin Point. Run Debby once without spending. The game pauses for a dispatch call. Leave the crew on standby and check the coach column. Which route is cut? How many people can board at the stop without power?
 2. **Try an earlier investment.** At results, choose **Edit plan**. Give that same block a rain garden and tree care. This time, send the crew to restore power at East Park or Sweetfield. Compare the earlier shuttle with the later coach. The larger vehicle can collect more people, but urgent riders cannot wait for it.
 3. **Choose a recovery priority.** Select **See recovery**, tap the garden block and press **Watch repairs**. Scrub from August 6 to September 26. Move the volunteers to another block. Does the garden still reopen as a park? Which neighbors will need extra rides?
