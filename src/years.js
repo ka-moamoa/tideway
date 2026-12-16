@@ -1,3 +1,5 @@
+import {afterGrant,proceeds,parkVolume,opportunities,localRows,validBlocks,hubs} from './blocks.js'
+import {validRide} from './evacuation.js'
 import {targets} from './targets.js'
 // Six comparable exercises, never a forecast of the next 30 years.
 import {run,defaultSettings,tools,forcing,sum} from './model.js'
@@ -9,11 +11,11 @@ export const paths=[
 ]
 export const chapters=[
  ['First downpour','5-year rain',5,0,'Pick a block and try a project. Run the storm to test it. You can change your mind for free.'],
- ['Room to grow','10-year rain',10,0,'Last round’s projects still work. Find what they missed before spending again.'],
+ ['Room to grow','10-year rain',10,0,'Earlier projects still work. This time you also decide where to send a bus.'],
  ['One pump, three streets','Coastal storm',0,2.65,'Can you help every street? During the storm, send one mobile pump to the block that needs it.'],
  ['The blackout','50-year rain',50,0,'The power is out. A local microgrid can bring a pump back at 70% capacity.'],
  ['Two hazards','100-year rain',100,2,'Surge meets heavy rain. Help at least two blocks protect both buildings and streets.'],
- ['The long night','Major hurricane',0,4.2,'Drains clog as the hurricane arrives. One mobile pump is available during the storm.']
+ ['The long night','Major hurricane',0,4.2,'Drains clog as the hurricane arrives. Send a bus first, then a mobile pump.']
 ]
 export const regions={
  savannah:[['East Park','The Harambee House area',-351,1616],['Yamacraw','Yamacraw Village',-973,-285],['Wharf','Eastern Wharf',1304,108]],
@@ -51,9 +53,23 @@ export function portfolio(s){
 }
 export function advance(s,result){
  if(s.turn>=6)return s
- const turn=s.turn+1
- return {...s,bank:cash(s)+(turn<6?4:0),turn,assets:portfolio(s),orders:[],growth:s.growth.concat(s.zone),
-   history:s.history.concat({...(Number.isInteger(result.crew)?{crew:result.crew}:{}),stats:result.stats,medals:result.medals.map(([hit])=>+hit),spent:s.bank-cash(s),orders:s.orders.map(({i,type})=>({i,type}))})}
+ const turn=s.turn+1,blocks=result.rows?localRows(result.rows):result.blocks
+ const record={stats:result.stats,medals:result.medals.map(([hit])=>+hit),spent:s.bank-cash(s),orders:s.orders.map(({i,type})=>({i,type}))}
+ if(Number.isInteger(result.crew))record.crew=result.crew
+ if(blocks)record.blocks=blocks.map(({wet,cut,entries,stored})=>({wet,cut,entries,...(stored?{stored}:{})}))
+ if(result.ride){
+   const {i,mode,served,urgentServed,need}=result.ride
+   record.ride={i,mode,served,urgentServed,need}
+ }
+ if(result.grant){
+   const {i,kind}=result.grant
+   if(!blocks||!opportunities(s,i,blocks).includes(kind))throw Error('Unavailable neighborhood grant')
+   record.grant={i,kind}
+ }
+ const bonus=proceeds(s,blocks,record.grant)
+ if(bonus)record.bonus=bonus
+ return {...s,bank:cash(s)+(turn<6?4:0)+bonus,turn,assets:afterGrant(s,portfolio(s),record.grant),
+   orders:[],growth:s.growth.concat(s.zone),history:s.history.concat(record)}
 }
 export function saveYears(s){
  return {schema:'tideway-campaign/1',site:s.site,path:s.path,growth:s.growth,history:s.history,orders:s.orders,zone:s.zone}
@@ -79,7 +95,10 @@ export function restore(data,site){
       !Array.isArray(row.medals)||row.medals.length!==3||!row.medals.every(v=>v===1||v===0)||!apply(row.orders))return null
    s.zone=data.growth[s.turn]
    if(row.crew!==undefined&&(![2,5].includes(s.turn)||!index(row.crew)))return null
-   s=advance(s,{crew:row.crew,stats:row.stats.slice(),medals:row.medals.map(v=>[v])})
+   if(row.blocks!==undefined&&!validBlocks(row.blocks,row.stats,s))return null
+   if(row.ride!==undefined&&!validRide(row.ride,s,hubs(s)))return null
+   if(row.grant!==undefined&&(!row.blocks||!index(row.grant?.i)||!opportunities(s,row.grant.i,row.blocks).includes(row.grant.kind)))return null
+   s=advance(s,{blocks:row.blocks,grant:row.grant,ride:row.ride,crew:row.crew,stats:row.stats.slice(),medals:row.medals.map(v=>[v])})
  }
  if(!apply(data.orders))return null
  s.zone=data.zone
@@ -105,7 +124,7 @@ export function additions(d,s){
 export function projects(d,s){
  return portfolio(s).filter(a=>!due(s,a)).map(({type,i})=>{
    const {x,z,angle=0}=type==='road'?d[i].road:d[i]
-   return {type,x,z,angle,i}
+   return type==='garden'?{type,x,z,angle,i,capacity:parkVolume(s,i)}:{type,x,z,angle,i}
  })
 }
 export function yearRun(g,{settings,actions,response}){
@@ -116,7 +135,7 @@ export function evaluate(g,d,s,base,built){
  const growth=additions(d,s),list=projects(d,s)
  const rows=d.map((a,i)=>{
    const read=r=>({...a.area.measure(r),newWet:growth.filter(o=>o.i===i&&hit(r,o.j)).length})
-   return {a:read(base),b:read(built)}
+   return {a:read(base),b:{...read(built),stored:built.captured?.[i]||0}}
  })
  const totals=r=>[sum(rows.map(row=>row[r].exposed)),sum(rows.map(row=>row[r].cut||0)),sum(rows.map(row=>row[r].newWet))]
  const [e,c,n]=totals('a'),[f,h,k]=totals('b')

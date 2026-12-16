@@ -19,7 +19,7 @@ function graph(net){
 
 // Multi-source Dijkstra from the boundary, following *incoming* arcs.
 // The two bounding snapshots must both pass for each link in a wave.
-function paths(net,a,b){
+export function paths(net,a,b){
   const incoming=graph(net),next=Array(net.nodes.length)
   const best=new Float64Array(net.nodes.length).fill(Infinity)
   const heap=[]

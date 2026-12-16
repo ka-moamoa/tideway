@@ -31,7 +31,7 @@ try{
    const bad=await page.evaluate(()=>[...document.querySelectorAll('#yearPanel,.yGoals,.gScore,.yBody,.yDispatch,.gTop,.gBrief,.yLiveTabs,#drawer,.gSites,.gTrack,.yRevisit')].filter(el=>el.clientWidth&&el.scrollWidth>el.clientWidth+2).map(el=>el.className||el.id))
    assert.deepEqual(bad,[])
  }
- const advance=async()=>{await click('next');await phase('plan')}
+ const advance=async()=>{await click('next');await click('decline');await phase('plan')}
  const run=async()=>{await click('run');await phase('watch');await click('skip');return result()}
  const ready=()=>page.waitForSelector('#loading',{state:'hidden',timeout:45000})
  const computed=()=>page.waitForFunction(()=>!document.querySelector('#notice').textContent.includes('Simulating')||document.querySelector('#notice').hidden)
@@ -72,7 +72,7 @@ try{
  await shot('outage');await click('retry');await click('buy-backup');await click('quick')
  await result();await advance()
  await page.setViewportSize({width:390,height:844});await shot('mobile2050')
- await run();await advance();await click('run');await page.waitForSelector('.yDispatch');await shot('mobile2055')
+ await run();await advance();await click('run');await click('nobus');await page.waitForSelector('.yDispatch');await shot('mobile2055')
  await click('send-2');await page.waitForSelector('#yCrew');await click('watch-1');await shot('live')
  await click('skip');await result();await shot('mobileReport')
  await click('next');await phase('end');await shot('finish')

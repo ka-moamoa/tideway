@@ -55,7 +55,7 @@ try{
  await play('run');await phase('watch');await play('pause');await shot('watch');await play('skip');await phase('result')
  await shot('result');assert.equal(await page.locator('#years .lit').count(),3)
  await play('split');assert.equal(await page.isVisible('#divider'),false)
- await play('next');await phase('plan')
+ await play('next');await play('decline');await phase('plan')
  await page.selectOption('#yZone','2');await play('buy-road')
  const download=page.waitForEvent('download');await play('save')
  const file=await (await download).path();assert.equal(JSON.parse(readFileSync(file)).history.length,1)
@@ -70,7 +70,7 @@ try{
    if(turn===3){await play('site-1');await play('buy-ditch');await shot('blackout')}
    if(turn===4){await play('site-2');await play('buy-float')}
    if(turn===5){await play('site-0');await play('buy-pump')}
-   await run();await play('next');await phase(turn===5?'end':'plan')
+   await run();await play('next');if(turn<5)await play('decline');await phase(turn===5?'end':'plan')
  }
  await shot('end');assert.equal(await page.locator('#years tbody tr').count(),6)
  await play('exit')

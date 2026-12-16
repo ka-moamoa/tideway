@@ -102,7 +102,10 @@ export function measures(grid,actions){
        case 'backup':backup[i]=Math.max(backup[i],.70*fall);break
        case 'swarm':swarm[i]=Math.max(swarm[i],.022*fall);break
        case 'ditch':drain[i]=Math.max(drain[i],fall);break
-       case 'garden':garden[i]=Math.max(garden[i],0.052*fall);break
+       case 'garden':{
+         const depth=a.capacity===90 ? .090 : a.capacity===115 ? .115 : .052
+         garden[i]=Math.max(garden[i],depth*fall);break
+       }
        case 'basin':store[i]=Math.max(store[i],0.19*fall);break
        case 'pump':pump[i]=Math.max(pump[i],0.042*fall);break
        case 'road':if(off<=23)lift[i]=0.61;break
@@ -221,7 +224,14 @@ export function run(grid,s,actions=[],steps=12,response=null){
  const v=volume
  v.residual=v.rain+v.inlet-v.outlet-v.initialLoss-v.drain-v.pump-v.retained-v.standing
  const fineExposed=homes.reduce((n,i)=>n+Number(finePeak[i]-deck[i]>=.15),0)
- return {frames,peak,peaktime,deck,lift,exposed,volume,duration,onset,fineExposed,finePeak,closed:Math.max(...frames.map(f=>f.closed)),isolated:Math.max(...frames.map(f=>f.isolated))}
+ // Campaign gardens are in three non-overlapping footprints. Attribute
+ // only water actually captured, not the full nominal storage capacity.
+ const captured=[0,0,0]
+ for(const a of actions)if(a.type==='garden'&&a.capacity&&[0,1,2].includes(a.i)){
+   for(let i=0;i<N;i++)if(capture[i]&&Math.hypot(grid.x0+i%w*grid.S-a.x,grid.z0+Math.floor(i/w)*grid.S-a.z)<=tools.garden.r+4)
+     captured[a.i]+=capture[i]*grid.S*grid.S
+ }
+ return {frames,peak,peaktime,deck,lift,exposed,volume,captured:captured.map(Math.round),duration,onset,fineExposed,finePeak,closed:Math.max(...frames.map(f=>f.closed)),isolated:Math.max(...frames.map(f=>f.isolated))}
 }
 export function comparison(g,b,p){
  let spared=0,newly=0,worse=0

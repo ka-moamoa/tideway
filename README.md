@@ -1,6 +1,6 @@
 # Tideway for Savannah and Pin Point
 
-[Play now](https://ka-moamoa.github.io/tideway/play/) · [Start a campaign](https://ka-moamoa.github.io/tideway/play/#savannah/campaign) · [Watch both videos](https://ka-moamoa.github.io/tideway/) · [Field guide](https://ka-moamoa.github.io/tideway/guide/)
+[Play now](https://ka-moamoa.github.io/tideway/play/) · [Start a campaign](https://ka-moamoa.github.io/tideway/play/#savannah/campaign) · [Preview 2060](https://ka-moamoa.github.io/tideway/play/#savannah/2060) · [Watch both videos](https://ka-moamoa.github.io/tideway/) · [Field guide](https://ka-moamoa.github.io/tideway/guide/)
 
 ![Savannah riverfront in Tideway](docs/media/poster.jpg)
 
@@ -10,7 +10,7 @@ Tideway is a workshop game. The flood model is uncalibrated. For real flooding a
 
 ## Thirty years, six storms
 
-Choose **Campaign** to make decisions from 2030 to 2060. Choose where to add new floors, keep machinery working and unlock new projects. Watch each street in real time, dispatch a mobile pump in two storms, retry for free and rewind a finished campaign to explore a different ending. Existing saved campaigns keep prior scores. Future rounds use the new targets. The three climate paths are fictional experiments. [Read the campaign guide](CAMPAIGN.md).
+Choose **Campaign** to make decisions from 2030 to 2060. Follow three fictional neighbors per map as their streets change. Upgrade gardens into parks, keep a market open, dispatch shuttles in four evacuation drills and move a pump in two storms. Open a portrait to watch the neighborhood grow. Rewind a finished campaign to explore another ending. Existing saved campaigns keep prior scores. New local outcomes are recorded from the first round played after the update. The three climate paths are fictional experiments. [Read the campaign guide](CAMPAIGN.md).
 
 In the free-build sandbox, **Discover** rewards nine experiments based on actual simulation outcomes. **History** opens [seven local accounts](HISTORY.md). Select **? → Open field guide** to read the illustrated manual without losing the map.
 
@@ -47,6 +47,8 @@ npm run sensitivity
 npx playwright install chromium --only-shell
 npm run test:campaign
 npm run test:rounds
+npm run test:neighbors
+npm run test:preview
 npm run verify
 npm run test:tour
 npm run test:workshop
@@ -76,6 +78,8 @@ Use `python3 -m http.server 8000 --bind 127.0.0.1 --directory docs` to preview. 
 
 ## Code and data
 
+- Run `node futures.mjs` before building if the campaign rules or solver change. It replays two example cities into `src/futures.json`. The links `#savannah/2060` and `#pin-point/2060` open those albums without using or changing local saves.
+- `src/blocks.js` models civic grants and downtime. `src/evacuation.js` tests fictional pickups on the flood model’s road graph. `src/communityView.js` presents the neighborhood album, with original artwork in `src/portraits.js` and `src/neighborhoods.js`.
 - `src/years.js` models campaign decisions. `src/campaign.js` drives the six rounds. `src/discovery.js` evaluates experiments and `src/journal.js` stores results on the device.
 - The 30-second cinematic and 96-second narrated walkthrough are in `docs/media/`. The walkthrough uses a synthetic Kokoro voice, original game footage and music. Its captions are available in WebVTT. The historical layer and its appearance in the walkthrough carry the noncommercial terms below.
 

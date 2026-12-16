@@ -1,5 +1,7 @@
 # Thirty years in six storms
 
+For a quick tour, select **Preview 2060** in the campaign menu. Watch a sample city grow without changing a save.
+
 Choose **Start campaign** on the opening page or **Campaign** on the map. Stay in Savannah or switch to Pin Point. Each map has three study blocks and its own save. Pick a climate path and select **Begin in 2030**. You have five credits for your first storm.
 
 ## Try this first
@@ -7,13 +9,13 @@ Choose **Start campaign** on the opening page or **Campaign** on the map. Stay i
 1. In **Savannah**, select **East Park** and spend one credit on **Improve drains**. Leave the three new floors in East Park. Choose **Run storm**. Across the three blocks, exposed buildings fall from 17 to 9, lost road hours from 13 to 11, and flooded entries serving new floors from 3 to 2. You earn one star.
 2. Select **Try again**. Keep the drains and spend three credits on **Raise road** in **East Park**. Move this round’s three new floors to **Yamacraw**. Changing where the city grows leaves the project map focused on the block you were working on.
 3. Choose **Run storm** again. Exposure still falls from 17 to 9, and this time the roads stay open all day. All three new entries stay dry even without the projects because you chose a drier location. That earns all three stars.
-4. Choose **Next round** to commit your growth and spending. The one credit you saved rolls over, and the city adds four. You can retry for free as often as you like before advancing.
+4. Choose **Next round**, then **Skip grant** on the recovery screen for this first run. Your saved credit rolls over and the city adds four, giving you five for 2035.
 
 Use **Quick test** after a retry to see the new result immediately. If a change costs you a star, the results offer a way to restore the last build. Use **Run storm** to watch the full sequence of decisions.
 
 ## Read the map
 
-**Entering the round** previews the coming storm with earlier projects that still work. Use it to spot gaps before spending. Teal roofs mark buildings with an added floor. Each round adds one story to each of three existing buildings on the block you choose. Each new floor shares the entrance below it. Growth leaves the terrain, drainage and road capacity unchanged.
+**Entering the round** previews the storm with earlier projects that still work. The preview awards no stars. Teal roofs mark added floors. Each round adds a story to three buildings in one block. Each floor shares the entrance below it. Every three added floors count as one extra flexible pickup request in evacuation drills. Growth leaves terrain, drainage and road capacity unchanged.
 
 **Results** compare the same weather and growth on both sides of the divider. **No projects** shows the storm without any upgrades. **Your city** includes every working project, including ones from earlier rounds. Move the divider, choose another block or scrub through the storm to see where your decisions helped.
 
@@ -31,6 +33,36 @@ The replay shows **hourly snapshots**. The score covers **the full 24 hours**. A
 | 2055–60 | Major hurricane with 4.2 m surge | Try a detention park with ordinary drains at 15% condition. The mobile pump returns |
 
 A drain upgrade, pump, microgrid, vault or drone service operates for two rounds. Spend one credit per expired asset to bring it back for two more. Other improvements last through 2060. An exclamation mark identifies a block with an offline asset. These are game rules. Actual maintenance cycles and construction costs vary.
+
+## How long does recovery take?
+
+After each of the first five storms, compare repairs across the three blocks. Exposed buildings, lost road hours and wet entries extend the recovery clock. The months represent fictional downtime in the game.
+
+## What can a grant unlock?
+
+Choose one free grant for one block or **Skip grant**. Earlier choices in that block determine what you can build.
+
+| Grant | What opens it | What happens next |
+| --- | --- | --- |
+| Pocket grove | No garden or rain park yet | Plant a rain garden with up to 52 mm of storage |
+| Rain park | Rain gardens or a floodable plaza | Garden storage reaches 90 mm next round and 115 mm five years later |
+| Solar shuttle stop | A raised road or pump microgrid | Add six seats to either pickup here, even in a blackout |
+| Saturday market | A rain park, raised entries or floating homes | Earn one credit on opening and one after each later storm with six or fewer road hours lost here, while rounds remain |
+| Rebuild together | A flooded building, before raising entries or adding floating homes | Cut repairs by up to six months and raise entries for later storms |
+
+**Try two futures for East Park.** Raise the road in 2030 and choose the solar stop. Check which buses can leave in 2035. Then replay 2030 with **Rain gardens** and a **Rain park** grant. Compare wet buildings and pickup options. Results report cubic meters of runoff actually held by gardens in this simulated storm. The garden depth is a game parameter applied across a tapered block footprint. Can you open a market by 2040?
+
+## Follow a neighbor through time
+
+Select a resident’s portrait while planning or **Explore 2060** at the end. Press the play triangle to watch the years pass, or choose a year. Read the block’s record of projects, pickups and repairs. Look for the garden Zora Bell wants for her students in East Park, or the place Ruth Cole imagines for her quilting circle in Sweetfield. Select **Repairs** to see work in progress and the year to return to the clear-weather view. The residents and their stories are fictional. Browsing past years keeps your decisions intact.
+
+## Who gets the extra bus?
+
+In **2035, 2045, 2050 and 2055**, choose one pickup block. The early **Shuttle** takes urgent riders first. The later **Coach** has more seats, but urgent riders miss their deadline. Compare total riders with urgent pickups. The evacuation decision leaves your stars unchanged.
+
+A route must stay open at both hourly checks, from departure to arrival. A solar stop adds seats only when the route is open. In 2055, both pickup windows end before the mobile pump arrives.
+
+The counts represent fictional requests. The route ends at the map edge. The game cannot verify shelter access or guide an actual evacuation.
 
 ## Where should the mobile pump go?
 

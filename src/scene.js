@@ -1,4 +1,5 @@
 import {fleet,districtMap,props} from './props.js'
+import {neighborhoodLayer} from './neighborhoods.js'
 import {details} from './details.js'
 import {optics,riverOptics,waveTile} from './water.js'
 import * as T from 'three'
@@ -209,18 +210,24 @@ export function createScene(el,g,geo,images,cb){
  }
  resize();window.addEventListener('resize',resize)
  let pose=home.slice(),flight=null,anim=null,mirrorTime=-100,dirty=true,mode=0,raining=0,tide=0,tideStart=0,tideRise=0,last=0,lastTime=0,slow=0
+ // These buildings and planted lots belong to the selected year on both
+ // sides of the comparison. Refresh static shadows only when a lot changes.
+ const neighborhoods=neighborhoodLayer(scene,g,trees,()=>{
+   dirty=true;renderer.shadowMap.needsUpdate=true
+ })
  // Growth belongs to the year on both sides of the comparison. It is
  // independent of project previews and never obscures impact-map colors.
  let stories=null,developed=new Set()
- function growth(indices){
+ let calmRoofs=false
+ function growth(indices,natural=false){
    const next=new Set(indices)
-   if(next.size===developed.size&&indices.every(i=>developed.has(i)))return
+   if(natural===calmRoofs&&next.size===developed.size&&indices.every(i=>developed.has(i)))return
    if(stories){
      scene.remove(stories)
      stories.geometry.dispose();stories.material.dispose()
    }
-   developed=next
-   stories=next.size?rooftopStories(geo,eaves,next):null
+   developed=next;calmRoofs=natural
+   stories=next.size?rooftopStories(geo,eaves,next,natural):null
    if(stories){stories.visible=mode===0;scene.add(stories)}
    dirty=true
  }
@@ -248,6 +255,13 @@ export function createScene(el,g,geo,images,cb){
    stop();const dest=end.slice()
    dest[3]=pose[3]+(((end[3]-pose[3])%360+540)%360-180)
    anim={from:pose.slice(),end:dest,t:start(),span:matchMedia('(prefers-reduced-motion: reduce)').matches?.02:span}
+ }
+ const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)')
+ function followBus(x,z,dt){
+   if(anim||reducedMotion.matches)return
+   const k=1-Math.exp(-12*dt)
+   pose=[pose[0]+(x-pose[0])*k,pose[1]+(z-pose[1])*k,...pose.slice(2)]
+   position()
  }
  function tour(){
     if(flight!==null){stop();return false}
@@ -486,9 +500,10 @@ export function createScene(el,g,geo,images,cb){
      rim.visible=!!areaSelected;land.visible=water.visible=actions.visible=true;dirty=false;mirrorTime=t
    }
    rain.update(cam,t-epoch,raining)
+   neighborhoods.tick?.(t)
    vehicles.draw(vehicleTime,pose[2]);draw()
    cb.labels(screen,pose)
  }
  requestAnimationFrame(render)
- return {display,area,growth,graphics,layer,setTrips:vehicles.set,drive:t=>vehicleTime=t,blend:q=>uniforms.blendTime.value=q,detail:()=>!!uniforms.detail.value,split:value=>{divide=value},projects,fly,tour,zoom,stop,pan,home:()=>fly(home),orbit:(degrees,tilt=0)=>fly([pose[0],pose[1],pose[2],pose[3]+degrees,clamp(pose[4]+tilt,9,87)],.45),top:()=>fly([pose[0],pose[1],Math.max(1150,pose[2]),0,pose[4]<70?83:32]),focus:(x,z,d=650)=>fly([x,z,d,pose[3],48]),getPose:()=>pose,renderer}
+ return {display,area,growth,neighborhoods,followBus,graphics,layer,setTrips:vehicles.set,drive:t=>vehicleTime=t,blend:q=>uniforms.blendTime.value=q,detail:()=>!!uniforms.detail.value,split:value=>{divide=value},projects,fly,tour,zoom,stop,pan,home:()=>fly(home),orbit:(degrees,tilt=0)=>fly([pose[0],pose[1],pose[2],pose[3]+degrees,clamp(pose[4]+tilt,9,87)],.45),top:()=>fly([pose[0],pose[1],Math.max(1150,pose[2]),0,pose[4]<70?83:32]),focus:(x,z,d=650)=>fly([x,z,d,pose[3],48]),getPose:()=>pose,renderer}
 }

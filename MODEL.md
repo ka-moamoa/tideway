@@ -53,6 +53,16 @@ Circular drainage, pumping, backup and storage effects taper near the edge. Radi
 
 **Stress test.** Compare the original baseline, current plan and the same plan under grid failure, zero normal drainage upkeep or both. Improved drains still work. The separate Bridges test keeps the water unchanged and removes every tagged bridge link from the graph. The downtown window has 55 bridge links, Pin Point has two. A bridge can be represented by several links. Within 300 m, a building exposed for two hours contributes two building-hours. Two exposed buildings for one hour each do too. Exposure uses five-minute steps. Isolation uses hourly road samples. Road hours cut counts blocked hourly samples on the nearest link, and longest cut counts its longest consecutive run. The nearest link may be on another block or an unassessed bridge. A small change can mean service was already lost.
 
+## Campaign neighborhoods
+
+The [campaign](CAMPAIGN.md) adds fictional civic and transport rules to the same solver. The six characters, their work, the illustrated lots, grant eligibility, pickup requests and clocks are invented for play. A 3D site does not imply land availability or approval.
+
+A rain park replaces the local garden’s capacity with 90 mm and later 115 mm. These values are game parameters. The 90 m radius and taper are unchanged. The reported volume sums actual water captured in those cells, multiplied by cell area. The three catchments on each map do not overlap. The small visible park represents a block investment. The market and bus stop do not change runoff.
+
+Each block gets two months of repairs if it has any wet buildings, then one month per five wet buildings (up to eight), one per four hours cut and one per wet added entry (up to six). Partial groups round up. A rebuilding grant removes up to six months and raises entrances for subsequent storms. Repairs finish between rounds. This clock does not estimate real recovery or displacement.
+
+An evacuation call offers one extra vehicle. Each three-floor addition contributes one flexible request. A late coach cannot serve urgent riders. The route must be open on the directed road graph at both ends of its hour. The animation compresses the trip into that interval. Reaching the map edge has no bearing on actual evacuation safety or shelter availability. Bus decisions are scored separately from building, road and entry goals.
+
 ## How this build differs from the earlier review
 
 The [pre-revision audit](HYDROLOGY.md) tested the original downtown solver. This version separates capture from detention, scales transfer for shorter test steps, tracks water balance and five-minute exposures, and tests local service failures. The original audit numbers remain historical diagnostics. Surveyed connections, pump receiving waters, subhourly road checks and independent validation remain outstanding.

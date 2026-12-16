@@ -1,0 +1,669 @@
+{
+  "savannah": {
+    "schema": "tideway-campaign/1",
+    "site": "savannah",
+    "path": 1,
+    "growth": [
+      0,
+      1,
+      0,
+      1,
+      2,
+      2
+    ],
+    "history": [
+      {
+        "stats": [
+          17,
+          17,
+          13,
+          0,
+          3,
+          3
+        ],
+        "medals": [
+          0,
+          1,
+          0
+        ],
+        "spent": 5,
+        "orders": [
+          {
+            "i": 0,
+            "type": "garden"
+          },
+          {
+            "i": 0,
+            "type": "road"
+          }
+        ],
+        "blocks": [
+          {
+            "wet": 14,
+            "cut": 0,
+            "entries": 3,
+            "stored": 859
+          },
+          {
+            "wet": 0,
+            "cut": 0,
+            "entries": 0
+          },
+          {
+            "wet": 3,
+            "cut": 0,
+            "entries": 0
+          }
+        ],
+        "grant": {
+          "i": 0,
+          "kind": "park"
+        }
+      },
+      {
+        "stats": [
+          9,
+          5,
+          15,
+          0,
+          3,
+          2
+        ],
+        "medals": [
+          0,
+          1,
+          0
+        ],
+        "spent": 4,
+        "orders": [
+          {
+            "i": 1,
+            "type": "homes"
+          },
+          {
+            "i": 2,
+            "type": "ditch"
+          }
+        ],
+        "blocks": [
+          {
+            "wet": 5,
+            "cut": 0,
+            "entries": 2,
+            "stored": 1486
+          },
+          {
+            "wet": 0,
+            "cut": 0,
+            "entries": 0
+          },
+          {
+            "wet": 0,
+            "cut": 0,
+            "entries": 0
+          }
+        ],
+        "ride": {
+          "i": 0,
+          "mode": 0,
+          "served": 12,
+          "urgentServed": 8,
+          "need": 72
+        },
+        "grant": {
+          "i": 0,
+          "kind": "market"
+        },
+        "bonus": 1
+      },
+      {
+        "stats": [
+          67,
+          39,
+          40,
+          20,
+          7,
+          2
+        ],
+        "medals": [
+          1,
+          1,
+          1
+        ],
+        "spent": 4,
+        "orders": [
+          {
+            "i": 0,
+            "type": "pump"
+          }
+        ],
+        "crew": 1,
+        "blocks": [
+          {
+            "wet": 19,
+            "cut": 0,
+            "entries": 2,
+            "stored": 1899
+          },
+          {
+            "wet": 2,
+            "cut": 10,
+            "entries": 0
+          },
+          {
+            "wet": 18,
+            "cut": 10,
+            "entries": 0
+          }
+        ],
+        "grant": {
+          "i": 0,
+          "kind": "hub"
+        },
+        "bonus": 1
+      },
+      {
+        "stats": [
+          49,
+          16,
+          32,
+          14,
+          8,
+          2
+        ],
+        "medals": [
+          1,
+          1,
+          0
+        ],
+        "spent": 4,
+        "orders": [
+          {
+            "i": 0,
+            "type": "backup"
+          },
+          {
+            "i": 1,
+            "type": "garden"
+          }
+        ],
+        "blocks": [
+          {
+            "wet": 10,
+            "cut": 0,
+            "entries": 2,
+            "stored": 1899
+          },
+          {
+            "wet": 2,
+            "cut": 14,
+            "entries": 0,
+            "stored": 859
+          },
+          {
+            "wet": 4,
+            "cut": 0,
+            "entries": 0
+          }
+        ],
+        "ride": {
+          "i": 1,
+          "mode": 0,
+          "served": 10,
+          "urgentServed": 10,
+          "need": 78
+        },
+        "grant": {
+          "i": 1,
+          "kind": "park"
+        },
+        "bonus": 1
+      },
+      {
+        "stats": [
+          82,
+          39,
+          50,
+          15,
+          11,
+          3
+        ],
+        "medals": [
+          1,
+          1,
+          0
+        ],
+        "spent": 4,
+        "orders": [
+          {
+            "i": 0,
+            "type": "pump"
+          },
+          {
+            "i": 2,
+            "type": "road"
+          }
+        ],
+        "blocks": [
+          {
+            "wet": 22,
+            "cut": 0,
+            "entries": 2,
+            "stored": 1899
+          },
+          {
+            "wet": 5,
+            "cut": 15,
+            "entries": 0,
+            "stored": 1488
+          },
+          {
+            "wet": 12,
+            "cut": 0,
+            "entries": 1
+          }
+        ],
+        "ride": {
+          "i": 2,
+          "mode": 0,
+          "served": 14,
+          "urgentServed": 11,
+          "need": 96
+        },
+        "grant": {
+          "i": 2,
+          "kind": "hub"
+        },
+        "bonus": 1
+      },
+      {
+        "stats": [
+          154,
+          89,
+          52,
+          25,
+          17,
+          9
+        ],
+        "medals": [
+          1,
+          1,
+          0
+        ],
+        "spent": 5,
+        "orders": [
+          {
+            "i": 2,
+            "type": "garden"
+          },
+          {
+            "i": 2,
+            "type": "homes"
+          }
+        ],
+        "crew": 2,
+        "blocks": [
+          {
+            "wet": 59,
+            "cut": 4,
+            "entries": 6,
+            "stored": 1899
+          },
+          {
+            "wet": 12,
+            "cut": 16,
+            "entries": 0,
+            "stored": 1901
+          },
+          {
+            "wet": 18,
+            "cut": 5,
+            "entries": 3,
+            "stored": 802
+          }
+        ],
+        "ride": {
+          "i": 0,
+          "mode": 0,
+          "served": 20,
+          "urgentServed": 12,
+          "need": 105
+        }
+      }
+    ],
+    "orders": [],
+    "zone": 2
+  },
+  "pin": {
+    "schema": "tideway-campaign/1",
+    "site": "pin",
+    "path": 1,
+    "growth": [
+      0,
+      1,
+      0,
+      1,
+      2,
+      2
+    ],
+    "history": [
+      {
+        "stats": [
+          4,
+          4,
+          24,
+          13,
+          1,
+          1
+        ],
+        "medals": [
+          0,
+          0,
+          0
+        ],
+        "spent": 5,
+        "orders": [
+          {
+            "i": 0,
+            "type": "garden"
+          },
+          {
+            "i": 0,
+            "type": "road"
+          }
+        ],
+        "blocks": [
+          {
+            "wet": 2,
+            "cut": 0,
+            "entries": 1,
+            "stored": 859
+          },
+          {
+            "wet": 2,
+            "cut": 13,
+            "entries": 0
+          },
+          {
+            "wet": 0,
+            "cut": 0,
+            "entries": 0
+          }
+        ],
+        "grant": {
+          "i": 0,
+          "kind": "park"
+        }
+      },
+      {
+        "stats": [
+          4,
+          4,
+          25,
+          14,
+          1,
+          1
+        ],
+        "medals": [
+          0,
+          0,
+          0
+        ],
+        "spent": 4,
+        "orders": [
+          {
+            "i": 1,
+            "type": "homes"
+          },
+          {
+            "i": 2,
+            "type": "ditch"
+          }
+        ],
+        "blocks": [
+          {
+            "wet": 2,
+            "cut": 0,
+            "entries": 1,
+            "stored": 1487
+          },
+          {
+            "wet": 2,
+            "cut": 14,
+            "entries": 0
+          },
+          {
+            "wet": 0,
+            "cut": 0,
+            "entries": 0
+          }
+        ],
+        "ride": {
+          "i": 0,
+          "mode": 0,
+          "served": 12,
+          "urgentServed": 8,
+          "need": 72
+        },
+        "grant": {
+          "i": 0,
+          "kind": "market"
+        },
+        "bonus": 1
+      },
+      {
+        "stats": [
+          38,
+          12,
+          40,
+          32,
+          5,
+          0
+        ],
+        "medals": [
+          1,
+          1,
+          1
+        ],
+        "spent": 4,
+        "orders": [
+          {
+            "i": 0,
+            "type": "pump"
+          }
+        ],
+        "crew": 1,
+        "blocks": [
+          {
+            "wet": 2,
+            "cut": 11,
+            "entries": 0,
+            "stored": 1900
+          },
+          {
+            "wet": 6,
+            "cut": 13,
+            "entries": 0
+          },
+          {
+            "wet": 4,
+            "cut": 8,
+            "entries": 0
+          }
+        ],
+        "grant": {
+          "i": 0,
+          "kind": "hub"
+        }
+      },
+      {
+        "stats": [
+          35,
+          11,
+          44,
+          29,
+          5,
+          0
+        ],
+        "medals": [
+          1,
+          0,
+          1
+        ],
+        "spent": 4,
+        "orders": [
+          {
+            "i": 0,
+            "type": "backup"
+          },
+          {
+            "i": 1,
+            "type": "garden"
+          }
+        ],
+        "blocks": [
+          {
+            "wet": 2,
+            "cut": 13,
+            "entries": 0,
+            "stored": 1900
+          },
+          {
+            "wet": 9,
+            "cut": 16,
+            "entries": 0,
+            "stored": 864
+          },
+          {
+            "wet": 0,
+            "cut": 0,
+            "entries": 0
+          }
+        ],
+        "ride": {
+          "i": 1,
+          "mode": 0,
+          "served": 10,
+          "urgentServed": 10,
+          "need": 78
+        },
+        "grant": {
+          "i": 1,
+          "kind": "park"
+        }
+      },
+      {
+        "stats": [
+          65,
+          27,
+          53,
+          43,
+          7,
+          0
+        ],
+        "medals": [
+          1,
+          1,
+          1
+        ],
+        "spent": 4,
+        "orders": [
+          {
+            "i": 0,
+            "type": "pump"
+          },
+          {
+            "i": 2,
+            "type": "road"
+          }
+        ],
+        "blocks": [
+          {
+            "wet": 6,
+            "cut": 15,
+            "entries": 0,
+            "stored": 1900
+          },
+          {
+            "wet": 15,
+            "cut": 16,
+            "entries": 0,
+            "stored": 1496
+          },
+          {
+            "wet": 6,
+            "cut": 12,
+            "entries": 0
+          }
+        ],
+        "ride": {
+          "i": 2,
+          "mode": 0,
+          "served": 14,
+          "urgentServed": 11,
+          "need": 96
+        },
+        "grant": {
+          "i": 2,
+          "kind": "hub"
+        }
+      },
+      {
+        "stats": [
+          121,
+          70,
+          53,
+          48,
+          16,
+          1
+        ],
+        "medals": [
+          1,
+          1,
+          1
+        ],
+        "spent": 5,
+        "orders": [
+          {
+            "i": 2,
+            "type": "garden"
+          },
+          {
+            "i": 2,
+            "type": "homes"
+          }
+        ],
+        "crew": 2,
+        "blocks": [
+          {
+            "wet": 28,
+            "cut": 15,
+            "entries": 1,
+            "stored": 1900
+          },
+          {
+            "wet": 34,
+            "cut": 17,
+            "entries": 0,
+            "stored": 1911
+          },
+          {
+            "wet": 8,
+            "cut": 16,
+            "entries": 0,
+            "stored": 849
+          }
+        ],
+        "ride": {
+          "i": 0,
+          "mode": 0,
+          "served": 20,
+          "urgentServed": 12,
+          "need": 105
+        }
+      }
+    ],
+    "orders": [],
+    "zone": 2
+  }
+}

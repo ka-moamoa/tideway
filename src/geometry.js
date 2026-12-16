@@ -283,7 +283,7 @@ export function city(data,g,uniforms,eaves){
 }
 // One illustrative story on the original footprint. The new deck is above
 // both the pitched ridges (at most 3 m) and the flat-roof equipment.
-export function rooftopStories(data,eaves,indices){
+export function rooftopStories(data,eaves,indices,natural=false){
  const pos=[],colors=[],faces=[],color=new T.Color()
  function vertex(x,y,z){
    pos.push(x,y,z);colors.push(color.r,color.g,color.b)
@@ -293,7 +293,7 @@ export function rooftopStories(data,eaves,indices){
    if(!Number.isFinite(y))continue
    const p=data.buildings[id].p,top=y+4.35
    const off=pos.length/3
-   color.set([0x19c4b4,0x20bbae,0x23cabb][id%3])
+   color.set((natural?[0x77655a,0x8b5641,0x6b7575]:[0x19c4b4,0x20bbae,0x23cabb])[id%3])
    for(const [x,z] of p)vertex(x,top,z)
    for(const i of earcut(p.flat()))faces.push(off+i)
    for(let i=0;i<p.length;i++){
@@ -309,14 +309,14 @@ export function rooftopStories(data,eaves,indices){
        vertex(x+dx*a,y+roof,z+dz*a);vertex(x+dx*b,y+roof,z+dz*b)
        faces.push(k,k+1,k+2,k+2,k+1,k+3)
      }
-     panel(0,1,0,.87,0x124552,light)
-     panel(0,1,3.24,3.91,0x135865,light)
-     panel(0,1,3.91,4.35,0x92ffee)
+     panel(0,1,0,.87,natural?0xaf775b:0x124552,light)
+     panel(0,1,3.24,3.91,natural?0x976048:0x135865,light)
+     panel(0,1,3.91,4.35,natural?0xe3c598:0x92ffee)
      const bays=Math.max(1,Math.round(len/3.4))
      for(let j=0;j<bays;j++){
-       panel(j/bays,(j+.16)/bays,.87,3.24,0x0a3443,light)
+       panel(j/bays,(j+.16)/bays,.87,3.24,natural?0xc78c62:0x0a3443,light)
        panel((j+.16)/bays,(j+1)/bays,.87,3.24,
-         (id+i+j*7)%5===0?0xc6fff1:0x32cfc4,light)
+         (id+i+j*7)%5===0?(natural?0xe8c785:0xc6fff1):(natural?0x365560:0x32cfc4),light)
      }
    }
  }

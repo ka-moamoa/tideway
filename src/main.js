@@ -472,6 +472,10 @@ function receive({id,baseline:b,plan:p,test,stressResult,testBase,...data}){
  if(found&&$('loading').hidden)tip('Discovery · '+found+'  —  See Discover',4300)
  $('loading').hidden=true
  plot();redraw(true);markers()
+ if(id===1&&location.hash.endsWith('/2060')){
+    history.replaceState(null,'',location.href.split('/2060')[0])
+    action('campaign');years.preview()
+ }
  if(id===1&&location.hash.endsWith('/campaign')){history.replaceState(null,'',location.href.split('/campaign')[0]);action('campaign')}
  if(id===1&&location.hash.includes('/mission-')){
     const n=Number(location.hash.split('/mission-')[1])
