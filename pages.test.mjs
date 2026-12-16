@@ -13,6 +13,7 @@ try{
  const shot=async name=>{await page.waitForTimeout(420);await page.screenshot({path:out+'/'+name+'.png'})}
  await page.goto(base);await page.evaluate(()=>document.fonts.ready)
  await shot('landing')
+ assert.equal(await page.locator('.archiveLinks a[href*="/storms"]').count(),2)
  for(let width of [1440,1100,800,390,320]){
    await page.setViewportSize({width,height:width<450?844:820})
    const over=await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)
@@ -57,6 +58,7 @@ try{
  await page.locator('section#places').waitFor({state:'attached'})
  const dead=await page.evaluate(()=>[...document.links].filter(a=>a.getAttribute('href').startsWith('#')&&!document.getElementById(a.hash.slice(1))).map(a=>a.href))
  assert.deepEqual(dead,[])
+ assert.equal(await page.locator('#storms table tbody tr').count(),12)
  await page.locator('a[href="#history"]').first().click()
  await page.locator('a[href="../rounds/"]').click()
  await page.locator('a[href="../guide/#missions"]').first().click()
@@ -75,6 +77,10 @@ try{
  await ready();await page.waitForSelector('#game[data-phase="plan"]')
  await page.goto(base);await page.locator('[data-scene="0"]').click()
  await ready();assert.match(await page.title(),/Pin Point/)
+ await page.goto(base)
+ await page.locator('a[href="./play/#pin-point/storms/matthew"]').click()
+ await ready()
+ await page.waitForSelector('#stormLibrary[open] [data-storm=matthew][aria-pressed=true]')
  assert.deepEqual(errors,[])
- console.log('Site links, responsive width, controls, guide and four game modes passed')
+ console.log('Site links, responsive width, controls, guide and game modes including storm library passed')
 }finally{await browser.close()}

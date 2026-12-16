@@ -1,10 +1,12 @@
 import {lessons,discover} from './discovery.js'
+import {archiveNames,stormFor,isEdited} from './storms.js'
 import {historyPanel} from './history.js'
 
 // Both maps share the same lesson IDs. Independent keys keep a save in
 // another tab from overwriting the whole collection.
 const key=id=>'tideway.discovery.v1.'+id
 const storms=new Map([
+  ...Object.entries(archiveNames),['experiment','Storm experiment'],
   ['coastal','Coastal storm'],['burst','Cloudburst'],['tide','King tide'],
   ['extreme','Major hurricane'],['debby','Debby'],['import','Imported rain'],
   ['adjusted','Adjusted rainfall']
@@ -17,6 +19,7 @@ function eventLabel(event){
 function eventName(state){
   const name=state?.preset
   if(typeof name!=='string'||!eventLabel(name))return ''
+  if(stormFor(name)&&isEdited(state))return 'experiment'
   if(name.startsWith('freq')&&((state.bound||'inches')!=='inches'||(state.rain??100)!==100))return 'adjusted'
   return name
 }

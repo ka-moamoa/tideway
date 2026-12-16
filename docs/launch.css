@@ -123,7 +123,9 @@ figcaption{margin-top:13px;font-size:13px;color:var(--pale);max-width:74ch;line-
 .local{padding-block:clamp(45px,5.2vw,78px);background:#183039}
 .local .wrap{display:grid;grid-template-columns:1fr 1.35fr;column-gap:clamp(28px,6vw,92px);align-items:start}
 .local p{margin:0;grid-column:2;grid-row:1/span 2;align-self:center;color:#dae7e8}
-.local .link{justify-self:start}
+.archiveLinks{display:flex;column-gap:22px;flex-wrap:wrap}
+.local .archiveLinks .link{font-size:15px;gap:7px;margin-top:7px}
+.archiveLinks .link:nth-child(-n+2){color:var(--lime)}
 footer{padding-block:39px 53px;color:var(--pale);font-size:13px}
 .colophon{gap:14px;flex-wrap:wrap;margin-bottom:20px;color:#f2faf8}
 .colophon strong{font-size:17px;gap:10px;letter-spacing:-.02em}

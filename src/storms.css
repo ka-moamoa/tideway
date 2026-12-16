@@ -1,0 +1,106 @@
+#stormLibrary{padding:0;width:min(964px,96vw);height:min(755px,94dvh);max-width:none;max-height:none;border:1px solid #bddde836;color:#f6fbfb;border-radius:20px;background:#13232c;box-shadow:0 24px 100px #0008;overflow:hidden}
+#stormLibrary[open]{display:flex;flex-direction:column}
+#stormLibrary::backdrop{background:#051116ad;backdrop-filter:blur(5px)}
+#stormLibrary button,#stormLibrary select{border-radius:9px;min-height:36px;padding:0 12px;font-size:13px}
+.archiveHead{display:flex;align-items:center;gap:17px;padding:15px 20px 15px 24px;border-bottom:1px solid var(--line)}
+.archiveHead h2{display:flex;align-items:center;gap:12px;margin-right:auto}
+.archiveHead h2 svg{color:var(--sea);width:21px}
+.archiveMaps{display:flex;background:#07151b;padding:3px;border-radius:12px}
+#stormLibrary .archiveMaps button[aria-pressed=true]{color:var(--ink);background:var(--sea);opacity:1}
+#stormLibrary #closeArchive{padding:8px;color:var(--pale)}
+.archiveBody{display:grid;grid-template-columns:295px minmax(0,1fr);min-height:0;flex:1}
+.archiveShelf,.archiveRight{display:flex;flex-direction:column;min-height:0;min-width:0}
+.archiveShelf{background:#101e26;border-right:1px solid var(--line);padding:9px 10px 10px}
+.archiveShelf label{display:flex;align-items:center;justify-content:space-between;padding:0 6px 8px 12px;color:var(--pale);font-size:13px;font-weight:700}
+#stormLibrary select{background:#20343f;border:1px solid var(--line)}
+#stormList,#stormStory{overflow-y:auto;scrollbar-width:thin;scrollbar-color:#60788066 transparent;overscroll-behavior:contain}
+#stormLibrary #stormList button{width:100%;display:grid;grid-template-columns:38px 1fr auto;gap:8px;min-height:49px;text-align:left;position:relative}
+#stormList strong{font-size:14px}
+#stormList span,#stormList small,.archiveDate,.archiveStats b,.archiveActions button small{font:500 12px Plex,monospace}
+#stormList span{color:var(--muted)}
+#stormList small{color:var(--rain)}
+#stormLibrary #stormList button[aria-pressed=true]{background:#acfa8017;color:var(--lime);box-shadow:inset 3px 0 var(--lime)}
+#stormLibrary #stormList button[aria-pressed=true]>*{color:inherit}
+#stormPick{display:none}
+#stormStory{padding:22px 30px 12px;flex:1;outline-offset:-3px;background:radial-gradient(ellipse at 95% -20%,#1f404c 0%,transparent 62%)}
+.archiveDate{color:var(--sea)}
+#stormStory h3{font-size:clamp(23px,3vw,32px);letter-spacing:-1.2px;margin:3px 0 13px}
+.archiveStats,.archiveStats div,.archiveStats span,.archiveKey,.archiveKey span{display:flex;align-items:center}
+.archiveStats{gap:26px;flex-wrap:wrap;row-gap:6px}
+.archiveStats div,.archiveStats span{gap:8px;color:var(--pale);font-size:13px}
+.archiveStats b{color:white;font-size:17px;letter-spacing:-.55px}
+.archiveStats svg{width:18px;height:18px;color:var(--rain)}
+.archiveStats div+div svg{color:var(--sea)}
+.archivePlot{background:#0b1b23;padding:11px 16px 9px;border:1px solid #9cc7df21;border-radius:13px;margin:13px 0 16px}
+.archiveKey{gap:16px;flex-wrap:wrap;row-gap:3px;margin-bottom:6px}
+.archiveKey span{gap:6px;font-size:11px;color:#cedee4}
+.archiveKey span:before{content:'';background:var(--rain);height:9px;width:7px;border-radius:1px}
+.archiveKey span+span:before{background:var(--sea);height:2px;width:14px}
+.archiveKey label{display:flex;align-items:center;margin-left:auto;gap:4px;color:var(--pale);font-size:11px;cursor:pointer}
+.archiveKey input{margin:0}
+.archiveKey span:last-of-type:before{background:none;border-top:2px dashed var(--pale);height:0}
+.archivePlot svg{display:block;width:100%;font:500 12px Plex,monospace;fill:#b5cbd4}
+.archiveReport b,.archiveTask b{font-size:13px;font-weight:800}
+.archiveReport p{margin:3px 0 5px}
+.archiveReport small{color:#718b98;white-space:pre-wrap}
+#stormLibrary a{text-decoration-thickness:1px;text-underline-offset:3px}
+.archiveTask{padding:10px 14px;background:#b2f97a0b;border-left:2px solid var(--lime);margin:15px 0 12px}
+.archiveTask b{color:var(--lime);margin-right:5px}
+.archiveEvidence{color:var(--pale);font-size:12px;user-select:text}
+.archiveEvidence summary{cursor:pointer;padding:6px 0}
+.archiveEvidence p{font-size:12px}
+.archiveActions{border-top:1px solid var(--line);padding:12px 30px 19px;background:#102029}
+.archiveActions>small{text-align:center;margin:0 auto 10px}
+.archiveActions>div{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:10px}
+#stormLibrary .archiveActions button{height:50px;padding:0 4px}
+#stormLibrary .archiveActions button:not(.primary){flex-direction:column;background:#ffffff0b;border:1px solid var(--line);gap:1px}
+#stormLibrary .archiveActions button:not(.primary):hover{background:#ffffff17;border-color:var(--sea)}
+#stormLibrary .archiveActions .primary{font-size:15px}
+.archiveActions button small{font-size:11px}
+#drawer .archiveOpen{margin:11px 0;color:var(--lime);background:#bdfc8a0c;border-color:#bdfc8a47}
+@media(max-width:910px){
+ .archiveBody{grid-template-columns:260px minmax(0,1fr)}
+ #stormLibrary #stormList button{padding:0 8px;gap:4px}
+ #stormList strong{font-size:13px}
+ #stormStory{padding:16px 18px}
+ .archiveActions{padding:10px 17px 14px}
+ .archiveStats{justify-content:space-between;gap:8px}
+ .archiveStats span{flex-direction:column;align-items:start;gap:0}
+}
+@media(max-width:750px){
+ #stormLibrary{width:100vw;height:100dvh;border:0;border-radius:0}
+ .archiveHead{padding:11px 12px;gap:7px}
+ .archiveHead h2{font-size:17px}
+ .archiveHead h2 svg,#stormList{display:none}
+ #stormLibrary .archiveMaps button,#stormLibrary select{font-size:12px;padding:0 9px;min-height:34px}
+ #stormLibrary #closeArchive{padding:5px;min-width:30px}
+ .archiveBody{grid-template-columns:100%;grid-template-rows:auto minmax(0,1fr)}
+ .archiveShelf{flex-direction:row;padding:10px 13px;gap:7px;border:0}
+ .archiveShelf label{font-size:0;padding:0}
+ #stormPick{display:block;flex:1;min-width:0}
+ #stormStory{padding:14px 16px}
+ .archiveDate,.archiveActions>small{font-size:11px}
+ .archiveStats span{font-size:12px}
+ .archivePlot{padding:9px;margin:10px 0}
+ .archivePlot svg{font-size:16px}
+ .archiveKey{gap:7px}
+ .archiveKey label{font-size:10px}
+ .archiveKey span{font-size:10px;gap:3px}
+ .archiveActions{padding:9px 10px max(12px,env(safe-area-inset-bottom))}
+ .archiveActions>div{gap:6px;grid-template-columns:1fr 1fr 1fr}
+ #stormLibrary .archiveActions button,#stormLibrary .archiveActions .primary{font-size:12px;gap:4px}
+ .archiveActions button small{font-size:10px}
+}
+@media(max-width:380px){
+ .archiveHead h2{font-size:15px}
+ .archiveStats div{gap:4px}
+ .archiveStats svg,.archiveActions svg{display:none}
+ #stormLibrary .archiveMaps button{padding:0 6px;font-size:11px}
+ .archiveActions button small{font-size:9px}
+ #stormLibrary .archiveActions button{font-size:11px}
+}
+@media(max-height:520px){
+ .archiveHead,.archiveShelf,.archiveActions{padding-top:3px;padding-bottom:3px}
+ .archiveActions>small{margin:0 0 3px;font-size:10px}
+ #stormLibrary .archiveActions button{height:37px}
+}

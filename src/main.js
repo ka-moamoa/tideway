@@ -1,3 +1,5 @@
+import {archiveNames,stormFor,archivedWeather,isEdited,timestamp,localClock,localDay,eastern} from './storms.js'
+import {stormLibrary} from './library.js'
 import {createForecast} from './forecast.js'
 import {createYears} from './campaign.js'
 import {newJournal} from './journal.js'
@@ -34,7 +36,7 @@ const areas=pin?places.slice(0,7).map(([n,,x,z,d])=>[n,x,z,14,d]):[
  ['City Market',-398,-181,24,570],['Johnson Square',-15,-136,23,480],['Hutchinson Island',418,-737,30,1150],
  ['Forsyth Park',-494,1350,20,900],['Cathedral Basilica',-4,563,70,490],['Eastern Wharf',1154,138,18,990],
  ['Savannah River',74,-539,3,870]]
-const names={...Object.fromEntries(Object.entries(presets).map(([k,v])=>[k,v.name])),...Object.fromEntries(rainYears.map(n=>['freq'+n,n+'-year rainfall'])),debby:'Storm Debby',import:'Imported rain'}
+const names={...Object.fromEntries(Object.entries(presets).map(([k,v])=>[k,v.name])),...Object.fromEntries(rainYears.map(n=>['freq'+n,n+'-year rainfall'])),debby:'Storm Debby',...archiveNames,import:'Imported rain'}
 let state={...defaultSettings,site},clock=14,playing=false,speed=1,mode=0,base,plan,baseline=false
 let grid,geo,centers,scene,worker,job=0,busy=false,panel='',toast,activeTool='',angle=0,actions=[],undo=[],inspect=null
 const journal=newJournal()
@@ -196,7 +198,7 @@ function switchSite(level){
    sessionStorage.setItem('tide-'+site,JSON.stringify({schema:'tideway-plan/1',settings:state,actions,anchor,observations:storeNote(),note,clock,site}))
    sessionStorage.setItem('tideResume',pin?'savannah':'pin')
  }catch{if((actions.length||note)&&!confirm('Temporary storage is unavailable. Switch without keeping this plan?'))return}
- location.hash=(pin?'savannah':'pin-point')+(Number.isInteger(level)?'/mission-'+level:level==='campaign'?'/campaign':level==='forecast'?'/forecast':'');location.reload()
+ location.hash=(pin?'savannah':'pin-point')+(Number.isInteger(level)?'/mission-'+level:level==='campaign'?'/campaign':level==='forecast'?'/forecast':typeof level==='string'&&level.startsWith('storms/')?'/'+level:'');location.reload()
 }
 async function hear(){
  try{
@@ -391,7 +393,27 @@ function locate(hit){
  scene.fly([x,z,d,mode===0?scene.getPose()[3]:0,kind==='Neighborhood'?64:mode===0?49:68],1.25)
 }
 
-function stopPlay(){playing=false;player()}
+let autoJob=0
+function stopPlay(){autoJob=0;playing=false;player()}
+const library=stormLibrary($('stormLibrary'),{ic,pin,switchSite,start:(r,jump)=>{
+ endDrill();stopPlay();scene.stop();setLayer('')
+ if(comparing)compareView(false)
+ selected=inspect=null;baseline=false;$('readout').hidden=true;open('')
+ clock=jump==='play'?0:jump==='rain'?r.wetHour:Math.round(r.crestHour)
+ state=archivedWeather(r,site)
+ if(!actions.length){
+   if(pin&&r.id==='matthew')locate({name:areas[2][0],x:areas[2][1],z:areas[2][2],d:870,kind:'Landmark'})
+   else if(!pin&&['matthew','irma','nicole'].includes(r.id))locate({name:'River Street',x:184,z:-298,d:1050,kind:'Landmark'})
+   else scene.home()
+ }
+ setMode(0,false);compute(true)
+ if(jump==='play')autoJob=job
+}})
+function showLibrary(id){
+ stopPlay();scene.stop()
+ const current=(panel==='weather'?draft:state).preset
+ library(id||(current==='debby'?'debby':stormFor(current)?.id))
+}
 function player(){
  $('play').innerHTML=ic(playing?'pause':'play')
  $('play').setAttribute('aria-label',playing?'Pause':'Play')
@@ -415,7 +437,13 @@ function redraw(force=false){
  if(!base||!scene)return
  const r=current(),i=Math.floor(clock),frame=r.frames[i],peak=mode===1
  const minutes=Math.floor(clock*60)
- $('elapsed').textContent=peak?'24 h':[Math.floor(minutes/60),minutes%60].map(n=>String(n).padStart(2,'0')).join(':')
+ const record=stormFor(state.preset)
+ const hh=minutes/60
+ if(force||$('elapsed').dataset.minute!==String(minutes)){
+   $('elapsed').dataset.minute=minutes
+   $('elapsed').textContent=peak?'24 h':record?localClock(record,hh):[Math.floor(minutes/60),minutes%60].map(n=>String(n).padStart(2,'0')).join(':')
+   $('clockTitle').textContent=peak?'Peak overlay':record?localDay(record,hh)+' '+eastern(record)+' · +'+i+'h':'Elapsed time'
+ }
  $('cursor').hidden=peak;$('scrub').value=clock;$('cursor').style.left=(clock/24*100)+'%'
  if(!force&&currentFrame===i&&previousRun===r&&previousMode===mode)return
  currentFrame=i;previousRun=r;previousMode=mode;legend(mode)
@@ -425,13 +453,13 @@ function redraw(force=false){
  $('rain').textContent=inch(sum(forcing(state).mm.slice(0,peak?24:i)))
  $('tide').textContent=feet(peak?Math.max(...r.frames.map(a=>a.tide)):frame.tide)
  $('rCaption').textContent=peak?'Rain total':'Rain so far'
- $('tCaption').textContent=peak?'Peak level':'River level'
+ $('tCaption').textContent=peak?'Peak level':record?'Coastal level':'River level'
  $('impactTitle').textContent=peak?'Map · full storm':mode===2?'Map · current access':'Map · this hour'
  $('buildings').textContent=f((peak?r:frame).exposed)
  $('closed').textContent=f((peak?r:frame).closed)
  $('isolated').textContent=f((peak?r:frame).isolated)
  $('event').textContent=state.preset.startsWith('freq')&&((state.bound||'inches')!=='inches'||state.rain!==100)?'Adjusted rainfall':names[state.preset]
- $('source').textContent=state.preset.startsWith('freq')?'Atlas 14 · '+inch(sum(forcing(state).mm)):state.preset==='debby'?'WeatherNext 2 Mini':state.preset==='import'?'File · '+state.imported.model.slice(0,23):'24-hour scenario'
+ $('source').textContent=record?(isEdited(state)?'What-if · ':'KSAV · ')+(state.waterSource==='tide'?'Predicted tide':'NOAA water'):state.preset.startsWith('freq')?'Atlas 14 · '+inch(sum(forcing(state).mm)):state.preset==='debby'?'WeatherNext 2 Mini':state.preset==='import'?'File · '+state.imported.model.slice(0,23):'24-hour scenario'
  $('versus').hidden=actions.length===0
  $('versus').children[0].classList.toggle('active',baseline)
  $('versus').children[1].classList.toggle('active',!baseline)
@@ -474,6 +502,11 @@ function receive({id,baseline:b,plan:p,test,stressResult,testBase,...data}){
  if(found&&$('loading').hidden)tip('Discovery · '+found+'  —  See Discover',4300)
  $('loading').hidden=true
  plot();redraw(true);markers()
+ if(id===autoJob){autoJob=0;speed=1;playing=true;player()}
+ if(id===1&&/^#(?:savannah|pin-point)\/storms(?:\/[a-z]+)?$/.test(location.hash)){
+    const storm=location.hash.split('/')[2]
+    showLibrary(storm)
+ }
  if(id===1&&location.hash.endsWith('/forecast')){history.replaceState(null,'',location.href.split('/forecast')[0]);action('forecast')}
  if(id===1&&location.hash.endsWith('/2060')){
     history.replaceState(null,'',location.href.split('/2060')[0])
@@ -506,17 +539,21 @@ function range(key,label,min,max,step,value,fmt){
 const formats={leave:v=>v+' h',bus:String,loudness:v=>v+'%',rain:v=>v+'%',upkeep:v=>v+'%',phase:v=>(v>0?'+':'')+v+' h',surge:feet,slr:feet}
 let draft
 function weatherContent(){
- const d=draft,designStorm=d.preset.startsWith('freq'),m=d.preset==='debby',file=d.preset==='import'
+ const d=draft,rec=stormFor(d.preset),designStorm=d.preset.startsWith('freq'),m=d.preset==='debby',file=d.preset==='import'
  const avg=m?debby:file?custom:null
  const src=avg?`<p><b>${escape(avg.model)}</b> · ${escape(avg.initUtc.slice(0,16).replace('T',' '))} UTC<br>${inch(sum(d.imported.rainMm))} of rain over 24 h at the original scale.</p>`:''
- return `<select id="preset" aria-label="Storm scenario">${Object.entries(names).filter(([k])=>k!=='import'||custom).map(([k,n])=>`<option value="${k}" ${k===d.preset?'selected':''}>${k==='debby'?'Debby · WeatherNext 2 Mini':n}</option>`).join('')}</select>
+ return `<button class="wide archiveOpen" data-act="archive">${ic('book')} Storm library ${ic('right')}</button>
+   <select id="preset" aria-label="Storm scenario">${Object.entries(names).filter(([k])=>k!=='import'||custom).map(([k,n])=>`<option value="${k}" ${k===d.preset?'selected':''}>${k==='debby'?'Debby · WeatherNext 2 Mini':n}</option>`).join('')}</select>
    <div class="rainShortcuts">${[5,10,50,100].map(y=>`<button data-act="freq-${y}" aria-pressed="${d.preset==='freq'+y}">${y}-year</button>`).join('')}</div>
    ${src}
-   ${designStorm?profileOptions(d):m?`<select id="member" aria-label="WeatherNext ensemble run"><option value="-1">Mean of four runs</option>${debby.memberTotalsMm.map((v,i)=>`<option value="${i}" ${i===d.member?'selected':''}>Run ${i+1} · ${inch(v)}</option>`).join('')}</select>
+   ${rec?`<p>${timestamp(rec,0)} Eastern · ${inch(rec.total)} airport rain in 24 h. Street impacts are simulated.</p>
+    <label for="waterSource">Fort Pulaski water level</label>
+    <select id="waterSource"><option value="observed">Observed water</option><option value="tide" ${d.waterSource==='tide'?'selected':''}>Predicted tide only</option></select>
+    <small>Keep the rain and try the astronomical tide. Changes to the original settings create a what-if scenario.</small>`:designStorm?profileOptions(d):m?`<select id="member" aria-label="WeatherNext ensemble run"><option value="-1">Mean of four runs</option>${debby.memberTotalsMm.map((v,i)=>`<option value="${i}" ${i===d.member?'selected':''}>Run ${i+1} · ${inch(v)}</option>`).join('')}</select>
    <p class="hint">Historical experiment, Aug 5–6, 2024. Regional rain from a 1° model cell. NOAA’s Fort Pulaski gauge supplies the water level. Six-hour rain totals are spread evenly.</p>
-   <small>Airport rain reached 8.52 in in a similar period. Try 142% of mean rain to test sensitivity.</small>`:`<p>${file?'This file supplies rainfall only. Choose a coastal boundary below.':presets[d.preset].desc+'. '+inch(presets[d.preset].mm)+' of rain before adjustments.'}</p>`}
+   <small>Airport rain reached 8.52 in in the matching window. Choose Debby · 2024 in the storm library to play the hourly observations.</small>`:`<p>${file?'This file supplies rainfall only. Choose a coastal boundary below.':presets[d.preset].desc+'. '+inch(presets[d.preset].mm)+' of rain before adjustments.'}</p>`}
    ${range('rain','Rainfall scale',0,200,1,d.rain,formats.rain)}
-   ${m?'':range('surge','Peak storm surge',0,5,.05,d.surge,feet)+range('phase','High tide shift',-6,6,1,d.phase,formats.phase)}
+   ${m||rec?'':range('surge','Peak storm surge',0,5,.05,d.surge,feet)+range('phase','High tide shift',-6,6,1,d.phase,formats.phase)}
    ${range('slr','Sea level increase',0,1.5,.01,d.slr,feet)}
    ${range('upkeep','Drainage condition',0,100,5,d.upkeep,formats.upkeep)}
    <small>0% represents clogged drains. At 100%, normal capacity is available.</small>
@@ -609,6 +646,7 @@ function guide(){
  <div class="set">${wide('audio',sound?'loud':'silent',sound?'Mute weather sounds':'Enable weather sounds')}</div>
  <label>Show rain<input id="rainToggle" type="checkbox" ${showRain?'checked':''}></label>
  <div class="set">${wide('places','map','Places')}${wide('weather','adjust','Weather')}</div>
+ ${wide('archive','book','Storm library')}
  <h3>What drives the water?</h3>
  <p>Four invented storms and a historical WeatherNext 2 Mini experiment drive a simplified 20 m surface-flow model. Try more rain, higher seas or clogged drains. The chart shows hourly rain and river level on separate relative scales. Impacts and water depths update at each completed hour. The totals panel shows rain so far and river height relative to the reference datum.</p>
  <p>Use rainfall scenarios from 2 to 1,000 years to scale a storm shape to the local <a href="https://hdsc.nws.noaa.gov/pfds/" target="_blank">NOAA Atlas 14</a> 24-hour estimate. Import authorized WeatherNext 3 hourly amounts as a weather file to use its timing. These scenarios do not assign a recurrence interval to damage or storm surge.</p>
@@ -655,7 +693,7 @@ function open(name,refresh=false){
  }
 }
 function prepare(k){
- draft={...defaultSettings,site,preset:k,surge:presets[k]?.surge??.25}
+ draft=stormFor(k)?archivedWeather(stormFor(k),site):{...defaultSettings,site,preset:k,surge:presets[k]?.surge??.25}
  if(k.startsWith('freq'))Object.assign(draft,{shape:'mini',bound:'inches',surge:0})
  if(k==='debby')Object.assign(draft,{imported:debby,member:-1,boundary:pulaski.observedM})
  if(k==='import')draft.imported=custom
@@ -683,6 +721,7 @@ $drawer.onchange=e=>{
  if(id==='lightning')lightning=checked
  if(id==='quality'){graphics=value;scene.graphics(value);measuredAt=0;$('renderHealth').textContent=''}
  if(id==='preset')prepare(value)
+ if(id==='waterSource'&&stormFor(draft.preset))draft=archivedWeather(stormFor(draft.preset),site,{...draft,waterSource:value})
  if(id==='power')draft.power=checked
  if(id==='labelsToggle')showLabels=checked
  if(id==='rainToggle'){showRain=checked;redraw(true)}
@@ -797,7 +836,7 @@ function validPlan(obj){
  const s=obj.settings,l=obj.actions
  return s&&typeof s.preset==='string'&&Object.hasOwn(names,s.preset)&&(s.preset!=='debby'||[-1,0,1,2,3].includes(s.member))&&Array.isArray(l)&&l.every(a=>a&&typeof a.type==='string'&&Object.hasOwn(tools,a.type)&&[a.x,a.z,a.angle].every(Number.isFinite)&&validPoint(a))&&sum(l.map(a=>tools[a.type].cost))<=12&&
  ['upkeep','rain','surge','phase','slr'].every((k,i)=>Number.isFinite(s[k])&&s[k]>=(i===3?-6:0)&&s[k]<=[100,200,5,6,1.5][i])&&typeof s.power==='boolean'&&
- (s.preset.startsWith('freq')?(['inches','low','high'].includes(s.bound)&&['center','mini','m0','m1','m2','m3','file'].includes(s.shape)&&(s.shape==='file'?validWeather(s.imported)&&sum(s.imported.rainMm)>0:!s.imported)):['debby','import'].includes(s.preset)?validWeather(s.imported):!s.imported)
+ (stormFor(s.preset)?['observed','tide'].includes(s.waterSource):s.preset.startsWith('freq')?(['inches','low','high'].includes(s.bound)&&['center','mini','m0','m1','m2','m3','file'].includes(s.shape)&&(s.shape==='file'?validWeather(s.imported)&&sum(s.imported.rainMm)>0:!s.imported)):['debby','import'].includes(s.preset)?validWeather(s.imported):!s.imported)
 }
 function restoreFocus(data){
  observations=Array.isArray(data.observations)?data.observations.filter(a=>validPoint(a)&&typeof a.note==='string'&&typeof a.name==='string').slice(0,50):[]
@@ -814,6 +853,7 @@ $('upload').onchange=async e=>{
     restoreFocus(data)
     if(data.drill){drillHour=clamp(Math.round(Number(data.drill.hour)||0),0,20);shuttles=clamp(Math.round(Number(data.drill.buses)||0),0,4)}
     compareView(false);selected=null;state=data.settings;state.site=site;state.boundary=state.preset==='debby'?pulaski.observedM:null
+    if(stormFor(state.preset))state=archivedWeather(stormFor(state.preset),site,state)
     if(state.preset==='import'||state.shape==='file')custom=state.imported
     if(state.preset==='debby'){
       const i=state.member
@@ -867,6 +907,7 @@ function findRoad(){
 function action(k){
  if(game?.active()||years?.active()||forecast?.active())return
  if(k==='guide'){openGuide();return}
+ if(k==='archive'||stormFor(k)){showLibrary(stormFor(k)?.id);return}
  if(k==='historyDebby'){prepare('debby');$drawer.scrollTop=0;return}
  if(k==='journal'||k==='history'){open(k);return}
  if(k==='missions'||k==='campaign'||k==='forecast'){
@@ -982,7 +1023,7 @@ document.onclick=e=>{
  if(b.dataset.act)action(b.dataset.act)
 }
 document.onkeydown=e=>{
- if($('fieldGuide').open)return
+ if($('fieldGuide').open||$('stormLibrary').open)return
  if(forecast?.active()){forecast.key(e);return}
  if(years?.active()){if(e.key==="Escape")years.escape();return}
  if(game?.active()){if(e.key==="Escape")game.escape();return}
@@ -1034,7 +1075,8 @@ async function boot(){
     sessionStorage.removeItem('tideResume')
     const last=JSON.parse(sessionStorage.getItem('tide-'+site))
     if(last&&validPlan(last)){
-      state=last.settings;actions=last.actions;clock=last.clock
+      state=stormFor(last.settings.preset)?archivedWeather(stormFor(last.settings.preset),site,last.settings):last.settings
+      actions=last.actions;clock=last.clock
       restoreFocus(last);if(state.preset==='import'||state.shape==='file')custom=state.imported
     }
   }

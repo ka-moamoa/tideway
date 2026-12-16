@@ -8,6 +8,10 @@ Open the game online or open a built copy of Tideway.html in a desktop browser w
 
 Tideway is a workshop game. The flood model is uncalibrated. For real flooding and evacuation decisions follow [Chatham Emergency Management Agency](https://www.chathamemergency.org/) and local officials.
 
+## Historical storm library
+
+Open [Savannah](https://ka-moamoa.github.io/tideway/play/#savannah/storms) or [Pin Point](https://ka-moamoa.github.io/tideway/play/#pin-point/storms/matthew), or choose **History → Open storm library**. Twelve 24-hour windows pair KSAV rain with observed water levels and predicted tides from Fort Pulaski. Read the [event notes, sources and limits](STORMS.md) and [download station readings](https://ka-moamoa.github.io/tideway/storms.csv). Street and evacuation outcomes are simulations.
+
 ## Thirty years, six storms
 
 Choose **Campaign** to make decisions from 2030 to 2060. Follow three fictional neighbors per map as their streets change. Upgrade gardens into parks, keep a market open, dispatch shuttles in four evacuation drills and move a pump in two storms. Open a portrait to watch the neighborhood grow. Rewind a finished campaign to explore another ending. Existing saved campaigns keep prior scores. New local outcomes are recorded from the first round played after the update. The three climate paths are fictional experiments. [Read the campaign guide](CAMPAIGN.md).
@@ -52,6 +56,7 @@ npm run sensitivity
 npx playwright install chromium --only-shell
 npm run test:campaign
 npm run test:forecast
+npm run test:storms
 npm run test:rounds
 npm run test:neighbors
 npm run test:preview
@@ -81,6 +86,19 @@ The benchmark counts browser animation callbacks with a stationary camera. Run i
 The public page is served from the main branch’s `docs/` directory. Edit the homepage in `docs/index.html`, `docs/launch.css` and `docs/launch.js`. Media, typefaces and credits live alongside them. Edit the game in `src/` and the guide chapters in Markdown. Run `npm run pages` before committing changes to regenerate the three self-contained experiences. The direct URL is [ka-moamoa.github.io/tideway/play/](https://ka-moamoa.github.io/tideway/play/).
 
 Use `python3 -m http.server 8000 --bind 127.0.0.1 --directory docs` to preview. In another terminal, run `npm run test:pages` to exercise the slider, media controls, field guide and deep links. `npm test` runs without a browser. The campaign tests verify a legal 18-star path under every climate on both maps. A separate response test checks mobile pump timing, independent power and water balance. The campaign tests cover both maps, six rounds, deadlines, power loss, saved decisions and validation. The browser campaign check tests retries, desktop and phone layouts, file reload, guide navigation and sandbox isolation.
+
+## Refresh historical observations
+
+The offline build uses checked-in JSON. To retrieve new copies, run the commands below with network access, Python 3 and curl. The first script caches raw responses by event. Use a fresh cache directory after changing dates or URLs. Review the source flags and update the card, notes and expected values before adding a window. The Georgia Tech station adds context only.
+
+```sh
+python3 weather/storms.py --cache weather/raw/storms --out data/storms.json
+python3 weather/shipyard.py
+python3 -m unittest discover -s weather -p 'test_*.py'
+node storms.test.mjs
+npm run pages
+npm run test:storms
+```
 
 ## Code and data
 

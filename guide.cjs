@@ -4,7 +4,7 @@ const txt=p=>read(p,'utf8'),b64=p=>read(p).toString('base64')
 // Keep local references inside the single-file guide. Long source scripts
 // and data regeneration commands remain in the companion source archive.
 const anchors={
-  'CAMPAIGN.md':'campaign','FORECAST.md':'forecast','HISTORY.md':'history','WORKSHOP.md':'workshop','MISSIONS.md':'missions','PLAYBOOK.md':'playbook','COMPARISON.md':'compare','DRILL.md':'drill',
+  'CAMPAIGN.md':'campaign','FORECAST.md':'forecast','STORMS.md':'storms','HISTORY.md':'history','WORKSHOP.md':'workshop','MISSIONS.md':'missions','PLAYBOOK.md':'playbook','COMPARISON.md':'compare','DRILL.md':'drill',
   'community.md':'community','COMMUNITY.md':'community','MODEL.md':'model','network.md':'roads',
   'HYDROLOGY.md':'audit','FREQUENCY.md':'frequency','WN3.md':'wn3','README.md':'weather-file-format',
   'ADDRESSES.md':'addresses','PLACES.md':'places','DATA.md':'downtown','Debby.md':'debby','Evidence.md':'review'
@@ -26,7 +26,7 @@ const section=(k,title,body,after='')=>'<section id="'+k+'"><a class="back" href
 const figure=(file,alt,caption)=>'<figure><img src="data:image/webp;base64,'+b64('handbook/'+file+'.webp')+'" alt="'+alt+'"><figcaption>'+caption+'</figcaption></figure>'
 const toc=[
  ['Play together',[['play','First round'],['campaign','30-year campaign'],['forecast','Forecast Challenge'],['missions','Four missions'],['workshop','Workshop controls'],['compare','Compare and navigate'],['trial','Try a pump'],['playbook','Two 12-credit plans']]],
- ['Community choices',[['history','Local storm history'],['community','Redlining and income'],['drill','Evacuation drill'],['roads','How access works'],['review','Literature review']]],
+ ['Community choices',[['storms','Storm library'],['history','Local storm history'],['community','Redlining and income'],['drill','Evacuation drill'],['roads','How access works'],['review','Literature review']]],
  ['Storms and data',[['frequency','Nine rainfall scenarios'],['debby','Debby experiment'],['weather-file-format','Import weather'],['wn3','WeatherNext 3 converter']]],
  ['Under the map',[['model','Model and build rules'],['audit','Flood model decisions'],['pin','Pin Point data'],['downtown','Downtown data'],['addresses','Address pins'],['places','Places and parks']]]
 ]
@@ -108,6 +108,7 @@ header a:hover{color:#c2f77c}
 ${section('play','A first round at the riverfront',intro,river)}
 ${section('campaign','Thirty years in six storms',markdown('CAMPAIGN.md').replace('## Try this first',figure('campaign','East Park and new teal roofs during the first five-year turn','The first storm in the Savannah campaign. Select a block to inspect it before investing.')+'\n\n## Try this first').replace('## Follow a neighbor through time',figure('park','Zora previews an East Park rain park after the first storm','Toggle Repairs and the next year to see the block during construction and after reopening.')+'\n\n## Follow a neighbor through time').replace('## Where should the mobile pump go?',figure('bus','Shuttle and coach routes during the 2035 storm','The raised street restored a coach route. Choosing it would miss eight urgent requests in East Park.')+'\n\n## Where should the mobile pump go?').replace('## How to earn 18 stars',figure('dispatch','Dispatch choices in the 2040 storm','Send the pump to one block. In Results, move the pump to test a different destination.')+'\n\n## How to earn 18 stars').replace('## Discoveries and local history',figure('end','Zora in East Park after thirty years of decisions','Open the neighborhood album from a portrait. Pick a year or press play to see how the neighborhood changed.')+'\n\n## Discoveries and local history'),figure('journal','Discovery clues in the workshop sandbox','Discoveries appear after the model demonstrates an effect.'))}
 ${section('forecast','Forecast Challenge',markdown('FORECAST.md'),'<a class="action" href="Tideway.html#savannah/forecast">Play East Park</a> <a class="action" href="Tideway.html#pin-point/forecast">Play Sweetfield</a>')}
+${section('storms','Storm library',markdown('STORMS.md'),'<a class="action" href="Tideway.html#savannah/storms">Savannah replays</a> <a class="action" href="Tideway.html#pin-point/storms/matthew">Pin Point replays</a>')}
 ${section('history','Seven stories from Savannah and the coast',markdown('HISTORY.md'),figure('history','Storm history in the sandbox','Open a year for sources and a question to take back to the map.'))}
 ${section('missions','Four missions, twelve stars',markdown('MISSIONS.md'),figure('missionMenu','Four mission cards for Savannah and Pin Point','Open Missions beside Flyover to start a round. Each goal earns one star.')+'<a class="action" href="Playthroughs.html">Reveal the four playthroughs</a>')}
 ${section('workshop','Free build, rainfall odds and effects',markdown('WORKSHOP.md'))}
@@ -130,4 +131,3 @@ ${section('addresses','Downtown address pins',markdown('geo/ADDRESSES.md','## Re
 ${section('places','Downtown places and parks',markdown('geo/PLACES.md','## Refreshing the catalog'))}
 <footer><a href="#top">Return to top</a> · Tideway · Ka Moamoa · December 2026<br>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, <a href="https://docs.overturemaps.org/attribution/">Overture Maps Foundation</a> and Microsoft ML Buildings. USGS 3DEP terrain, USDA NAIP imagery, SAGIS and Chatham County BOA parcels, City of Savannah neighborhoods and SAGIS / Metropolitan Planning Commission parks. Historical lending polygons adapted from <a href="https://dsl.richmond.edu/panorama/redlining/data">Mapping Inequality, University of Richmond</a> under <a href="https://creativecommons.org/licenses/by-nc/2.5/">CC BY-NC 2.5</a>. HUD and US Census Bureau income estimates, USGS hydrography, NOAA Atlas 14 and CO-OPS, WeatherNext 2 Mini and ERA5. Full credits and reproduction instructions are in the source archive.</footer></main></body></html>`
 module.exports=html+'\n<!--\n'+txt('licenses/manrope.txt').replaceAll('--','- -')+'\n-->'
-
