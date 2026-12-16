@@ -43,6 +43,8 @@ try{
    await shot('movie'+i);await page.keyboard.press('Escape')
  }
  await page.locator('a[href="./guide/"]').first().click()
+ await page.waitForURL('**/guide/',{waitUntil:'domcontentloaded'})
+ await page.locator('section#places').waitFor({state:'attached'})
  const dead=await page.evaluate(()=>[...document.links].filter(a=>a.getAttribute('href').startsWith('#')&&!document.getElementById(a.hash.slice(1))).map(a=>a.href))
  assert.deepEqual(dead,[])
  await page.locator('a[href="#history"]').first().click()
