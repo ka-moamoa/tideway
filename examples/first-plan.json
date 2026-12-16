@@ -1,0 +1,391 @@
+{
+  "schema": "tideway-plan/1",
+  "settings": {
+    "preset": "coastal",
+    "rain": 100,
+    "slr": 0,
+    "surge": 2.65,
+    "upkeep": 65,
+    "phase": 0,
+    "power": true
+  },
+  "actions": [
+    {
+      "type": "pump",
+      "x": -30.145611791982333,
+      "z": 165.1477449953029,
+      "angle": 0
+    }
+  ],
+  "creditsRemaining": 8,
+  "baseline": {
+    "exposed": 1317,
+    "maxLinksCut": 1690,
+    "maxIsolated": 1300,
+    "hourly": [
+      {
+        "hour": 0,
+        "exposed": 0,
+        "closed": 0,
+        "isolated": 0,
+        "stageM": 1.1217682758966154
+      },
+      {
+        "hour": 1,
+        "exposed": 3,
+        "closed": 1,
+        "isolated": 0,
+        "stageM": 1.1489165936766348
+      },
+      {
+        "hour": 2,
+        "exposed": 2,
+        "closed": 1,
+        "isolated": 0,
+        "stageM": 0.8950074168370005
+      },
+      {
+        "hour": 3,
+        "exposed": 2,
+        "closed": 0,
+        "isolated": 0,
+        "stageM": 0.432441105126788
+      },
+      {
+        "hour": 4,
+        "exposed": 1,
+        "closed": 0,
+        "isolated": 0,
+        "stageM": -0.10591193119957112
+      },
+      {
+        "hour": 5,
+        "exposed": 1,
+        "closed": 0,
+        "isolated": 0,
+        "stageM": -0.5558290056002887
+      },
+      {
+        "hour": 6,
+        "exposed": 1,
+        "closed": 0,
+        "isolated": 0,
+        "stageM": -0.7595164484269602
+      },
+      {
+        "hour": 7,
+        "exposed": 1,
+        "closed": 0,
+        "isolated": 0,
+        "stageM": -0.6049221682633305
+      },
+      {
+        "hour": 8,
+        "exposed": 1,
+        "closed": 0,
+        "isolated": 0,
+        "stageM": -0.05881275997971258
+      },
+      {
+        "hour": 9,
+        "exposed": 4,
+        "closed": 1,
+        "isolated": 0,
+        "stageM": 0.8146358098231168
+      },
+      {
+        "hour": 10,
+        "exposed": 26,
+        "closed": 53,
+        "isolated": 20,
+        "stageM": 1.8576246114149768
+      },
+      {
+        "hour": 11,
+        "exposed": 128,
+        "closed": 314,
+        "isolated": 138,
+        "stageM": 2.8494989554981043
+      },
+      {
+        "hour": 12,
+        "exposed": 331,
+        "closed": 761,
+        "isolated": 483,
+        "stageM": 3.561272563277762
+      },
+      {
+        "hour": 13,
+        "exposed": 597,
+        "closed": 1193,
+        "isolated": 828,
+        "stageM": 3.82
+      },
+      {
+        "hour": 14,
+        "exposed": 871,
+        "closed": 1442,
+        "isolated": 1139,
+        "stageM": 3.561272563277762
+      },
+      {
+        "hour": 15,
+        "exposed": 1068,
+        "closed": 1617,
+        "isolated": 1215,
+        "stageM": 2.8494989554981043
+      },
+      {
+        "hour": 16,
+        "exposed": 1173,
+        "closed": 1690,
+        "isolated": 1298,
+        "stageM": 1.8576246114149768
+      },
+      {
+        "hour": 17,
+        "exposed": 1213,
+        "closed": 1681,
+        "isolated": 1300,
+        "stageM": 0.8146358098231168
+      },
+      {
+        "hour": 18,
+        "exposed": 1202,
+        "closed": 1633,
+        "isolated": 1137,
+        "stageM": -0.05881275997971258
+      },
+      {
+        "hour": 19,
+        "exposed": 1178,
+        "closed": 1566,
+        "isolated": 1079,
+        "stageM": -0.6049221682633305
+      },
+      {
+        "hour": 20,
+        "exposed": 1140,
+        "closed": 1474,
+        "isolated": 1027,
+        "stageM": -0.7595164484269602
+      },
+      {
+        "hour": 21,
+        "exposed": 1088,
+        "closed": 1390,
+        "isolated": 989,
+        "stageM": -0.5558290056002887
+      },
+      {
+        "hour": 22,
+        "exposed": 1039,
+        "closed": 1320,
+        "isolated": 946,
+        "stageM": -0.10591193119957112
+      },
+      {
+        "hour": 23,
+        "exposed": 990,
+        "closed": 1248,
+        "isolated": 862,
+        "stageM": 0.432441105126788
+      },
+      {
+        "hour": 24,
+        "exposed": 948,
+        "closed": 1176,
+        "isolated": 781,
+        "stageM": 0.8950074168370005
+      }
+    ]
+  },
+  "plan": {
+    "exposed": 1311,
+    "maxLinksCut": 1655,
+    "maxIsolated": 1285,
+    "hourly": [
+      {
+        "hour": 0,
+        "exposed": 0,
+        "closed": 0,
+        "isolated": 0,
+        "stageM": 1.1217682758966154
+      },
+      {
+        "hour": 1,
+        "exposed": 3,
+        "closed": 1,
+        "isolated": 0,
+        "stageM": 1.1489165936766348
+      },
+      {
+        "hour": 2,
+        "exposed": 2,
+        "closed": 1,
+        "isolated": 0,
+        "stageM": 0.8950074168370005
+      },
+      {
+        "hour": 3,
+        "exposed": 2,
+        "closed": 0,
+        "isolated": 0,
+        "stageM": 0.432441105126788
+      },
+      {
+        "hour": 4,
+        "exposed": 1,
+        "closed": 0,
+        "isolated": 0,
+        "stageM": -0.10591193119957112
+      },
+      {
+        "hour": 5,
+        "exposed": 1,
+        "closed": 0,
+        "isolated": 0,
+        "stageM": -0.5558290056002887
+      },
+      {
+        "hour": 6,
+        "exposed": 1,
+        "closed": 0,
+        "isolated": 0,
+        "stageM": -0.7595164484269602
+      },
+      {
+        "hour": 7,
+        "exposed": 1,
+        "closed": 0,
+        "isolated": 0,
+        "stageM": -0.6049221682633305
+      },
+      {
+        "hour": 8,
+        "exposed": 1,
+        "closed": 0,
+        "isolated": 0,
+        "stageM": -0.05881275997971258
+      },
+      {
+        "hour": 9,
+        "exposed": 4,
+        "closed": 1,
+        "isolated": 0,
+        "stageM": 0.8146358098231168
+      },
+      {
+        "hour": 10,
+        "exposed": 26,
+        "closed": 53,
+        "isolated": 20,
+        "stageM": 1.8576246114149768
+      },
+      {
+        "hour": 11,
+        "exposed": 128,
+        "closed": 313,
+        "isolated": 135,
+        "stageM": 2.8494989554981043
+      },
+      {
+        "hour": 12,
+        "exposed": 331,
+        "closed": 756,
+        "isolated": 479,
+        "stageM": 3.561272563277762
+      },
+      {
+        "hour": 13,
+        "exposed": 595,
+        "closed": 1169,
+        "isolated": 819,
+        "stageM": 3.82
+      },
+      {
+        "hour": 14,
+        "exposed": 868,
+        "closed": 1414,
+        "isolated": 1129,
+        "stageM": 3.561272563277762
+      },
+      {
+        "hour": 15,
+        "exposed": 1064,
+        "closed": 1587,
+        "isolated": 1203,
+        "stageM": 2.8494989554981043
+      },
+      {
+        "hour": 16,
+        "exposed": 1162,
+        "closed": 1655,
+        "isolated": 1282,
+        "stageM": 1.8576246114149768
+      },
+      {
+        "hour": 17,
+        "exposed": 1207,
+        "closed": 1647,
+        "isolated": 1285,
+        "stageM": 0.8146358098231168
+      },
+      {
+        "hour": 18,
+        "exposed": 1193,
+        "closed": 1593,
+        "isolated": 1113,
+        "stageM": -0.05881275997971258
+      },
+      {
+        "hour": 19,
+        "exposed": 1170,
+        "closed": 1529,
+        "isolated": 1060,
+        "stageM": -0.6049221682633305
+      },
+      {
+        "hour": 20,
+        "exposed": 1132,
+        "closed": 1438,
+        "isolated": 1009,
+        "stageM": -0.7595164484269602
+      },
+      {
+        "hour": 21,
+        "exposed": 1081,
+        "closed": 1352,
+        "isolated": 970,
+        "stageM": -0.5558290056002887
+      },
+      {
+        "hour": 22,
+        "exposed": 1033,
+        "closed": 1285,
+        "isolated": 928,
+        "stageM": -0.10591193119957112
+      },
+      {
+        "hour": 23,
+        "exposed": 982,
+        "closed": 1212,
+        "isolated": 844,
+        "stageM": 0.432441105126788
+      },
+      {
+        "hour": 24,
+        "exposed": 942,
+        "closed": 1141,
+        "isolated": 764,
+        "stageM": 0.8950074168370005
+      }
+    ]
+  },
+  "effects": {
+    "spared": 6,
+    "newly": 0,
+    "worse": 0
+  },
+  "note": "Workshop exercise only. No site recommendation or travel guidance."
+}

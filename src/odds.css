@@ -1,0 +1,44 @@
+#odds .odds-game{
+  margin:10px 0 4px;
+  padding:12px;
+  border:1px solid var(--line);
+  border-radius:12px;
+  background:rgba(5,16,22,.45);
+  color:var(--pale);
+  font:600 12px/1.43 Manrope,sans-serif;
+  font-variant-numeric:tabular-nums
+}
+#odds .odds-game b,#odds .odds-question{color:#f5f9f8;font-weight:800}
+#odds .odds-choices{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:10px 0 12px}
+#odds button{
+  min-width:0;
+  min-height:34px;
+  border:1px solid var(--line);
+  border-radius:8px;
+  background:#ffffff09;
+  font-size:12px;
+  line-height:1.2;
+  font-weight:800;
+  color:#f5f9f8
+}
+#odds button:not([aria-pressed=true]):hover{background:#ffffff19}
+#odds button[aria-pressed=true]{border-color:var(--lime);color:var(--ink);background:var(--lime)}
+#odds .odds-cap{margin:-5px 0 9px;color:var(--lime)}
+#odds .odds-question{margin-bottom:3px}
+#odds .odds-base{--odds-color:var(--rain)}
+#odds .odds-test{--odds-color:var(--lime)}
+#odds .odds-score b,#odds .odds-rate strong{color:var(--odds-color);font:500 14px Plex,monospace}
+#odds .odds-rate strong{font-size:18px;white-space:nowrap}
+#odds .odds-rate{display:flex;justify-content:space-between;align-items:center;gap:5px;margin:9px 0 4px}
+#odds .odds-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;height:17px}
+#odds .odds-strip span{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));align-items:end;gap:2px}
+#odds .odds-strip i{height:10px;border-radius:2px;background:#445963}
+#odds .odds-strip i.hit{height:17px;background:var(--odds-color)}
+#odds .odds-score{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px;margin:12px 0 8px}
+#odds .odds-score button{color:var(--sea);gap:5px;padding:0 8px}
+#odds .odds-score svg{width:15px;height:15px}
+#odds .odds-note{font-size:11.5px;color:var(--muted);margin-top:6px}
+@media (prefers-reduced-motion:no-preference){
+  #odds .odds-strip .hit{transform-origin:bottom;animation:odds-rise .24s ease-out}
+  @keyframes odds-rise{from{transform:scaleY(.6);opacity:.55}}
+}

@@ -1,0 +1,5 @@
+numpy==2.0.2
+Pillow==11.3.0
+shapely==2.0.7
+pmtiles==3.8.2
+mapbox-vector-tile==2.2.0

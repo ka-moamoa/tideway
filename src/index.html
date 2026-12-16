@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tideway • Savannah flood simulator</title>
+<style>/*css*/</style>
+</head>
+<body>
+<main id="world" aria-label="Interactive 3D Savannah flood simulation" tabindex="0"></main>
+<div id="flash" aria-hidden="true"></div>
+<section id="game" aria-label="Tideway missions" tabindex="-1" hidden></section>
+<section id="years" aria-label="Tideway campaign" tabindex="-1" hidden></section>
+<div id="labels"></div>
+<div id="location" class="label" hidden><button data-act="recenter" title="Return to this location"></button></div>
+<div id="divider" hidden><div id="grip" tabindex="0" role="slider" aria-label="Before and after divider" aria-orientation="horizontal" aria-valuemin="4" aria-valuemax="96" aria-valuenow="50"><em data-i="chevrons"></em></div></div>
+<div id="paired" class="surface" hidden>
+ <div><span>Before</span><strong id="prior"></strong></div>
+ <button data-act="scope" id="scope" title="Change comparison area"><b id="metric"></b><small id="scopeName"></small></button>
+ <div><span>After</span><strong id="later"></strong></div>
+</div>
+<div id="loading"><div class="logo"><svg viewBox="0 0 36 32" aria-hidden="true"><path d="M2 8Q7 2 17 7T34 6M2 16Q8 10 17 15T34 14M2 24Q8 18 17 23T34 22" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="4"/></svg>Tideway</div><div id="stage">Building Savannah in 3D…</div></div>
+<header>
+  <div class="brand surface"><button class="logo" data-act="home" aria-label="Tideway home view"></button><i></i><button data-act="places" title="Find an address, neighborhood or landmark (/)" aria-label="Search Savannah"><em data-i="search"></em><span>Search Savannah</span></button></div>
+  <nav class="surface" aria-label="View">
+    <button data-view="0" class="active"><em data-i="waves"></em>Simulation</button>
+    <button data-view="1"><em data-i="layers"></em>Impacts</button>
+    <button data-view="2"><em data-i="route"></em>Access</button>
+  </nav>
+  <div class="commands">
+    <button class="surface community" data-act="community" title="Community maps, stress test and evacuation drill" aria-label="Community"><em data-i="users"></em><span>Community</span></button>
+    <button data-act="help" title="Guide, sources & shortcuts" aria-label="Help and sources" class="surface square"><em data-i="help"></em></button>
+    <button id="build" data-act="build" class="primary"><em data-i="hammer"></em>Build plan<span id="count"></span></button>
+  </div>
+</header>
+<aside id="stats" class="surface">
+  <button id="weather" data-act="weather" title="Change storm or load WeatherNext">
+    <svg viewBox="0 0 48 46" class="storm" aria-hidden="true"><defs><linearGradient id="cloud" x1=".2" x2=".65" y2="1"><stop stop-color="#f2fbff"/><stop offset="1" stop-color="#7c9bb8"/></linearGradient></defs><path fill="url(#cloud)" d="M10 28a9 9 0 0 1-1-18A13 13 0 0 1 34 13a8 8 0 0 1 2 15Z"/><path stroke="#76caff" stroke-width="3.1" stroke-linecap="round" d="m9 32-3 5m10-5-4 8m24-8-3 6m8-6-2 3"/><path fill="#ffda66" d="m23 22-5 12h5l-3 11 13-16h-6l4-7Z"/></svg>
+    <span><strong id="event"></strong><small id="source"></small></span><em data-i="adjust"></em>
+  </button>
+  <div class="weatherline">
+    <span><em data-i="rain"></em><strong id="rain"></strong><span id="rCaption">Rain so far</span></span>
+    <span><em data-i="tide"></em><strong id="tide"></strong><span id="tCaption">River level</span></span>
+  </div>
+  <div id="impact">
+    <button class="headline" data-act="collapse"><b id="impactTitle">Current impacts</b><em data-i="up"></em></button>
+    <div id="numbers">
+      <div><em data-i="building"></em>Buildings exposed<strong id="buildings"></strong></div>
+      <div><em data-i="blocked"></em>Road links cut<strong id="closed"></strong></div>
+      <div><em data-i="split"></em>Isolated junctions<strong id="isolated"></strong></div>
+      <button id="details" data-act="details">View breakdown<em data-i="right"></em></button>
+    </div>
+  </div>
+  <div id="logButtons"><button data-act="journal" title="Discoveries" aria-label="Discoveries"><em data-i="compass"></em><span>Discover</span> <b id="found">0/9</b></button><button data-act="history" title="Savannah storm history" aria-label="Storm history"><em data-i="book"></em>History</button></div>
+  <div id="versus" hidden><button data-act="base">Baseline</button><button data-act="plan">My plan</button></div>
+</aside>
+<div id="legend" class="surface" hidden></div>
+<div id="tools">
+  <button class="surface" data-act="graphics" title="Graphics and effects" aria-label="Graphics and effects"><em data-i="image"></em></button>
+  <button class="surface" data-act="north" title="Face north" aria-label="Face north"><span id="compass"><b>N</b><svg viewBox="0 0 24 24"><path d="M12 0 18 20 12 16Z" fill="#d4e1e4"/><path d="M12 0 6 20 12 16Z" fill="#b8f472"/></svg></span></button>
+  <div class="surface">
+    <button data-act="plus" title="Zoom in" aria-label="Zoom in"><em data-i="plus"></em></button>
+    <button data-act="minus" title="Zoom out" aria-label="Zoom out"><em data-i="minus"></em></button>
+    <button data-act="home" title="Reset camera" aria-label="Reset camera"><em data-i="target"></em></button>
+    <button data-act="top" title="Switch aerial angle" aria-label="Switch aerial angle"><em data-i="box"></em></button>
+    <button data-act="expand" title="Full screen" aria-label="Full screen"><em data-i="expand"></em></button>
+  </div>
+</div>
+<div id="contextKey" class="surface" hidden><div id="contextCopy"></div><div id="layerScale"></div></div>
+<div class="surface" id="journey" hidden><b>Fictional drill</b><span id="arrivals"></span><button data-act="endDrill" class="close" aria-label="End drill"><em data-i="x"></em></button></div>
+<section id="drawer" class="surface" hidden aria-label="Settings"></section>
+<section id="notice" class="surface" hidden aria-live="polite"></section>
+<section id="readout" class="surface" hidden></section>
+<footer>
+  <div id="pretimeline">
+    <div class="mapActions"><button class="surface fly" data-act="campaign" id="campaign" title="Play a 30-year campaign" aria-label="Campaign"><em data-i="campaign"></em><span>Campaign</span></button><button data-act="missions" id="missions" class="surface fly" aria-label="Missions"><em data-i="gamepad"></em><span>Missions</span></button><button class="surface fly" id="audio" data-act="audio" title="Enable weather sounds" aria-label="Weather sounds" aria-pressed="false"><em data-i="silent"></em></button><button data-act="fly" aria-label="Flyover" class="surface fly"><em data-i="fly"></em><span>Flyover</span></button>
+     <button class="surface fly" id="compare" data-act="compare" aria-pressed="false" title="Compare before and after (C)"><em data-i="compare"></em><span>Compare</span></button>
+    </div>
+    <button data-act="help" id="disclaimer"><em data-i="info"></em>Simulation only<span> · No emergency guidance</span></button>
+  </div>
+  <div id="timeline" class="surface">
+    <div class="player">
+      <button data-act="resetTime" title="Return to start" aria-label="Return to start"><em data-i="replay"></em></button>
+      <button data-act="play" id="play" title="Play or pause (Space)" aria-label="Play"><em data-i="play"></em></button>
+      <button data-act="speed" id="speed" title="Change playback speed">1×</button>
+    </div>
+    <div id="timer"><strong id="elapsed"></strong><small id="clockTitle">Elapsed time</small></div>
+    <div id="chart"><div id="plot"></div><div id="cursor"></div><input type="range" aria-label="Storm hour" id="scrub" min="0" max="24" value="14" step="1"></div>
+    <button id="key" data-act="weather" title="Change weather conditions"><span><i></i>Rainfall</span><span><i></i>River level</span></button>
+  </div>
+</footer>
+<div id="credits"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> · USGS · USDA · Overture · SAGIS</div>
+<dialog id="fieldGuide" aria-label="Tideway field guide"><div><b>Field guide</b><button type="button" aria-label="Close field guide"><em data-i="x"></em>Back to game</button></div><iframe title="Illustrated Tideway field guide"></iframe></dialog>
+<input hidden type="file" id="upload" accept=".json,application/json">
+<script>/*js*/</script>
+</body>
+</html>

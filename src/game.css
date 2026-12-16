@@ -1,0 +1,227 @@
+/* Mission browser and in-world planning controls */
+#missions{color:#ffde88;gap:8px}
+#missions svg{width:22px;height:22px}
+.rainShortcuts{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:10px}
+.rainShortcuts button{border:1px solid var(--line);border-radius:7px;padding:7px 0;font-size:11.5px;color:var(--pale)}
+.rainShortcuts [aria-pressed=true]{border-color:var(--rain);color:var(--rain);background:#7bc9fc14}
+.oddBox{padding:12px;background:#ffffff08;border-radius:10px}
+.coach{border-left:2px solid var(--sea);margin:13px 0 0;padding-left:10px;color:#d5e6ed;font-size:12px;line-height:1.5}
+body.inGame :is(header,footer,#stats,#legend,#labels,#location,#drawer,#tools,#paired,#notice,#readout,#journey,#contextKey){display:none!important}
+:is(#game,#years){position:fixed;inset:0;pointer-events:none;z-index:7;outline:0;--gold:#ffdb80;--dock:340px}
+:is(#game,#years) :is(.gShade,.surface,#gPins button){pointer-events:auto}
+:is(#game,#years) h1,:is(#game,#years) h2,:is(#game,#years) p{margin:0}
+:is(#game,#years) h1,:is(#game,#years) h2{font-weight:800;letter-spacing:-.7px;line-height:1.15}
+:is(#game,#years) h1{font-size:28px}
+:is(#game,#years) h2{font-size:22px}
+:is(#game,#years) p{font-size:13px;color:#cedee4;line-height:1.55}
+:is(#game,#years) small{font-size:11.5px;line-height:1.4}
+:is(#game,#years) :is(button,select){outline-offset:1px}
+:is(#game,#years) .gShade{position:absolute;inset:0;background:#04182482;display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(5px)}
+.gPanel{padding:24px;width:min(862px,100%);max-height:100%;overflow:auto;scrollbar-width:thin;border:1px solid var(--line);background:rgba(15,30,38,.97)}
+.gMenuTop,.gMenuTop h1,.gMenuTop b,.gMenuTop button,.gScoreTop,.gCost,.gTop,.gTools,.gFoot,.gSites,.gBuy,.gRepeat,.gRating,.gArt b,.gMini,.gGoals div,.stars,.gSelected,.gFare{display:flex;align-items:center;gap:9px}
+.gMenuTop h1 svg{width:32px;height:32px;color:var(--gold)}
+.gMenuTop b{font:500 13px Plex;color:var(--gold);background:#ffdb8012;padding:6px 10px;border-radius:8px}
+.gMenuTop b svg{width:15px;height:15px;fill:currentColor}
+.gExit{margin-left:auto;font-size:13px;border-radius:10px;padding:9px 12px;background:#ffffff0d}
+:is(#game,#years) .gPanel p{margin:8px 0 16px}
+.gCards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:13px}
+:is(#game,#years) .gCard{display:flex;gap:0;flex-direction:column;align-items:stretch;border-radius:13px;white-space:normal;text-align:left;overflow:hidden;border:1px solid var(--line);background:#20333d}
+:is(#game,#years) .gCard:hover,:is(#game,#years) .gCard:focus-visible{background:#2a4049;border-color:var(--lime)}
+.gArt{height:clamp(84px,14vh,154px);background-size:cover;background-position:50% 46%;display:flex;align-items:flex-end;padding:10px 13px}
+.gArt b{font-size:11.5px;gap:6px;border-radius:7px;padding:5px 9px;background:#081b26e0;color:white}
+.gArt svg,.gMini svg{width:16px;height:16px;color:var(--rain)}
+.gBody{display:flex;flex-direction:column;gap:4px;flex:1;padding:13px 16px}
+.gMini{font-size:11px;color:var(--sea);font-weight:800;letter-spacing:.055em;text-transform:uppercase;gap:6px}
+.gBody strong{font-size:19px;font-weight:800;letter-spacing:-.5px;line-height:1.3;display:flex;justify-content:space-between}
+.gBody strong svg{width:20px;height:20px;color:var(--lime);flex-shrink:0}
+.gBody>span{font-size:12.5px;color:#c8d9df;font-weight:600;line-height:1.45;flex:1}
+.gRating{margin-top:5px;gap:8px}
+:is(#game,#years) .stars{gap:4px}
+.stars em{color:#647882}
+.stars .lit{color:var(--gold)}
+.stars .lit svg{fill:currentColor}
+.gRating svg{width:15px;height:15px}
+.gTop{position:absolute;inset:var(--in) var(--in) auto;justify-content:space-between;z-index:3}
+:is(#game,#years) .gTop .surface{height:46px;border-radius:13px;font-size:13px;padding:0 16px}
+:is(#game,#years) .gTop>button svg{color:var(--gold)}
+:is(#game,#years) .gTop .gTools{padding:4px;gap:1px}
+:is(#game,#years) .gTools button{width:38px;height:38px;border-radius:10px}
+:is(#game,#years) .gTools button[aria-pressed=true]{color:var(--lime)}
+:is(#game,#years) .gTop .gLocation{display:flex;align-items:center;pointer-events:none;text-align:center}
+.gLoading,.gLive,.gSides,.gFoot{position:absolute;left:50%;transform:translateX(-50%)}
+.gLoading,.gLive,.gSides{top:calc(var(--in) + 58px);padding:11px 19px;text-align:center}
+.gLoading{display:flex;gap:12px;align-items:center;top:45%}
+.gLoading svg{color:var(--sea)}
+.gLive b{display:block;font-size:16px}
+.gLive small{display:block;margin-bottom:3px}
+.gSides{font-size:13px}
+.gSides span{color:var(--lime);margin:0 9px}
+.gFoot{bottom:var(--in);padding:10px 17px;font-size:12px;gap:10px;white-space:nowrap}
+.gFoot svg{color:var(--sea);width:18px;height:18px}
+.gFoot span{padding-left:10px;border-left:1px solid var(--line);color:var(--pale)}
+.gFoot button{height:34px;border-radius:7px;padding:0 8px;gap:7px}
+.gTrack{width:min(670px,calc(100% - 2 * var(--in)));padding:8px 12px}
+.gTrack b{font:500 14px Plex}
+.gTrack input{flex:1;min-width:40px;height:5px;margin:0 7px}
+.gTrack button:last-child{background:#ffffff12}
+.gTrack button[aria-pressed=true]{background:var(--lime);color:#10242b}
+.gTrack button[aria-pressed=true] svg{color:#10242b}
+.gBrief,.gDock{position:absolute;top:calc(var(--in) + 58px);max-height:calc(100% - 2 * var(--in) - 123px);scrollbar-width:thin;overflow-y:auto;overscroll-behavior:contain;z-index:2}
+.gBrief{width:290px;padding:18px 19px;left:var(--in)}
+:is(#game,#years) .gBrief h2{margin:9px 0}
+:is(#game,#years) details{margin-top:10px}
+:is(#game,#years) summary{font-size:12px;color:var(--sea);cursor:pointer}
+:is(#game,#years) details p{margin-top:7px;font-size:12px}
+.gDock{right:var(--in);width:var(--dock);padding:17px 17px 0}
+.gScoreTop,.gCost,.gSelected{justify-content:space-between}
+.gCost{font-size:14px}
+.gCost b{color:var(--gold)}
+.gCost button{font-size:12px;gap:6px}
+.gCost svg{width:16px}
+.gSites{gap:7px;margin:13px 0 11px}
+.gSites button,.gFare select{background:#ffffff0b;border:1px solid var(--line);height:37px;flex:1;border-radius:8px}
+.gSites [aria-pressed=true]{background:#c2f77c20;border-color:var(--lime);color:var(--lime)}
+.gSites span{font:500 11px Plex;padding:1px 5px;border-radius:4px;background:#0003}
+.gFare{margin-top:12px}
+.gFare label{flex:1;display:flex;flex-direction:column;font-size:11.5px;color:var(--pale);gap:3px}
+.gFare select{width:100%;background:#223740;padding:6px 8px;color:white}
+.gSelected{font-size:13px;padding:0 1px 8px}
+:is(#game,#years) .gSelected small{font-size:10.5px}
+:is(#game,#years) .gBuy{padding:9px 7px;width:100%;text-align:left;border-radius:9px;justify-content:start;font-size:13px;white-space:normal;gap:10px}
+:is(#game,#years) .gBuy b{margin-left:auto;white-space:nowrap;font:500 12px Plex;color:var(--lime)}
+:is(#game,#years) .gBuy small{margin-top:1px;font-size:11px}
+:is(#game,#years) .gBuy>svg{color:var(--sea);width:21px;height:21px}
+:is(#game,#years) .gBuy[aria-pressed=true]{background:#c2f77c16;color:var(--lime)}
+:is(#game,#years) .gBuy[aria-pressed=true]>svg{color:var(--lime)}
+.gSubmit{padding:12px 17px 16px;margin:4px -17px 0;background:#13242d;position:sticky;bottom:0}
+.gSubmit button{background:#ffffff0c;padding:11px 8px;border-radius:9px;font-size:13px;flex:1}
+:is(#game,#years) .gSubmit .primary{background:var(--lime);color:#13242d}
+:is(#game,#years) .gSubmit>button{width:100%}
+:is(#game,#years) .gSubmit button:hover{filter:brightness(1.1)}
+:is(#game,#years) .gSubmit .gExport{margin-top:7px;padding:6px;background:none;color:var(--pale);font-size:12px}
+:is(#game,#years) .gScoreTop .stars svg{width:27px;height:27px}
+@keyframes earn{0%{transform:scale(.35) rotate(-16deg)}70%{transform:scale(1.19)}100%{transform:none}}
+@media(prefers-reduced-motion:no-preference){
+ .gScoreTop .stars .lit{animation:earn .45s both}
+ .gScoreTop .stars .lit:nth-child(2){animation-delay:.16s}
+ .gScoreTop .stars .lit:nth-child(3){animation-delay:.32s}
+}
+:is(#game,#years) .gScore h2{margin:12px 0}
+.gGoals{display:grid;gap:4px;font-size:12px}
+.gGoals div{gap:7px;color:var(--pale)}
+.gGoals div svg{width:15px;height:15px}
+.gGoals .passed{color:var(--lime)}
+.gScore table{margin:12px 0;width:100%;font-size:12px;line-height:1.6}
+.gScore td,.gScore th{padding:4px 0;text-align:right;border-bottom:1px solid var(--line)}
+.gScore td:first-child,.gScore th:first-child{text-align:left}
+.gScore .better{color:var(--lime)}
+.gScore .worse{color:#ffad7a}
+#gPins{position:absolute;inset:0;overflow:hidden}
+#gPins button{position:absolute;top:0;left:0;border-radius:50%;border:2px solid #fff;height:41px;width:41px;background:#12252e;font-weight:800;font-size:19px;box-shadow:0 2px 12px #0510169c}
+#gPins button.gActive{background:var(--lime);color:var(--ink);border-color:var(--ink);box-shadow:0 0 0 7px #c2f77c52,0 2px 12px #051016ab}
+#gPins button span{display:none}
+#gPins .gUsed span{display:flex;gap:3px;position:absolute;bottom:105%;padding:6px;border-radius:8px;background:#0b1c27;color:var(--lime)}
+#gPins svg{height:15px;width:15px}
+body.inGame #divider{bottom:76px;top:0;z-index:6}
+body.inGame #credits{z-index:3}
+@media(max-width:1150px){
+ :is(#game,#years){--dock:310px}
+ .gBrief{width:225px}
+ :is(#game,#years) .gBrief h2{font-size:19px}
+ .gSides{left:29%}
+ .gSelected{flex-wrap:wrap;gap:3px}
+}
+@media(max-height:740px){
+ :is(#game,#years) .gBuy{padding:6px}
+ .gSites{margin:9px 0}
+ .gDock{padding-top:11px}
+ .gSubmit{padding-top:8px;padding-bottom:10px}
+ .gScore td,.gScore th{padding:2px 0}
+}
+@media(max-width:760px){
+ :is(#game,#years) .gShade{padding:8px}
+ .gPanel{padding:15px}
+ .gCards{grid-template-columns:1fr}
+ .gArt{height:100px}
+ :is(#game,#years) h1{font-size:21px}
+ .gMenuTop h1 svg{display:none}
+ .gMenuTop b{font-size:11px}
+ .gMenuTop button{padding:6px 8px;font-size:11px;gap:4px}
+ .gTop{gap:6px}
+ :is(#game,#years) .gTop .surface{height:40px;padding:0 9px}
+ :is(#game,#years) .gTop .gTools{padding:2px}
+ :is(#game,#years) .gTools button{width:34px;height:34px}
+ :is(#game,#years) .gTop .gLocation{font-size:10px;line-height:1.18;max-width:35vw;padding:0 5px}
+ :is(#game,#years) .gTop>button{font-size:12px;gap:4px}
+ .gBrief{top:calc(var(--in) + 46px);width:calc(100% - 2 * var(--in));padding:10px 13px;max-height:26vh}
+ :is(#game,#years) .gBrief h2{display:none}
+ :is(#game,#years) .gBrief p{font-size:11.5px;margin:4px 0 0}
+ .gBrief details{margin:3px 0 0!important}
+ .gDock{top:auto;bottom:19px;max-height:44vh;width:calc(100% - 2 * var(--in));padding:11px 13px 0}
+ :is(#game,#years) .gScore{bottom:77px;max-height:46vh}
+ .gSides{left:50%;top:calc(var(--in) + 46px);white-space:nowrap}
+ .gLive{width:max-content;max-width:96%}
+ .gExplain{display:none}
+ .gTrack{gap:4px;padding:7px;bottom:19px}
+ .gTrack button{padding:0 6px;gap:4px;font-size:11px}
+ .gTrack b{font-size:11px}
+ .gTrack input{margin:0 3px}
+ .gSites{margin:8px 0}
+ .gSites button{height:32px}
+ .gFare{margin-top:4px}
+ .gOptions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+ :is(#game,#years) .gBuy{background:#ffffff0d;gap:4px;padding:5px 6px;min-height:39px;line-height:1.2;font-size:11.5px}
+ :is(#game,#years) .gBuy>svg{width:16px}
+ :is(#game,#years) .gBuy b{font-size:10px}
+ :is(#game,#years) .gBuy small{display:none}
+ .gSubmit{margin:2px -13px 0;padding:8px 13px 12px}
+ body.inGame #divider{bottom:calc(46vh + 78px)}
+ body.inGame #grip{top:59%;width:42px;height:42px}
+ .gSelected{font-size:12px;padding-bottom:5px}
+ #gPins button{width:33px;height:33px;font-size:15px}
+}
+@media(max-width:560px){
+ #pretimeline .fly{padding:0 8px;gap:5px}
+ .mapActions{gap:5px}
+ #audio{width:34px}
+ #pretimeline [data-act=fly] span{display:none}
+ #pretimeline [data-act=fly]{width:38px;overflow:hidden}
+}
+@media(max-width:364px){
+ #missions span{display:none}
+}
+@media(max-height:520px) and (max-width:760px){
+ .gDock{width:48%;max-height:calc(100% - 78px)}
+ .gBrief{width:40%;max-height:50%}
+ :is(#game,#years) .gScore{max-height:calc(100% - 133px)}
+ body.inGame #divider{bottom:78px}
+}
+#gameRoute{pointer-events:none;position:absolute;inset:0;width:100%;height:100%;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#gameRoute .trackShadow{stroke:#152531aa;stroke-width:8}
+#gameRoute .trackStatus{stroke:var(--sea);stroke-width:4}
+#gameRoute.cut .trackStatus{stroke:#ff9074;stroke-dasharray:9 5}
+.routeKey{margin-top:8px;font-size:11px;color:var(--sea)}
+.routeKey:before{content:"";display:inline-block;width:17px;vertical-align:middle;border-top:3px solid currentColor;margin-right:6px}
+.routeKey.cut{color:#ffae94}
+.routeKey.cut:before{border-top-style:dashed}
+@media(max-width:440px){
+ .brand .logo{gap:4px}
+ .brand{gap:0;padding-right:4px}
+ .brand button:last-child{width:30px}
+ .commands .primary{padding:0 8px;font-size:12px}
+ .commands .square{display:none}
+ .gTrack button{font-size:10px;gap:3px;padding:0 5px}
+}
+@media(max-width:359px){
+ :is(#game,#years) .gTrack button>svg{display:none}
+ :is(#game,#years) .gTop .gLocation{font-size:9px}
+ .brand .logo{font-size:14px}
+ .brand .logo svg{width:17px}
+ .commands button{gap:3px}
+ header{gap:6px}
+}
+@media(max-width:760px){
+ :is(#game,#years) .gBrief .routeKey{margin-top:4px}
+ :is(#game,#years) .gBrief details[open]{padding-bottom:7px}
+ :is(#game,#years) .gDock.gScore{scrollbar-width:thin}
+}

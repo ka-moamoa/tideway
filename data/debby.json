@@ -1,0 +1,80 @@
+{
+  "schema": "savannah-weather/v1",
+  "model": "WeatherNext 2 Mini",
+  "initUtc": "2024-08-05T12:00:00Z",
+  "rainMm": [
+    4.586426,
+    4.586426,
+    4.586426,
+    4.586426,
+    4.586426,
+    4.586426,
+    8.852235,
+    8.852235,
+    8.852235,
+    8.852235,
+    8.852235,
+    8.852235,
+    7.636224,
+    7.636224,
+    7.636224,
+    7.636224,
+    7.636224,
+    7.636224,
+    4.38378,
+    4.38378,
+    4.38378,
+    4.38378,
+    4.38378,
+    4.38378
+  ],
+  "members": 4,
+  "statistic": "ensemble mean",
+  "sourceStepHours": 6,
+  "gridDegrees": 1,
+  "gridPoint": {
+    "lat": 32.0,
+    "lon": -81.0
+  },
+  "memberRain6hMm": [
+    [
+      19.229852,
+      64.112946,
+      76.056421,
+      22.193983
+    ],
+    [
+      24.778031,
+      37.427392,
+      43.873768,
+      21.26875
+    ],
+    [
+      21.502409,
+      52.155867,
+      32.59429,
+      29.997293
+    ],
+    [
+      44.563927,
+      58.757436,
+      30.744892,
+      31.75069
+    ]
+  ],
+  "memberTotalsMm": [
+    181.593202,
+    127.347941,
+    136.249859,
+    165.816944
+  ],
+  "memberSeeds": [
+    7,
+    8,
+    9,
+    10
+  ],
+  "source": "https://huggingface.co/weathernext-community/weathernext2-mini/tree/d6dc14db73874d36285b9cfd34c4e1fd8723605c",
+  "attribution": "Google DeepMind WeatherNext Cyclones Mini, converted by the WeatherNext community (CC BY 4.0). Contains modified Copernicus Climate Change Service information 2024 (ERA5 via Google ARCO, regridded to 1 degree). Neither the European Commission nor ECMWF is responsible for any use that may be made of the Copernicus information or data it contains.",
+  "limitations": "Experimental hindcast from ERA5 reanalysis instead of operational HRES. Six-hour totals divided evenly over six hours. The grid is regional. No observed inundation, surge, tide, or evacuation information."
+}

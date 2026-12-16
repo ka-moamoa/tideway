@@ -1,0 +1,107 @@
+# Tideway for Savannah and Pin Point
+
+[Play now](https://ka-moamoa.github.io/tideway/play/) · [Start a campaign](https://ka-moamoa.github.io/tideway/play/#savannah/campaign) · [Watch both videos](https://ka-moamoa.github.io/tideway/) · [Field guide](https://ka-moamoa.github.io/tideway/guide/)
+
+![Savannah riverfront in Tideway](docs/media/poster.jpg)
+
+Open the game online or open a built copy of Tideway.html in a desktop browser with WebGL 2 and hardware acceleration. Both maps, the simulation, search indexes and generated storm soundscape work offline. The opening view is downtown Savannah and part of Hutchinson Island. **Community → Switch to Pin Point** loads a separate study area in Chatham County. These two windows leave gaps in the regional road system.
+
+Tideway is a workshop game. The flood model is uncalibrated. For real flooding and evacuation decisions follow [Chatham Emergency Management Agency](https://www.chathamemergency.org/) and local officials.
+
+## Thirty years, six storms
+
+Choose **Campaign** to make decisions from 2030 to 2060. Choose where to add new floors, keep machinery working and unlock new projects. Compare the same storm with and without your plan before you commit each round. The three climate paths are fictional experiments. [Read the campaign guide](CAMPAIGN.md).
+
+In the free-build sandbox, **Discover** rewards nine experiments based on actual simulation outcomes. **History** opens [seven local accounts](HISTORY.md). Select **? → Open field guide** to read the illustrated manual without losing the map.
+
+## Play a mission
+
+Choose **Missions** beside **Flyover**. Start at Chatham Square, try a blackout near The Harambee House, dispatch shuttles in Pin Point or test a higher sea level by the museum. Each mission has three goals. Select sites A, B or C where available, combine upgrades within the budget and choose **Run storm**. Watch or skip to the score, replay the comparison with the slider, then choose **Try again** or **Next mission**. Best star counts stay in the browser when local storage is available. Your free-build plan stays separate. See the [mission guide](MISSIONS.md) for goals and hints.
+
+## First free-build exercise
+
+1. Choose **Flyover**, rewind the storm and press Play. Drag to pan, Shift-drag or right-drag to orbit and scroll to zoom. On touchscreens drag and pinch. Open **Graphics and effects** to choose the rendering detail, adjust storm effects or enable sound.
+2. Press **/** for a street, address, neighborhood or landmark on the current map. Choose **Community** to focus on a place such as The Harambee House or Pin Point Heritage Museum. Explore the income context and, downtown, the historical lending map. Ask residents which service matters here.
+3. Choose **Impacts** for the hourly peak depth map. Open **Build plan** and choose **Find exposed block** to visit a cluster of exposed footprints. Place a project on land and read the feedback. Local changes can reflect several projects at once. The 12-credit budget covers 13 choices across **Essentials**, **Neighborhood** and **Futures lab**. A flood barrier rotates before placement. A raised road snaps to a nearby road.
+4. Choose **Compare** or press **C**. Drag the divider while scrubbing the storm. With an empty downtown plan, **Compare → Try Chatham Square** loads the teaser example. Check **Access** at several hours and **View breakdown** for unintended changes and water balance.
+5. Open the storm settings. Choose **10-year rainfall** and compare two rain patterns at the same total. Then run **Debby · WeatherNext 2 Mini** with an individual member. The Debby setting uses recorded coastal water levels. The frequency experiments use synthetic coastal conditions. Both maps include NOAA Atlas 14 estimates for 2-, 5-, 10-, 25-, 50-, 100-, 200-, 500- and 1,000-year point rainfall. In **Explore the odds**, compare 30 years of rolls at 1×, 2× or 4× the annual chance. The exercise leaves storm intensity unchanged.
+6. Try **Community → Stress test** under a blackout or clogged drains. Compare how long the nearest road stays cut. In **Evacuation drill**, test an earlier first wave or extra shuttle seats. The animation represents fictional participants traveling toward a map edge.
+7. Use **Save plan** before closing the tab or changing maps. Reopen the JSON under **Import weather or plan** in the same study area. A map switch may retain a temporary browser draft. Keep a file for a durable copy. Notes and imported rain can travel with the file. Omit personal information. The included downtown example in `examples/first-plan.json` uses one pump and leaves eight credits.
+
+See [workshop controls](WORKSHOP.md), [two playable plans](PLAYBOOK.md) and [the comparison guide](COMPARISON.md) for facilitation, navigation and graphics tradeoffs. Arrow keys pan, Q/E orbit and Space toggles playback with the map focused.
+
+## Build and test
+
+Node 22.14 was used for this build. Dependencies are pinned in the lock file.
+
+```sh
+npm ci
+npm run build
+npm test
+node missions.test.mjs
+node coach.test.mjs
+node odds.test.mjs
+python3 weather/check_frequency.py
+python3 weather/test_wn3.py
+npm run sensitivity
+npx playwright install chromium --only-shell
+npm run test:campaign
+npm run verify
+npm run test:tour
+npm run test:workshop
+npm run test:game
+npm run benchmark
+```
+
+The built dist/Playthroughs.html lets a facilitator reveal each result after the group has picked an option. The game browser test runs all four missions, verifies replay and a saved plan, and checks a phone layout.
+
+The build writes `dist/Tideway.html`, `dist/Field-guide.html` and `dist/Playthroughs.html`. Keep these together for local navigation. The field guide inside Help also works with the game alone. The focused checks can also run separately.
+
+- `missions.test.mjs` checks project assignments at every mission site, credits and shuttle costs. It exercises scoring under sample plans on both maps. The test file contains possible strategies.
+- `coach.test.mjs` checks exposed-block selection, local feedback, power dependencies and changes to road closures.
+- `odds.test.mjs` checks annual probabilities, 30-year calculations, the cap and matched random rolls. `weather/check_frequency.py` compares all nine periods and their confidence limits to the saved NOAA responses offline.
+
+These automated checks address software behavior. They cannot establish local flood accuracy or how well people learn from the game.
+
+The simulation tests exercise project rules, hourly results, network directionality, the second study area and transport capacity. The local Python converter uses the standard library. The sensitivity command prints six downtown Debby scenarios. Browser checks use a fresh temporary Playwright Chromium headless shell by default. Set TIDEWAY_SHELL to an existing headless shell executable or TIDEWAY_CHROME=1 to use installed Chrome. Launch is attempted once per command. They exercise the offline app through Playwright, including mobile layouts, export and reload, split view, keyboard navigation, search and failure tests. Screenshots go to `checks/`. Run `node example.mjs` to refresh the sample plan.
+
+The benchmark counts browser animation callbacks with a stationary camera. Run it by itself after building. An optional earlier build path permits a comparison. Device pixel density, zoom, effects, split view, GPU and thermal limits can change results. This is a local comparison, with no guaranteed frame rate on other equipment.
+
+## Website and deployment
+
+The public page is served from the main branch’s `docs/` directory. Edit the homepage in `docs/index.html`, `docs/launch.css` and `docs/launch.js`. Media, typefaces and credits live alongside them. Edit the game in `src/` and the guide chapters in Markdown. Run `npm run pages` before committing changes to regenerate the three self-contained experiences. The direct URL is [ka-moamoa.github.io/tideway/play/](https://ka-moamoa.github.io/tideway/play/).
+
+Use `python3 -m http.server 8000 --bind 127.0.0.1 --directory docs` to preview. In another terminal, run `npm run test:pages` to exercise the slider, media controls, field guide and deep links. `npm test` runs without a browser. The campaign tests cover both maps, six rounds, deadlines, power loss, saved decisions and validation. The browser campaign check tests retries, desktop and phone layouts, file reload, guide navigation and sandbox isolation.
+
+## Code and data
+
+- `src/years.js` models campaign decisions. `src/campaign.js` drives the six rounds. `src/discovery.js` evaluates experiments and `src/journal.js` stores results on the device.
+- The 30-second cinematic and 96-second narrated walkthrough are in `docs/media/`. The walkthrough uses a synthetic Kokoro voice, original game footage and music. Its captions are available in WebVTT. The historical layer and its appearance in the walkthrough carry the noncommercial terms below.
+
+- `src/missions.js` defines scenarios, site assignments, budgets and star goals. `src/coach.js` supplies free-build feedback. `src/odds.js` draws paired 30-year samples and computes their theoretical probabilities.
+- `src/model.js`, `network.js` and `worker.js` compute the flood grid, interventions and directed road access. See [the current model](MODEL.md), [network](network.md), [model decisions](REVIEW.md) and [earlier numerical audit](HYDROLOGY.md). The audit describes the archived downtown model.
+- `src/community.js` measures impacts for selected areas and local stress tests. `src/drill.js` runs the [fictional evacuation drill](DRILL.md). The [community notes](geo/COMMUNITY.md) cover the HUD and Home Owners’ Loan Corporation layers, uncertainty, assumptions and data reuse.
+- `src/scene.js`, `geometry.js`, `water.js` and `ship.js` render an original Three.js scene with batched geometry, instancing, cached shadows and adaptive detail. `src/ambience.js` synthesizes sound. Architectural details, vehicles, waves and storm effects are illustrative.
+- `src/search.js` matches offline indexes. See [downtown address sources](geo/ADDRESSES.md), [neighborhoods and landmarks](geo/PLACES.md) and [Pin Point inputs](pin/DATA.md).
+- `src/main.js` manages controls, scenarios, timelines, map changes and imports. `src/index.html` and `styles.css` contain the interface.
+- [Weather inputs](weather/README.md), [Debby sensitivity](Debby.md), [NOAA rainfall estimates](weather/FREQUENCY.md) and [the WeatherNext 3 converter](weather/WN3.md) document provenance and reproduction. The public checkpoint weights and full ERA5 arrays are excluded. The browser reads processed local copies. The [literature review](Evidence.md) gives the research context.
+
+## Credits and reuse
+
+Keep credits with the app and data. The [downtown database](geo/DATA.md) includes adapted OpenStreetMap and Overture data under ODbL 1.0. See the [Pin Point map notes](pin/DATA.md) for SAGIS, USGS and USDA sources. The separate historical polygon layer from [Mapping Inequality](https://dsl.richmond.edu/panorama/redlining/data) is adapted under [CC BY-NC 2.5](https://creativecommons.org/licenses/by-nc/2.5/). For commercial use, replace the polygons and derived grades or obtain separate permission. Check applicable source terms when sharing imported forecasts or plans. Third-party software and font notices are in `licenses/` and the app.
+
+## Weather file format
+
+Under the storm name choose **Download sample weather file** to see a complete example. Use **Import weather or plan** to open a local JSON file up to 500,000 bytes. Choose the intended map before importing.
+
+- Set `schema` to `savannah-weather/v1`, `model` to a label of up to 90 characters, and `initUtc` to the ISO UTC initialization time.
+- Supply `rainMm` with exactly 24 numeric hourly increments in millimeters. Each value must be at least zero and below 1,000. Entry 0 covers hours zero to one. Convert cumulative totals to increments first.
+- Include `site` as `savannah` or `pin` to check the study area. Untagged rain files work on either map. Keep source, units, member identifiers and credits with the file.
+
+The file supplies rainfall only. Check **Rainfall scale**, surge, tide and sea level before running. For a rainfall frequency exercise, choose a design storm and select a nonzero imported pattern under **Rain timing**. The game rescales that timing to the local rainfall target. To preserve the input amount choose **Imported rain** at 100%. Select **Debby · WeatherNext 2 Mini** to use the historical NOAA water levels. No WeatherNext 3 forecast is bundled.
+
+## A path to validated predictions
+
+Obtain surveyed elevations, drainage structures, outfalls and channel connections. Calibrate a coupled surface, tidal and drainage model such as a two-dimensional solver linked to SWMM. Check it against synchronized gauges, dry observations, closure records and high-water marks. Reserve entire storms and independent observation sites for testing. Work with residents to identify relevant destinations and missing connections.
+
+WeatherNext supplies atmospheric inputs. A city-scale surrogate could learn the local solver’s response to rain, water levels, assets and infrastructure. Compare depth error, timing, false alarms, missed inundation, access duration and intervention rankings across the numerical solver, the surrogate and this prototype. Flag scenarios outside the training range. Operational alerts require independent validation and local review.

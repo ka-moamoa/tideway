@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101c23">
+  <link rel="canonical" href="https://ka-moamoa.github.io/tideway/">
+  <title>Tideway · Savannah — A Ka Moamoa project</title>
+  <meta name="description" content="Play a 3D flood strategy game set in Savannah and Pin Point. Build a plan, replay a storm and see which neighborhoods stay connected.">
+  <meta property="og:title" content="Tideway · Savannah">
+  <meta property="og:type" content="website">
+  <meta property="og:description" content="Can you keep a coastal city connected through a flood? Play Tideway in your browser.">
+  <meta property="og:image" content="https://ka-moamoa.github.io/tideway/media/poster.jpg">
+  <meta property="og:image:alt" content="Aerial view over Savannah and the river in Tideway">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="preload" href="./media/poster.jpg" as="image" fetchpriority="high">
+  <link rel="preload" href="./fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./launch.css">
+  <script src="./launch.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#start">Skip to game</a>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0">
+    <symbol id="waves" viewBox="0 0 36 32"><path d="M2 8Q7 2 17 7T34 6M2 16Q7 10 17 15T34 14M2 24Q7 18 17 23T34 22" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="4"/></symbol>
+    <symbol id="next" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="triangle" viewBox="0 0 24 24"><path d="M7 4.75a1 1 0 0 1 1.53-.85L20 11.15a1 1 0 0 1 0 1.7L8.53 20.1A1 1 0 0 1 7 19.25z" fill="currentColor"/></symbol>
+  </svg>
+  <main>
+    <section class="hero" id="home" aria-labelledby="title">
+      <div class="skyline">
+        <img src="./media/poster.jpg" alt="Savannah’s brick riverfront, a passing cargo ship and the Talmadge Bridge in the 3D game." fetchpriority="high">
+      </div>
+      <header class="wrap mast">
+        <div class="maker"><svg aria-hidden="true"><use href="#waves"/></svg><span><span>A </span>Ka Moamoa<span> project</span></span></div>
+        <nav aria-label="Main navigation">
+          <a href="#compare">Compare</a>
+          <a href="#modes">Game modes</a>
+          <a href="./guide/">Field guide <svg aria-hidden="true"><use href="#out"/></svg></a>
+        </nav>
+      </header>
+      <div class="wrap foreground">
+        <div class="launch" id="start">
+          <h1 id="title">Tideway<span>Savannah</span></h1>
+          <p>Fly over Savannah and Pin Point in 3D. When the water rises, can you keep the roads open?</p>
+          <div class="actions">
+            <a class="primary" href="./play/">Play now <svg aria-hidden="true"><use href="#next"/></svg></a>
+            <a class="secondary" href="./play/#savannah/campaign">Start campaign</a>
+          </div>
+        </div>
+        <div class="reels" role="group" aria-label="Tideway films">
+          <a class="clip" data-film="Cinematic teaser" href="./media/teaser.mp4" aria-label="Watch the 30-second cinematic teaser">
+            <span class="still"><img src="./media/storm.jpg" alt=""><span><svg aria-hidden="true"><use href="#triangle"/></svg></span></span>
+            <span class="label">Teaser <time datetime="PT30S">0:30</time></span>
+          </a>
+          <a class="clip" data-film="Gameplay tour" href="./media/walkthrough.mp4" aria-label="Watch the gameplay tour">
+            <span class="still"><img src="./media/tour.jpg" alt=""><span><svg aria-hidden="true"><use href="#triangle"/></svg></span></span>
+            <span class="label">Gameplay tour <time datetime="PT96S">1:36</time></span>
+          </a>
+        </div>
+      </div>
+      <section class="player" aria-label="Video player" hidden>
+        <div class="wrap movie-head">
+          <button type="button" id="back"><svg aria-hidden="true"><use href="#next"/></svg>Back to Tideway</button>
+          <span id="film-title"></span>
+        </div>
+        <video playsinline controls preload="none" aria-labelledby="film-title"></video>
+        <p class="error" role="status" hidden>The video couldn’t play here. <a href="./media/teaser.mp4">Open the MP4</a></p>
+      </section>
+    </section>
+
+    <section class="wrap comparison" id="compare" aria-labelledby="compare-title">
+      <div class="question">
+        <h2 id="compare-title">What can one pump change?</h2>
+        <p>It’s hour 17 of a coastal storm at Chatham Square. Drag the line to see the same streets with and without a stormwater pump.</p>
+        <p class="finding">With the pump running, <strong>12 fewer buildings</strong> reach the exposure threshold.</p>
+        <a class="link" href="./play/">Build your own plan <svg aria-hidden="true"><use href="#next"/></svg></a>
+      </div>
+      <figure>
+        <div class="split">
+          <img class="after-img" src="./media/pump.jpg" alt="A stormwater pump reduces the water around Chatham Square." width="1440" height="810" loading="lazy">
+          <img class="before-img" src="./media/baseline.jpg" alt="Without a pump, more buildings around Chatham Square are marked orange." width="1440" height="810" loading="lazy">
+          <div class="counts" aria-hidden="true"><span>Without pump <b>16</b></span><span>With pump <b>4</b></span></div>
+          <div class="rail" aria-hidden="true">
+            <span><svg viewBox="0 0 32 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m11 6-6 6 6 6M21 6l6 6-6 6"/></svg></span>
+          </div>
+          <input type="range" min="0" max="100" value="49" aria-label="Compare Chatham Square with and without a pump" aria-describedby="legend">
+        </div>
+        <figcaption id="legend"><span class="key"></span>Orange roofs mark simulated exposure. Within 145 m of the pump, 16 buildings reach 15 cm of water without it and 4 with it.</figcaption>
+      </figure>
+    </section>
+
+    <section id="modes" class="wrap modes" aria-labelledby="mode-title">
+      <div class="scenes">
+        <img src="./media/marsh.jpg" width="760" height="435" alt="Rain falls over Pin Point and the surrounding marsh in the game." loading="lazy">
+        <img src="./media/square.jpg" width="760" height="435" alt="" loading="lazy" hidden>
+        <img src="./media/district.jpg" width="760" height="435" alt="" loading="lazy" hidden>
+      </div>
+      <div class="choices">
+        <h2 id="mode-title">Where will you start?</h2>
+        <a href="./play/#pin-point" data-scene="0">
+          <span><strong>Free build</strong>Fly to Pin Point. Spend 12 credits on rain gardens, raised roads or even a fleet of drain drones.</span>
+          <svg aria-hidden="true"><use href="#next"/></svg>
+        </a>
+        <a href="./play/#savannah/mission-0" data-scene="1">
+          <span><strong>Four missions</strong>Start with two blocks in Savannah. Take on a blackout, a shuttle challenge and a higher tide.</span>
+          <svg aria-hidden="true"><use href="#next"/></svg>
+        </a>
+        <a href="./play/#savannah/campaign" data-scene="2">
+          <span><strong>Campaign</strong>Guide three neighborhoods through six storms. Will you build something new or keep an aging pump running?</span>
+          <svg aria-hidden="true"><use href="#next"/></svg>
+        </a>
+      </div>
+    </section>
+
+    <aside class="local" aria-labelledby="stories">
+      <div class="wrap">
+        <h2 id="stories">After the water recedes</h2>
+        <p>In 1994, people on Baker Street in West Savannah evacuated twice in a month. What changed afterward? Explore seven local stories, from the Sea Islands hurricane to Tropical Storm Debby.</p>
+        <a class="link" href="./guide/#history">Read the flood history <svg aria-hidden="true"><use href="#out"/></svg></a>
+      </div>
+    </aside>
+  </main>
+  <footer class="wrap">
+    <div class="colophon">
+      <strong><svg aria-hidden="true"><use href="#waves"/></svg>Tideway · Savannah</strong>
+      <nav aria-label="Resources">
+        <a href="./guide/">Field guide</a>
+        <a href="https://github.com/ka-moamoa/tideway">Source on GitHub</a>
+        <a href="#home">Back to top</a>
+      </nav>
+    </div>
+    <p>A Ka Moamoa project for learning and community discussion. Tideway simulates hypothetical floods. For actual warnings and evacuation guidance, follow <a href="https://www.chathamemergency.org/">Chatham Emergency Management Agency</a>.</p>
+    <details>
+      <summary>Credits and licenses</summary>
+      <p>Street and building data from <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> and <a href="https://docs.overturemaps.org/attribution/">Overture Maps Foundation</a> with Microsoft ML Buildings under <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a>. Local mapping by SAGIS, Chatham County and the City of Savannah. USGS 3DEP elevation and hydrography. USDA NAIP imagery.</p>
+      <p>Historical lending areas adapted from <a href="https://dsl.richmond.edu/panorama/redlining/data">Mapping Inequality, University of Richmond</a> under <a href="https://creativecommons.org/licenses/by-nc/2.5/">CC BY-NC 2.5</a>. Community estimates from HUD and the US Census Bureau. NOAA Atlas 14 and CO-OPS, ERA5 and WeatherNext 2 Mini supply weather and water data. See the <a href="./guide/#model">model and data notes</a> for limitations and attribution.</p>
+      <p>Typefaces under the SIL Open Font License. <a href="./fonts/manrope.txt">Manrope</a> and <a href="./fonts/ibm-plex-mono.txt">IBM Plex Mono</a>.</p>
+    </details>
+  </footer>
+</body>
+</html>

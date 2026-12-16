@@ -1,0 +1,13 @@
+node_modules/
+dist/
+checks/
+.DS_Store
+.env
+.env.*
+__pycache__/
+.venv/
+*.log
+geo/raw/
+pin/raw/
+weather/raw/
+audit/instrumented.mjs

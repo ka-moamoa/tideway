@@ -1,0 +1,62 @@
+import {launchBrowser} from './browser.mjs'
+import {strict as assert} from 'node:assert'
+import {mkdirSync} from 'node:fs'
+const base=process.argv[2]||'http://127.0.0.1:8000/',out=process.argv[3]||'checks/website'
+mkdirSync(out,{recursive:true})
+const browser=await launchBrowser()
+try{
+ const page=await browser.newPage({viewport:{width:1440,height:900}})
+ const errors=[]
+ page.on('pageerror',e=>errors.push(e.message))
+ page.on('response',r=>{if(r.status()>=400)errors.push(r.status()+' '+r.url())})
+ page.setDefaultTimeout(30000)
+ const shot=async name=>{await page.waitForTimeout(420);await page.screenshot({path:out+'/'+name+'.png'})}
+ await page.goto(base);await page.evaluate(()=>document.fonts.ready)
+ await shot('landing')
+ for(let width of [1440,1100,800,390,320]){
+   await page.setViewportSize({width,height:width<450?844:820})
+   const over=await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)
+   assert.ok(over<=1,'Overflow of '+over+' at '+width)
+   if(width===390)await shot('phone')
+ }
+ await page.setViewportSize({width:1440,height:900})
+ const slider=page.locator('.split input')
+ await slider.focus();await slider.press('ArrowRight')
+ assert.equal(await slider.inputValue(),'50')
+ await shot('compare')
+ await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}))
+ for(const i of [0,1]){
+   const a=page.locator('[data-film]').nth(i)
+   console.log('Film',i,await a.getAttribute('href'))
+   if(!await page.evaluate(()=>!!document.querySelector('video').canPlayType('video/mp4; codecs="avc1.4d401f"'))){
+     console.log('This test engine does not advertise H.264. Validate the MP4 files with ffprobe.')
+     continue
+   }
+   await a.click()
+   await page.waitForFunction(()=>document.querySelector('video').currentTime>.15)
+   const duration=await page.locator('video').evaluate(v=>v.duration)
+   assert.ok(Math.abs(duration-[30,96][i])<.25)
+   if(i){
+     await page.locator('video').evaluate(v=>{v.textTracks[0].mode='showing'})
+     await page.waitForFunction(()=>document.querySelector('video').textTracks[0]?.cues?.length===19)
+   }
+   await shot('movie'+i);await page.keyboard.press('Escape')
+ }
+ await page.locator('a[href="./guide/"]').first().click()
+ const dead=await page.evaluate(()=>[...document.links].filter(a=>a.getAttribute('href').startsWith('#')&&!document.getElementById(a.hash.slice(1))).map(a=>a.href))
+ assert.deepEqual(dead,[])
+ await page.locator('a[href="#history"]').first().click()
+ await page.locator('a.action').first().click()
+ const ready=async()=>{await page.waitForSelector('#world canvas');await page.waitForSelector('#loading',{state:'hidden'})}
+ await ready();await shot('play')
+ await page.goto(base);await page.locator('a.secondary').first().click()
+ await ready();await page.waitForSelector('#years[data-phase="menu"]');await shot('start')
+ await page.locator('[data-year="start"]').click();await page.waitForSelector('#years[data-phase="plan"]')
+ await page.locator('[data-year="exit"]').click()
+ await page.goto(base);await page.locator('[data-scene="1"]').click()
+ await ready();await page.waitForSelector('#game[data-phase="plan"]')
+ await page.goto(base);await page.locator('[data-scene="0"]').click()
+ await ready();assert.match(await page.title(),/Pin Point/)
+ assert.deepEqual(errors,[])
+ console.log('Site links, responsive width, controls, guide and three game modes passed')
+}finally{await browser.close()}

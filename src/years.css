@@ -1,0 +1,163 @@
+#campaign{color:var(--lime)}
+#logButtons{display:flex;margin:0 15px;border-top:1px solid var(--line);justify-content:space-between}
+#logButtons button{gap:5px;color:#d2e1e6;font-size:11.5px;padding:12px 3px}
+#logButtons svg{width:15px;height:15px;color:var(--sea)}
+#found{font:500 10px Plex;color:var(--lime)}
+body.comparing #logButtons{display:none}
+#years .yMenu{width:min(680px,100%);padding:0;overflow:auto}
+.yCover{padding:18px 24px 14px;background-size:cover;background-position:50% 50%}
+#years .yCover .gMini,#years .yCover .gExit{background:#0c1e29dc;padding:8px 11px;border-radius:8px}
+#years .yCover h1{margin:clamp(25px,8.5vh,100px) 0 0;font-size:clamp(24px,3vw,35px);letter-spacing:-1.1px}
+#years .yCover p{font-size:15px;margin:6px 0;color:white}
+#years .yChoices{padding:3px 24px 19px;background:linear-gradient(#0c202c,transparent)}
+#years .yChoices p{max-width:570px;margin:0 0 12px}
+.yPaths{display:grid;gap:8px;grid-template-columns:repeat(3,1fr);margin:14px 0}
+#years .yPaths button{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;text-align:left;white-space:normal;border:1px solid var(--line);border-radius:10px;gap:5px;background:#ffffff08;padding:14px}
+#years .yPaths button:hover{background:#29424c}
+#years .yPaths button[aria-pressed=true]{color:var(--lime);border-color:var(--lime);background:#c2f77c12}
+#years .yPaths svg{margin-bottom:6px;width:22px;height:22px}
+#years .yMenu .gRepeat,#years .yEnd .gRepeat{margin:17px 0 12px}
+#years :is(.yMenu,.yEnd) .gRepeat button,#years .yResume{flex:1;border-radius:10px;font-size:14px;min-height:42px}
+#years .yResume{width:100%;margin:0 0 12px}
+#years :is(.yMenu,.yEnd) .gRepeat button:not(.primary){background:#ffffff0a;border:1px solid var(--line)}
+#years :is(.yMenu,.yEnd) .gRepeat button:not(.primary):hover{background:#ffffff17}
+.yFiles{display:flex;gap:18px;justify-content:center;padding:4px 0 10px}
+.yFiles button{color:var(--sea);font-size:12px}
+.yFiles svg{width:15px;height:15px}
+#yStatus{text-align:center}
+.yLine{display:flex;gap:4px;margin:12px 0}
+.yLine i{flex:1;height:4px;border-radius:3px;background:#ffffff21}
+.yLine .past{background:var(--sea)}
+.yLine .this{background:var(--lime)}
+.yForecast,.yArea,.yZone,.yUnlock,.yAlert{font-size:12.5px}
+.yForecast{line-height:1.75;border-top:1px solid var(--line);padding-top:8px;color:var(--pale);margin-top:10px}
+.yForecast b{color:white}
+.yUnlock,.yAlert{margin-top:9px;display:flex;color:var(--lime);gap:7px;align-items:center}
+.yAlert,.yForecast strong{color:#ffba8c}
+.yUnlock svg{height:17px;width:17px;flex-shrink:0}
+#years .gSites{font-size:12px}
+#years .gSites button{height:35px}
+.yArea{font-size:14px}
+.yArea small{margin:2px 0 10px}
+.yZone{display:flex;gap:12px;justify-content:space-between;align-items:center}
+.yZone label{color:var(--sea)}
+#yZone{padding:5px 10px;color:white;font-size:12px;border-radius:7px;background:#263e4a}
+.yRisk{margin:5px 0 10px}
+#years .gOptions{margin-top:6px}
+#years .gBuy{padding:7px;min-height:40px}
+#years .gBuy:disabled{opacity:.67}
+#years .gBuy[aria-pressed=true] b{display:flex}
+#years .gSubmit small{text-align:center;margin-top:7px}
+#yearPanel{max-height:calc(100% - 2 * var(--in) - 70px)}
+#yCompare .gSites{margin-bottom:5px}
+#yPin{position:absolute;left:0;top:0;background:#0f2532ee;border:1px solid #ffffff33;border-radius:9px;display:flex;align-items:center;font-size:12px;gap:5px;box-shadow:0 3px 12px #06172366;padding:6px 10px}
+#yPin svg{color:var(--lime);width:16px;height:16px}
+#yPin:after{content:'';position:absolute;left:50%;width:1px;background:white;height:18px;top:100%}
+#years .yEnd{width:min(640px,100%)}
+#years .yEnd h1{font-size:24px}
+#years .yEnd table{font-size:13px;line-height:1.95}
+#years .yEnd>p{margin:12px 0}
+.yFinal{display:flex;gap:20px;align-items:center;border-block:1px solid var(--line);padding:11px 0}
+.yFinal b{color:var(--lime);font-size:23px}
+.yFinal b:first-child{color:var(--gold);display:flex;align-items:center;gap:6px}
+.yFinal svg{width:22px;height:22px;fill:currentColor}
+@media(max-width:1020px){
+ #logButtons{margin:0 9px}
+ #logButtons button{font-size:11px;gap:4px}
+ #pretimeline #disclaimer span{display:none}
+}
+@media(max-width:845px){
+ #pretimeline #compare span{display:none}
+ #logButtons button{padding:9px 0}
+ #years .gBrief{width:210px}
+}
+@media(max-width:760px){
+ #years .gBrief{width:calc(100% - 2 * var(--in))}
+ #years .gBrief details,#years .yLine{display:none}
+ #years .yForecast{font-size:11px;line-height:1.35;padding:0;margin:4px 0 0;border:0}
+ #years .yForecast br{display:none}
+ #years .yForecast br:after{content:' '}
+ #years .yUnlock{font-size:11px;margin-top:4px}
+ #yearPanel{max-height:46vh}
+ #years .gBuy{padding:5px}
+ #years .gSites{margin:7px 0;font-size:11px;gap:5px}
+ #years .yArea{font-size:12px}
+ #years .yArea small{margin:2px 0 6px}
+ #years .yRisk{margin:3px 0 6px}
+ #years .gTop>button{font-size:11.5px}
+ #years .gTop .gTools button{width:30px}
+ #years .gTop .gLocation{max-width:24vw}
+ #years .gTop .surface{padding:0 6px}
+ #years .gTop .gTools{padding:2px}
+ #years .gTrack button{font-size:11px;padding:0 5px}
+ #years .gTrack{gap:4px}
+ #years .gDock.gScore{max-height:47vh}
+ #years .yMenu .yChoices{padding:3px 14px 13px}
+ .yCover{padding:12px 14px}
+ .yCover .gMenuTop .gMini{font-size:10px}
+ #years .yEnd td,#years .yEnd th{font-size:11px}
+ .yFinal b{font-size:17px}
+ #years .yEnd h1{font-size:20px}
+}
+@media(max-width:550px){
+ #pretimeline .fly{padding:0 7px;font-size:11.5px;gap:4px}
+ #pretimeline #compare,#pretimeline [data-act=fly],#pretimeline #audio{width:34px}
+ #years .yPaths{grid-template-columns:1fr;gap:6px}
+ #years .yPaths button{display:grid;grid-template-columns:25px 1fr;gap:1px 9px;padding:9px 12px}
+ #years .yPaths svg{grid-row:1/3;align-self:center;margin:0}
+ #years .yCover h1{margin:27px 0 0}
+ #years .yCover p{font-size:12px}
+ #years .yMenu .gRepeat button{font-size:12px}
+ #logButtons button{font-size:10.5px}
+ #years .gTop .gLocation{font-size:9px}
+}
+@media(max-width:405px){
+ #pretimeline #missions span{display:none}
+ #years .gTrack button svg{display:none}
+ #years .yEnd td,#years .yEnd th{font-size:10px}
+ #years .gTop .surface svg{width:16px}
+}
+@media(max-width:355px){
+ #years .gTop .gLocation{display:none}
+ #pretimeline #campaign span{font-size:10.5px}
+ #pretimeline .fly{padding:0 5px}
+ #years .gMenuTop .gMini svg{display:none}
+}
+@media(max-height:520px){
+ #logButtons{display:none}
+ #yearPanel{max-height:calc(100% - 83px)}
+}
+@media(max-height:520px) and (max-width:760px){
+ #years .gBrief{width:40%}
+ #years .gDock.gScore{max-height:calc(100% - 143px)}
+}
+#fieldGuide{width:min(1040px,96vw);height:min(95vh,1080px);border:1px solid #ffffff25;box-shadow:0 10px 90px #0009;border-radius:16px;overflow:hidden;background:#10242c;color:white;padding:0}
+#fieldGuide::backdrop{background:#07151fb8;backdrop-filter:blur(6px)}
+#fieldGuide>div{display:flex;align-items:center;justify-content:space-between;padding:0 17px;height:52px;border-bottom:1px solid #ffffff24}
+#fieldGuide button{color:var(--lime);font-size:13px}
+#fieldGuide iframe{width:100%;height:calc(100% - 52px);border:0;background:#11272d}
+#fieldGuide iframe:focus{outline:0}
+#drawer [data-act=guide]{margin-top:0}
+@media(max-width:440px){
+ .commands .square{display:inline-flex;width:32px}
+ .commands{gap:5px}
+ #years .yForecast br{display:initial}
+}
+@media(max-width:375px){
+ .commands .primary em{display:none}
+ .brand .logo{font-size:14px}
+ .brand .logo svg{width:18px}
+ #years .gMenuTop .gMini{padding:6px}
+}
+@media(max-width:760px){
+ #years .yForecast br{display:initial}
+ #years .gBrief details{display:block;margin-top:4px}
+ #years .gBrief details summary{font-size:11px}
+}
+@media(max-width:345px){
+ .brand .logo svg{display:none}
+ .commands .community,.commands .square{width:30px}
+}
+@media(max-height:560px){
+ #years .gBrief details{display:none}
+}

@@ -1,0 +1,7 @@
+site,stepMinutes,exposedHourly,exposedEveryStep,mostLinksCut,peakIsolated,missingDryAccess,peakIsolatedWithoutBridges,residualM3
+savannah,5,1317,1318,1690,1300,130,1397,-0.048
+savannah,2.5,1316,1317,1683,1296,130,1393,-1.070
+savannah,1.25,1315,1315,1680,1296,130,1393,-0.643
+pin,5,268,268,132,138,0,141,4.243
+pin,2.5,268,268,132,138,0,141,-7.027
+pin,1.25,268,268,131,138,0,141,-3.263

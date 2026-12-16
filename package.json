@@ -1,0 +1,33 @@
+{
+  "name": "tideway-savannah",
+  "version": "1.0.0",
+  "scripts": {
+    "test": "node network.test.mjs && node model.test.mjs && node search.test.mjs && node extension.test.mjs && node drill.test.mjs && node pin/check.mjs && node coach.test.mjs && node missions.test.mjs && node odds.test.mjs && node discovery.test.mjs && node years.test.mjs",
+    "test:game": "node game.test.mjs",
+    "test:workshop": "node workshop.test.mjs",
+    "build": "node build.mjs",
+    "sensitivity": "node sensitivity.mjs",
+    "verify": "node verify.mjs",
+    "test:tour": "node tour.test.mjs",
+    "benchmark": "node speedcheck.mjs",
+    "test:campaign": "node campaign.test.mjs",
+    "pages": "npm run build && node pages.mjs",
+    "test:pages": "node pages.test.mjs"
+  },
+  "description": "Local Savannah flood-resilience workshop simulator",
+  "dependencies": {
+    "@fontsource-variable/manrope": "^5.3.2",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "earcut": "^3.2.3",
+    "esbuild": "^0.28.1",
+    "fflate": "^0.8.4",
+    "lucide": "^1.92.0",
+    "playwright": "^1.63.0",
+    "three": "^0.186.1"
+  },
+  "type": "module",
+  "private": true,
+  "devDependencies": {
+    "marked": "17.0.5"
+  }
+}

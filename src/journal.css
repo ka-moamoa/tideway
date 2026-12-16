@@ -1,0 +1,47 @@
+/* Free-build discoveries and the linked historical record share the drawer. */
+#drawer :is(.journal,.journal-history){overflow-wrap:anywhere;min-width:0}
+#drawer .journal-progress{margin-top:13px;padding:12px 13px;background:#80ced00c;border:1px solid #80ced030;border-radius:12px}
+#drawer .journal-progress>div:first-child{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+#drawer .journal-progress strong{font-size:15px;font-weight:800;color:var(--lime)}
+#drawer .journal-progress small{color:var(--pale)}
+#drawer .journal-meter{display:flex;gap:4px;margin:10px 0 9px}
+#drawer .journal-meter i{flex:1;height:6px;border-radius:5px;background:#43575f}
+#drawer .journal-meter i.lit{background:var(--lime)}
+#drawer .journal-progress p,#drawer .journal-item p,#drawer .journal-history p{font-size:12px;line-height:1.55}
+#drawer .journal-progress p{margin:0}
+#drawer .journal-actions{display:grid;grid-template-columns:1fr 1.2fr;gap:7px;margin:10px 0}
+#drawer .journal-actions .wide{font-size:12px;padding:0 5px;gap:6px;min-width:0}
+#drawer .journal-actions [data-act=build]{background:var(--lime);color:var(--ink);border-color:transparent}
+#drawer .journal-actions [data-act=build]:hover{background:#d8ffa3}
+#drawer .journal-actions .wide svg,#drawer .journal-history .wide svg{width:16px;height:16px;color:var(--sea)}
+#drawer .journal .journal-warning{color:#ffcc96}
+#drawer .journal h3{margin:18px 0 1px}
+#drawer .journal-item{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;padding:13px 0;border-bottom:1px solid var(--line)}
+#drawer .journal-stamp{height:26px;display:grid;place-items:center;border-radius:8px;color:var(--rain);background:#7bc9fc12;border:1px solid #7bc9fc30;font:500 11px Plex,monospace}
+#drawer .journal-stamp svg{width:17px;height:17px}
+#drawer .earned .journal-stamp{background:var(--lime);border-color:transparent;color:var(--ink)}
+#drawer .journal-item h4{font-size:13px;font-weight:800;line-height:1.45;margin:2px 0 0}
+#drawer .journal-item p{margin:4px 0 0;color:var(--pale)}
+#drawer .journal-item small{margin-top:2px;color:var(--sea)}
+#drawer .journal-item.earned p{color:#e0e8ea}
+#drawer .journal-item .journal-next{background:#c2f77c0c;padding:7px 9px;margin:8px 0 0;border-radius:8px}
+#drawer .journal-item .journal-next b{color:var(--lime);margin-right:4px}
+#drawer .journal-clue summary{padding:7px 1px 0;font-size:11.5px}
+#drawer .journal-clue summary:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+#drawer .journal-end{margin:14px 0 0;color:var(--muted)}
+#drawer .journal-history>.wide{margin-top:3px}
+#drawer .history-story{border-bottom:1px solid var(--line)}
+#drawer .history-story summary{display:grid;grid-template-columns:auto minmax(0,1fr) 10px;gap:9px;align-items:center;list-style:none;padding:12px 2px;color:#f5f9f8;line-height:1.4;font-size:13px;border-radius:5px}
+#drawer .history-story summary::-webkit-details-marker{display:none}
+#drawer .history-story summary::after{content:"";width:6px;height:6px;border:solid var(--muted);border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin-bottom:3px}
+#drawer .history-story[open] summary::after{transform:rotate(225deg);margin:3px 0 0}
+#drawer .history-story summary:hover,#drawer .history-story[open] summary{color:var(--sea)}
+#drawer .history-story summary:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+#drawer .history-year{background:#7bc9fc12;border-radius:6px;color:var(--rain);font:500 12px Plex,monospace;padding:5px 6px}
+#drawer .history-story[open]{padding-bottom:14px}
+#drawer .history-story p{margin:0 0 11px}
+#drawer .history-story .history-question{border-left:2px solid var(--lime);padding-left:10px;color:#e8f6d9;font-weight:700}
+#drawer .history-sources a{display:inline-block;max-width:100%;padding:3px 0;text-underline-offset:3px}
+#drawer .history-note{color:var(--muted);border-top:1px solid var(--line);padding-top:10px;margin:9px 0}
+#drawer .journal-history [data-act=historyDebby]{color:var(--lime);background:#c2f77c0d;border-color:#c2f77c47;white-space:normal}
+#drawer .journal-history [data-act=historyDebby]:hover{background:#c2f77c1d}
