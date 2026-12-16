@@ -35,11 +35,21 @@ try{
    await a.click()
    await page.waitForFunction(()=>document.querySelector('video').currentTime>.15)
    const duration=await page.locator('video').evaluate(v=>v.duration)
-   assert.ok(Math.abs(duration-[30,96][i])<.25)
-   if(i){
-     await page.locator('video').evaluate(v=>{v.textTracks[0].mode='showing'})
-     await page.waitForFunction(()=>document.querySelector('video').textTracks[0]?.cues?.length===19)
-   }
+   assert.ok(Math.abs(duration-[30,108][i])<.25)
+   await page.locator('video').evaluate(v=>{v.textTracks[0].mode='showing'})
+   await page.waitForFunction(n=>document.querySelector('video').textTracks[0]?.cues?.length===n,[9,29][i])
+   const seekable=await page.locator('video').evaluate((v,time)=>{
+     // Basic file servers may lack byte-range support. Check the opening cue there.
+     if(!v.seekable.length || v.seekable.end(0)<time) return false
+     v.pause()
+     v.currentTime=time
+     return true
+   },[20,44][i])
+   await page.waitForFunction(n=>{
+     const v=document.querySelector('video'),track=v.textTracks[0]
+     return !v.seeking && v.readyState>=2 && track?.cues?.length===n && track.activeCues.length===1
+   },[9,29][i])
+   console.log('Playback and captions passed at',duration,'seconds. Seek checked:',seekable)
    await shot('movie'+i);await page.keyboard.press('Escape')
  }
  await page.locator('a[href="./guide/"]').first().click()

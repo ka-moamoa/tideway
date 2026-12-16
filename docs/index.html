@@ -16,7 +16,7 @@
   <link rel="preload" href="./media/poster.jpg" as="image" fetchpriority="high">
   <link rel="preload" href="./fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./launch.css">
-  <script src="./launch.js" defer></script>
+  <script src="./launch.js?v=2060" defer></script>
 </head>
 <body>
   <a class="skip" href="#start">Skip to game</a>
@@ -49,13 +49,13 @@
           </div>
         </div>
         <div class="reels" role="group" aria-label="Tideway films">
-          <a class="clip" data-film="Cinematic teaser" href="./media/teaser.mp4" aria-label="Watch the 30-second cinematic teaser">
-            <span class="still"><img src="./media/storm.jpg" alt=""><span><svg aria-hidden="true"><use href="#triangle"/></svg></span></span>
+          <a class="clip" data-film="Cinematic teaser" href="./media/teaser.mp4?v=2060" data-captions="./media/teaser.vtt?v=2060" aria-label="Watch the 30-second cinematic teaser">
+            <span class="still"><img src="./media/storm.jpg?v=2060" alt=""><span><svg aria-hidden="true"><use href="#triangle"/></svg></span></span>
             <span class="label">Teaser <time datetime="PT30S">0:30</time></span>
           </a>
-          <a class="clip" data-film="Gameplay tour" href="./media/walkthrough.mp4" aria-label="Watch the gameplay tour">
-            <span class="still"><img src="./media/tour.jpg" alt=""><span><svg aria-hidden="true"><use href="#triangle"/></svg></span></span>
-            <span class="label">Gameplay tour <time datetime="PT96S">1:36</time></span>
+          <a class="clip" data-film="Gameplay tour" href="./media/walkthrough.mp4?v=2060" data-captions="./media/walkthrough.vtt?v=2060" aria-label="Watch the 1 minute 48 second gameplay tour of neighborhood growth and evacuation choices">
+            <span class="still"><img src="./media/tour.jpg?v=2060" alt=""><span><svg aria-hidden="true"><use href="#triangle"/></svg></span></span>
+            <span class="label">Gameplay tour <time datetime="PT108S">1:48</time></span>
           </a>
         </div>
       </div>
@@ -65,7 +65,7 @@
           <span id="film-title"></span>
         </div>
         <video playsinline controls preload="none" aria-labelledby="film-title"></video>
-        <p class="error" role="status" hidden>The video couldn’t play here. <a href="./media/teaser.mp4">Open the MP4</a></p>
+        <p class="error" role="status" hidden>The video couldn’t play here. <a href="./media/teaser.mp4?v=2060">Open the MP4</a></p>
       </section>
     </section>
 

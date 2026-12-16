@@ -65,12 +65,12 @@ for (const link of document.querySelectorAll('[data-film]')) {
     back.focus({preventScroll:true})
     video.poster = link.querySelector('img').src
     video.replaceChildren()
-    if (link.href.endsWith('walkthrough.mp4')) {
+    if (link.dataset.captions) {
       const cc = document.createElement('track')
       cc.kind = 'captions'
       cc.label = 'English'
       cc.srclang = 'en'
-      cc.src = './media/walkthrough.vtt'
+      cc.src = link.dataset.captions
       video.append(cc)
     }
     video.src = link.href
