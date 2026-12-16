@@ -10,7 +10,7 @@ Tideway is a workshop game. The flood model is uncalibrated. For real flooding a
 
 ## Thirty years, six storms
 
-Choose **Campaign** to make decisions from 2030 to 2060. Choose where to add new floors, keep machinery working and unlock new projects. Compare the same storm with and without your plan before you commit each round. The three climate paths are fictional experiments. [Read the campaign guide](CAMPAIGN.md).
+Choose **Campaign** to make decisions from 2030 to 2060. Choose where to add new floors, keep machinery working and unlock new projects. Watch each street in real time, dispatch a mobile pump in two storms, retry for free and rewind a finished campaign to explore a different ending. Existing saved campaigns keep prior scores. Future rounds use the new targets. The three climate paths are fictional experiments. [Read the campaign guide](CAMPAIGN.md).
 
 In the free-build sandbox, **Discover** rewards nine experiments based on actual simulation outcomes. **History** opens [seven local accounts](HISTORY.md). Select **? → Open field guide** to read the illustrated manual without losing the map.
 
@@ -46,6 +46,7 @@ python3 weather/test_wn3.py
 npm run sensitivity
 npx playwright install chromium --only-shell
 npm run test:campaign
+npm run test:rounds
 npm run verify
 npm run test:tour
 npm run test:workshop
@@ -71,7 +72,7 @@ The benchmark counts browser animation callbacks with a stationary camera. Run i
 
 The public page is served from the main branch’s `docs/` directory. Edit the homepage in `docs/index.html`, `docs/launch.css` and `docs/launch.js`. Media, typefaces and credits live alongside them. Edit the game in `src/` and the guide chapters in Markdown. Run `npm run pages` before committing changes to regenerate the three self-contained experiences. The direct URL is [ka-moamoa.github.io/tideway/play/](https://ka-moamoa.github.io/tideway/play/).
 
-Use `python3 -m http.server 8000 --bind 127.0.0.1 --directory docs` to preview. In another terminal, run `npm run test:pages` to exercise the slider, media controls, field guide and deep links. `npm test` runs without a browser. The campaign tests cover both maps, six rounds, deadlines, power loss, saved decisions and validation. The browser campaign check tests retries, desktop and phone layouts, file reload, guide navigation and sandbox isolation.
+Use `python3 -m http.server 8000 --bind 127.0.0.1 --directory docs` to preview. In another terminal, run `npm run test:pages` to exercise the slider, media controls, field guide and deep links. `npm test` runs without a browser. The campaign tests verify a legal 18-star path under every climate on both maps. A separate response test checks mobile pump timing, independent power and water balance. The campaign tests cover both maps, six rounds, deadlines, power loss, saved decisions and validation. The browser campaign check tests retries, desktop and phone layouts, file reload, guide navigation and sandbox isolation.
 
 ## Code and data
 

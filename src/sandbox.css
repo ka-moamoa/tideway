@@ -1,0 +1,40 @@
+/* The controls for placing and undoing a project travel with the title. */
+#drawer.builder{scroll-padding-top:89px}
+#drawer.builder .title{display:grid;grid-template-columns:1fr auto auto;gap:4px 8px;padding-block:10px}
+#drawer.builder .title .wide{width:auto;height:34px;gap:5px;font-size:12px}
+#drawer.builder .title small{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:6px}
+#drawer.builder .title b{font:500 12px Plex;color:var(--lime);white-space:nowrap}
+body.placing #drawer.builder .title small{color:var(--sea)}
+#drawer .planGoals .goal{color:#edf4f5;min-height:26px}
+#drawer .planGoals .goal svg{height:17px}
+#drawer .planGoals .goal b{font:500 12px Plex;white-space:nowrap;margin-left:auto}
+#drawer .planGoals .goal.met{color:var(--lime)}
+#drawer .planGoals small{margin-top:4px}
+#drawer .planGoals .warning{color:#ffbb91}
+#drawer.builder .findTargets{margin:9px 0 12px}
+#drawer.builder .findTargets .wide{flex:auto;width:auto;white-space:normal}
+#drawer.builder .findTargets svg{width:16px;height:16px}
+#drawer.builder .coach{margin-top:9px}
+#drawer.builder .subtabs{margin-bottom:5px}
+@media(max-width:730px),(max-height:700px){
+ #drawer.builder .title{padding-block:6px;margin-bottom:5px;row-gap:2px}
+ #drawer .planGoals .goal{min-height:23px;font-size:12px}
+ #drawer.builder .findTargets{margin-block:7px}
+}
+@media(max-width:730px){
+ #drawer.builder .title .wide{min-height:36px}
+ #drawer.builder .toolgrid{scrollbar-width:thin}
+ body.drawer-right[data-panel=build] #notice{top:120px;bottom:auto;font-size:12px;padding:8px 12px}
+}
+@media(max-width:730px) and (max-height:560px){
+ body[data-panel=build] footer{display:none}
+ #drawer.builder{max-height:40vh;bottom:var(--in)}
+ #drawer.builder .title h2{display:none}
+ #drawer.builder .title small{grid-column:1;grid-row:1;display:block}
+ #drawer.builder .title b{display:none}
+ #drawer.builder .title{padding-block:3px}
+}
+
+@media(min-width:731px){
+ body[data-panel=build] #notice{top:calc(var(--in) + 70px);bottom:auto;max-width:max(260px,32vw)}
+}

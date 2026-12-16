@@ -113,7 +113,7 @@ export function measures(grid,actions){
  }
  return {lift,crest,deck,drain,pump,store,garden,backup,swarm,vault}
 }
-export function run(grid,s,actions=[],steps=12){
+export function run(grid,s,actions=[],steps=12,response=null){
  const {N,wet,ground,w,h,homes,network}=grid
  const {mm,sea}=forcing(s), {lift,crest,deck,drain,pump,store,garden,backup,swarm,vault}=measures(grid,actions)
  const layer=()=>new Float32Array(N)
@@ -123,10 +123,19 @@ export function run(grid,s,actions=[],steps=12){
  const volume={rain:0,initialLoss:0,drain:0,pump:0,inlet:0,outlet:0,retained:0,standing:0,residual:0}
  const scale=dt*12
  const active=new Set(mm.map((v,i)=>i).sort((a,b)=>mm[b]-mm[a]).slice(0,6))
+ // A campaign dispatch is separate from imported settings and permanent projects.
+ // Its generator runs for six hours, beginning after the decision snapshot.
+ const valid=response&&Number.isFinite(response.x)&&Number.isFinite(response.z)&&
+   Number.isInteger(response.start)&&response.start>=0&&response.start<24
+ const portable=valid?layer():null
  let removed=0,pumped=0
  for(let i=0;i<N;i++){
    cap[i]=Math.max(store[i],s.power?vault[i]:0)
    pipes[i]=0.009*(s.upkeep/100+(1-s.upkeep/100)*drain[i])+0.009*drain[i]
+   if(portable){
+     const d=Math.hypot(grid.x0+i%w*grid.S-response.x,grid.z0+Math.floor(i/w)*grid.S-response.z)
+     portable[i]=.032*clamp(2*(1-d/95),0,1)
+   }
  }
  function snapshot(t){
    const depth=water.slice(),flow=new Uint8Array(2*N)
@@ -166,6 +175,7 @@ export function run(grid,s,actions=[],steps=12){
  for(let n=1;n<=24*steps;n++){
    const t=n*dt,rain=mm[Math.ceil(t)-1]*0.001*dt,stage=sea(t)
    const drones=s.power&&active.has(Math.ceil(t)-1)
+   const dispatched=portable&&n>response.start*steps&&n<=(response.start+6)*steps
    for(let i=0;i<N;i++){
      if(wet[i])continue
      volume.rain+=rain
@@ -186,7 +196,7 @@ export function run(grid,s,actions=[],steps=12){
      }
      const outlet=clamp((ground[i]+0.25-stage)/1.5,0.04,1)
      const drains=(0.0009+pipes[i]*outlet)*dt
-     const mechanical=((s.power?1:backup[i])*pump[i]+(drones?swarm[i]:0))*dt
+     const mechanical=((s.power?1:backup[i])*pump[i]+(drones?swarm[i]:0)+(dispatched?portable[i]:0))*dt
      available[i]=drains+mechanical
      const gone=Math.min(v,drains),lifted=Math.min(v-gone,mechanical)
      volume.drain+=gone;removed+=gone;volume.pump+=lifted;pumped+=lifted

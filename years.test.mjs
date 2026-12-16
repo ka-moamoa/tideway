@@ -155,8 +155,10 @@ for(const [site,geo] of [['savannah',city],['pin',pin]]){
    const base=yearRun(g,{settings,actions:[]}),built=yearRun(g,{settings,actions})
    const r=evaluate(g,d,s,base,built)
    assert.deepEqual(r.stats,expected,site+' '+year(t))
-   const [e,f,c,h,,k]=expected
-   assert.deepEqual(r.medals.map(m=>m[0]),[f<=e*.65,h<=c*.6,k===0])
+   const expectedMedals=site==='savannah'
+     ?[[true,true,true],[true,true,true],[true,true,true],[true,true,true],[true,true,true],[true,false,false]]
+     :[[true,true,true],[true,true,true],[true,true,true],[true,true,true],[true,true,false],[true,true,false]]
+   assert.deepEqual(r.medals.map(m=>m[0]),expectedMedals[t],site+' '+year(t))
    assert.ok(r.advice.length&&d[r.next])
    if(site==='pin'&&t===3){
      // Replay the 2045 blackout after declining the 2040 microgrid.
@@ -167,7 +169,7 @@ for(const [site,geo] of [['savannah',city],['pin',pin]]){
      const noBackup=yearRun(g,{settings,actions:projects(d,alternate)})
      const check=evaluate(g,d,alternate,base,noBackup)
      assert.deepEqual(check.stats,[35,20,44,42,5,0])
-     assert.deepEqual(check.medals.map(m=>m[0]),[true,false,true])
+     assert.deepEqual(check.medals.map(m=>m[0]),[false,false,true])
    }
    const balance=cash(s)
    s=reload(advance(s,r))

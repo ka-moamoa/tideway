@@ -408,9 +408,18 @@ export function createScene(el,g,geo,images,cb){
    function place(a,ghost=false){
      const r=tools[a.type].r,line=a.type==='wall'||a.type==='road'
      const y=g.height(a.x,a.z)+4
-     const geom=line?new T.BoxGeometry(r*2,5,a.type==='road'?18:7):new T.RingGeometry(r-(divide===null?3:1.1),r,96).rotateX(-Math.PI/2)
-     const mat=new T.MeshBasicMaterial({color:ghost?0xffeca3:0xc0fc72,transparent:true,opacity:ghost?.74:.96,side:T.DoubleSide,depthTest:false,depthWrite:false})
+     const road=a.type==='road',color=ghost?0xffeca3:0xc0fc72
+     const geom=road ? new T.PlaneGeometry(r*2,16).rotateX(-Math.PI/2)
+       : line ? new T.BoxGeometry(r*2,5,7)
+       : new T.RingGeometry(r-(divide===null?3:1.1),r,96).rotateX(-Math.PI/2)
+     const opacity=road ? (ghost ? .50 : .25) : (ghost ? .74 : .96)
+     const mat=new T.MeshBasicMaterial({color,transparent:true,opacity,side:T.DoubleSide,depthTest:false,depthWrite:false})
      const m=new T.Mesh(geom,mat);m.position.set(a.x,y,a.z);m.rotation.y=-a.angle;m.renderOrder=7;actions.add(m)
+     // Keep the project extent visible without masking the water or street status.
+     if(road){
+       const edge=new T.LineSegments(new T.EdgesGeometry(geom),new T.LineBasicMaterial({color,transparent:true,opacity:.90,depthTest:false,depthWrite:false}))
+       edge.position.copy(m.position);edge.rotation.copy(m.rotation);edge.renderOrder=8;actions.add(edge)
+     }
      if(!line){
        const fill=new T.Mesh(new T.CircleGeometry(r,48).rotateX(-Math.PI/2),mat.clone())
        fill.position.copy(m.position);fill.material.opacity=divide===null?.16:.042;fill.renderOrder=6;actions.add(fill)

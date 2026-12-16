@@ -1,3 +1,4 @@
+import {targets} from './targets.js'
 // Six comparable exercises, never a forecast of the next 30 years.
 import {run,defaultSettings,tools,forcing,sum} from './model.js'
 import {localReport} from './community.js'
@@ -7,12 +8,12 @@ export const paths=[
  {name:'Heavier rain',rain:30,sea:0,story:'Ramp up to 30% more rain. Keep sea level fixed.'}
 ]
 export const chapters=[
- ['First downpour','5-year rain',5,0,'Can one credit make a difference on your wettest block?'],
- ['Room to grow','10-year rain',10,0,'Which buildings can take another floor without losing access at the door?'],
- ['A tide at the outlet','Coastal storm',0,2.65,'Check the coast. Old pumps and drains need service after ten years.'],
- ['The blackout','50-year rain',50,0,'Grid power is down. Pair pumps with microgrids or use passive protection.'],
- ['Two hazards','100-year rain',100,2,'Surge meets intense rain. See if a raised street protects its neighbors too.'],
- ['The long night','Major hurricane',0,4.2,'Crews face clogged drains. Keep all three neighborhoods in the plan.']
+ ['First downpour','5-year rain',5,0,'Pick a block and try a project. Run the storm to test it. You can change your mind for free.'],
+ ['Room to grow','10-year rain',10,0,'Last round’s projects still work. Find what they missed before spending again.'],
+ ['One pump, three streets','Coastal storm',0,2.65,'Can you help every street? During the storm, send one mobile pump to the block that needs it.'],
+ ['The blackout','50-year rain',50,0,'The power is out. A local microgrid can bring a pump back at 70% capacity.'],
+ ['Two hazards','100-year rain',100,2,'Surge meets heavy rain. Help at least two blocks protect both buildings and streets.'],
+ ['The long night','Major hurricane',0,4.2,'Drains clog as the hurricane arrives. One mobile pump is available during the storm.']
 ]
 export const regions={
  savannah:[['East Park','The Harambee House area',-351,1616],['Yamacraw','Yamacraw Village',-973,-285],['Wharf','Eastern Wharf',1304,108]],
@@ -52,7 +53,7 @@ export function advance(s,result){
  if(s.turn>=6)return s
  const turn=s.turn+1
  return {...s,bank:cash(s)+(turn<6?4:0),turn,assets:portfolio(s),orders:[],growth:s.growth.concat(s.zone),
-   history:s.history.concat({stats:result.stats,medals:result.medals.map(([hit])=>+hit),spent:s.bank-cash(s),orders:s.orders.map(({i,type})=>({i,type}))})}
+   history:s.history.concat({...(Number.isInteger(result.crew)?{crew:result.crew}:{}),stats:result.stats,medals:result.medals.map(([hit])=>+hit),spent:s.bank-cash(s),orders:s.orders.map(({i,type})=>({i,type}))})}
 }
 export function saveYears(s){
  return {schema:'tideway-campaign/1',site:s.site,path:s.path,growth:s.growth,history:s.history,orders:s.orders,zone:s.zone}
@@ -77,7 +78,8 @@ export function restore(data,site){
    if(!row||!Array.isArray(row.stats)||row.stats.length!==6||!row.stats.every(n=>Number.isInteger(n)&&n>=0&&n<=10000)||
       !Array.isArray(row.medals)||row.medals.length!==3||!row.medals.every(v=>v===1||v===0)||!apply(row.orders))return null
    s.zone=data.growth[s.turn]
-   s=advance(s,{stats:row.stats.slice(),medals:row.medals.map(v=>[v])})
+   if(row.crew!==undefined&&(![2,5].includes(s.turn)||!index(row.crew)))return null
+   s=advance(s,{crew:row.crew,stats:row.stats.slice(),medals:row.medals.map(v=>[v])})
  }
  if(!apply(data.orders))return null
  s.zone=data.zone
@@ -106,8 +108,8 @@ export function projects(d,s){
    return {type,x,z,angle,i}
  })
 }
-export function yearRun(g,{settings,actions}){
- return run(g,settings,actions)
+export function yearRun(g,{settings,actions,response}){
+ return run(g,settings,actions,12,response)
 }
 export function evaluate(g,d,s,base,built){
  const hit=(r,j)=>r.finePeak[g.homes[j]]-r.deck[g.homes[j]]>=.15
@@ -118,31 +120,74 @@ export function evaluate(g,d,s,base,built){
  })
  const totals=r=>[sum(rows.map(row=>row[r].exposed)),sum(rows.map(row=>row[r].cut||0)),sum(rows.map(row=>row[r].newWet))]
  const [e,c,n]=totals('a'),[f,h,k]=totals('b')
- const saved=e-f,open=c-h
- const medals=[
-   [saved>=Math.ceil(e*.35)&&f<=e,'Cut exposure by 35%'],
-   [open>=Math.ceil(c*.4)&&h<=c,'Cut lost road hours by 40%'],
-   [!k&&rows.every(r=>r.b.exposed<=r.a.exposed&&r.b.cut<=r.a.cut),'Dry growth entries, no block worse']
- ]
- const dead=list.filter(a=>a.type==='pump'&&!list.some(b=>b.i===a.i&&b.type==='backup'))
- const expired=portfolio(s).filter(a=>due(s,a))
+ const goals=targets(s,rows),medals=goals.map(({hit,label})=>[hit,label])
+ const best=score=>rows.map((r,i)=>({i,v:score(r.a,r.b)})).sort((a,b)=>b.v-a.v)[0].i
+ let next=best((a,b)=>a.exposed-b.exposed+a.cut-b.cut),advice=''
+ const power=event(s).settings.power
+ const dead=!power&&list.find(a=>a.type==='pump'&&!list.some(b=>b.i===a.i&&b.type==='backup'))
+ const down=portfolio(s).filter(a=>due(s,a))
  const bad=rows.findIndex(r=>r.b.exposed>r.a.exposed||r.b.cut>r.a.cut)
- const least=rows.map((r,i)=>({i,score:r.b.exposed+r.b.cut})).sort((a,b)=>b.score-a.score)[0].i
- const wet=growth.find(o=>hit(built,o.j))
- const weak=list.find(a=>rows[a.i].a.cut===rows[a.i].b.cut&&rows[a.i].b.cut>0&&a.type==='road')
- const best=rows.map(({a,b},i)=>({i,change:a.exposed-b.exposed+a.cut-b.cut})).sort((a,b)=>b.change-a.change)[0]
- const win=medals.every(([hit])=>hit)
- const next=win?best.i:bad!==-1?bad:!event(s).settings.power&&dead.length?dead[0].i:wet?wet.i:weak?weak.i:least
- const advice=win?`Your plan at ${d[best.i].name} cut exposures from ${rows[best.i].a.exposed} to ${rows[best.i].b.exposed} and lost road hours from ${rows[best.i].a.cut} to ${rows[best.i].b.cut}. Check the other blocks before committing.`:
- bad!==-1?`Check ${d[bad].name}. A local measure got worse. Retry without the most recent project and compare.`:
- !event(s).settings.power&&dead.length?`Power failed. The pump at ${d[dead[0].i].name} has no local microgrid. Pair it with a powered microgrid.`:
- !list.length?`No projects are operating. ${d[least].name} has ${rows[least].b.exposed} exposed buildings and ${rows[least].b.cut} lost road hours. Test a drain there.`:
- wet?`${k} of ${growth.length} added floors share a flooded entry. Check ${d[wet.i].name}. Raise entrances or move this round’s growth.`:
- weak?`The raised section at ${d[weak.i].name} left road hours unchanged. A wet stretch elsewhere can close the entire link. Try draining it.`:
- !saved&&open>0?`Access improved by ${open} road hours. Building exposure is unchanged. Try protecting entrances in ${d[least].name}.`:
- !saved&&!open?`The plan changed neither count. Check the exposed blocks in ${d[least].name}. Try a pump close to the water.`:
- expired.length?`${tools[expired[0].type].name} at ${d[expired[0].i].name} is offline. Spend one credit on service and compare the same storm.`:
- h?`Your three streets still lose ${h} road hours. A protected building can still lose street access. Check the route before advancing.`:
- 'All three street links stayed open. Compare the remaining wet entries, then save credits for the next storm.'
- return {medals,stats:[e,f,c,h,n,k],rows,advice,next}
+ const win=goals.every(g=>g.hit)
+ if(win){
+   const {a,b}=rows[next]
+   advice=`${d[next].name} gained ${a.cut-b.cut} road hours with ${a.exposed-b.exposed} fewer exposures.${cash(s)&&s.turn<5?' Bank '+cash(s)+' credits for next round.':''}`
+ }else if(bad>=0){
+   next=bad;advice=`${d[next].name} got worse. Try removing an upgrade and check this block again.`
+ }else if(dead){
+   next=dead.i;advice=`The ${d[next].name} pump lost power. Pair it with a local microgrid for 2 credits.`
+ }else if(!list.length&&down.length){
+   next=down[0].i;advice=`Your old equipment is offline. One credit restores ${assetName(down[0].type)} in ${d[next].name} for ten years.`
+ }else if(!goals[0].hit){
+   next=best((a,b)=>b.exposed)
+   const n=rows[next].b.exposed,short=goals[0].need-goals[0].value
+   const spare=down.find(a=>a.i===next&&['pump','ditch'].includes(a.type))
+   const pump=list.some(a=>a.i===next&&a.type==='pump')
+   const passive=list.some(a=>a.i===next&&['homes','float'].includes(a.type))
+   const remedy=spare?`Service ${assetName(spare.type)} for 1 credit.`:passive&&pump?'Try storage near the peak.':passive&&!power?'Try drainage without power.':pump||!power?'Try raising entries.':'Try a pump or improve drains.'
+   advice=`Spare ${short} more ${short===1?'building':'buildings'}. ${d[next].name} still has ${n} exposed. ${remedy}`
+ }else if(!goals[1].hit){
+   const lag=rows.findIndex(({a,b})=>b.cut>=a.cut||(s.turn===4&&b.exposed>=a.exposed))
+   next=(s.turn===2||s.turn===4)&&lag!==-1?lag:s.turn===3&&rows.every(({b})=>b.cut>0)&&rows.every(({b})=>b.cut<=15)?best((a,b)=>-b.cut):best((a,b)=>b.cut)
+   const r=rows[next]
+   const road=list.some(a=>a.i===next&&a.type==='road')
+   advice=s.turn===4?`${d[next].name} needs gains on both measures. ${r.b.exposed>=r.a.exposed?'Protect more entrances here.':'Try lifting the road here.'}`:
+     `${d[next].road.n} lost ${r.b.cut} h. ${road?'The raised section can still have a wet approach. Try drainage.':'Try raising a section or draining this block.'}`
+ }else{
+   next=best((a,b)=>b.newWet)
+   const num=rows[next].b.newWet
+   const fresh=growth.slice(-3).some(o=>o.i===next&&hit(built,o.j))
+   advice=`${num} added ${num===1?'floor has a wet entry':'floors have wet entries'} in ${d[next].name}. ${fresh?'Move the new floors or lift entrances.':'Protect the older entrances here.'}`
+ }
+ return {medals,goals,stats:[e,f,c,h,n,k],rows,advice,next}
+}
+const assetName=t=>({ditch:'the drains',pump:'the pump',swarm:'the drones',vault:'the vault',backup:'backup power'}[t]||tools[t].name)
+
+// Restore a historical decision point by replaying validated purchases, including
+// the then-pending orders. A rewind never imports credit balances or asset ages.
+export function rewind(s,i){
+ if(!Number.isInteger(i)||i<0||i>=s.history.length)return null
+ return restore({...saveYears(s),growth:s.growth.slice(0,i),history:s.history.slice(0,i),orders:s.history[i].orders,zone:s.growth[i]},s.site)
+}
+export function responseAt(s,d,i){
+ if(!Number.isInteger(i)||!d[i]||![2,5].includes(s.turn))return null
+ const {x,z}=d[i]
+ return {x,z,start:s.turn===2?9:s.site==='pin'?11:7}
+}
+
+// Hourly storytelling uses snapshots. A 5-minute peak can be absent in a frame.
+export function moments(g,d,base,plan){
+ return d.map(({buildings,road})=>{
+   const sample=(run,h)=>{
+     const f=run.frames[h]
+     return {wet:buildings.reduce((n,j)=>n+Number(f.depth[g.homes[j]]-run.deck[g.homes[j]]>=.15),0),cut:!!f.blocked[road.link]}
+   }
+   const frames=base.frames.map(({hour:h})=>{
+     const a=sample(base,h),b=sample(plan,h)
+     const saved=a.wet-b.wet
+     return {h,a,b,saved,impact:2*Math.abs(saved)+(a.cut!==b.cut?3:0)+a.wet*.05+(a.cut ? .1 : 0)}
+   })
+   const peak=frames.reduce((top,m)=>m.impact>top.impact?m:top,frames[14])
+   const first=frames.find(m=>m.a.cut||m.b.cut||m.a.wet||m.b.wet)?.h
+   return {peak,first,frames}
+ })
 }

@@ -25,6 +25,7 @@ const ic=name=>createElement(icons[name],{'aria-hidden':'true'}).outerHTML
 const escape=v=>String(v).replace(/[<>&"']/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'})[c])
 const f=n=>n.toLocaleString('en-US'),feet=d=>(d/.3048).toFixed(1)+' ft',inch=d=>(d/25.4).toFixed(2)+' in'
 const mobile=()=>window.innerWidth<=730
+$('stage').textContent=`Building ${pin?'Pin Point':'Savannah'} in 3D…`
 document.querySelector('header .logo').innerHTML=document.querySelector('#loading .logo').innerHTML
 $$('[data-i]').forEach(e=>e.innerHTML=ic(e.dataset.i))
 const areas=pin?places.slice(0,7).map(([n,,x,z,d])=>[n,x,z,14,d]):[
@@ -538,21 +539,35 @@ function details(){
  <p>These cutoffs are game rules. There is no travel advice here. For emergency instructions, follow <a href="https://www.chathamemergency.org/PrepareNow/EvacuationResources" target="_blank" rel="noopener">Chatham Emergency Management Agency</a>.</p>
  ${wide('save','save','Export plan and results')}`
 }
+function buildTitle(){
+ const tool=tools[activeTool]
+ const hint=tool?`${tool.name} · ${activeTool==='road'?'Tap a road to raise it.':'Tap land to place.'}`:budget()?'Choose a project, then tap the map.':'Out of credits. Undo or remove a project.'
+ return `<h2>Build a plan</h2>${wide('undo','undo','Undo')}${closeBtn}<small aria-live="polite">${escape(hint)}<b>${budget()} cr</b></small>`
+}
 function buildContent(){
- const d=comparison(grid,base,plan),free=budget()
- const met=d.spared>=5&&!d.newly&&plan.isolated<=base.isolated
- return `<div class="goal">${ic('trophy')} ${met?'Goal met in this storm':'Protect five buildings'}</div>
- <p class="hint">Prevent five exposures without adding new ones or increasing peak isolation.</p>
+ const d=comparison(grid,base,plan),free=budget(),delta=plan.isolated-base.isolated
+ const safe=!d.newly&&delta<=0,roadTarget=Math.min(3,base.closed)
+ const goal=(icon,title,value,target)=>{
+   const met=safe&&target>0&&value>=target
+   const progress=value<0?`${f(-value)} more`:target?`${f(value)} / ${target}`:'None cut'
+   return `<div class="goal${met?' met':''}">${ic(met?'check':icon)} ${title}<b>${progress}</b></div>`
+ }
+ const isolation=delta?`${f(Math.abs(delta))} ${delta<0?'fewer':'more'} isolated junctions at peak`:'Peak isolation unchanged'
+ return `<div class="planGoals" aria-live="polite">
+ ${goal('building','Protect five buildings',d.spared,5)}
+ ${goal('route','Fewer road links cut at peak',base.closed-plan.closed,roadTarget)}
+ <small class="${safe?'':'warning'}">${actions.length?`${safe?'':'Try again · '}${f(d.newly)} newly exposed · ${isolation}`:'No new exposures or increase in peak isolation.'}</small>
+ </div>
+ ${coaching&&!busy&&(coaching.spot||plan.closed)?`<div class="set findTargets">${coaching.spot?wide('findBlock','target','Find exposed block'):''}${plan.closed?wide('findRoad','route','Find cut road'):''}</div>`:''}
  <div class="funds" aria-label="Remaining credits">${Array.from({length:12},(_,i)=>`<i class="${i<free?'remaining':''}"></i>`).join('')}</div>
  <small>${free} of 12 credits left · Illustrative costs</small>
- ${actions.length?`<p class="hint"><b>${d.spared} spared</b> · ${d.newly} newly exposed · ${plan.isolated===base.isolated?'Peak isolation unchanged':Math.abs(plan.isolated-base.isolated)+(plan.isolated<base.isolated?' fewer':' more')+' isolated junctions at peak'}</p>`:''}
- ${coaching&&!busy?`<div class="coach">${escape(coaching.feedback)}</div><div class="set">${coaching.spot?wide('findBlock','target','Find exposed block'):''}${actions.length?wide('test','shield','Stress test'):''}</div>`:''}
+ ${coaching&&!busy?`<div class="coach">${escape(mode===2&&!actions.length?'Red lines mark road links cut at this hour. Try Raise road on one of them.':coaching.feedback)}</div>`:''}
  ${tabs([['core','Essentials'],['everyday','Neighborhood'],['future','Futures lab']],buildPage,'catalog')}
  ${buildPage==='future'?`<div class="future">${ic('rocket')} <span>Experimental challenge<br><small>Can your concept survive a blackout?</small></span></div><p class="hint">Fictional district deployments and capacities. Select a concept for its limits.</p>`:''}
  <div class="toolgrid">${Object.entries(tools).filter(([,t])=>(t.group||'core')===buildPage).map(([k,t])=>choice('tool-'+k,t.icon,t.name,buildPage==='future'?({swarm:'Six-hour drone response',float:'Lift with rising water',vault:'Power-dependent storage'})[k]:'',`<b>${t.cost} cr</b>`,activeTool===k).replace('<button ',t.cost>free?'<button disabled ':'<button ')).join('')}</div>
- ${activeTool?`<p class="hint"><b>Tap land to place.</b> ${tools[activeTool].desc}</p>${activeTool==='wall'?wide('rotate','rotate','Rotate barrier · '+angle+'°'):''}`:`<p class="hint">Choose an action, then click a location. Use Impacts to find exposed buildings.</p>`}
+ ${activeTool?`<p class="hint">${tools[activeTool].desc}</p>${activeTool==='wall'?wide('rotate','rotate','Rotate barrier · '+angle+'°'):''}`:''}
  ${actions.length?`<button class="primary" data-act="showPair">${ic('compare')} Compare on map</button>`:''}
- <div class="set">${wide('undo','undo','Undo')}${wide('details','layers','Compare totals')}</div>
+ <div class="set">${actions.length?wide('test','shield','Stress test'):''}${wide('details','layers','Compare totals')}</div>
  <div class="set">${wide('save','save','Save plan')}${wide('clear','replay','Clear')}</div>`
 }
 let manual,urlGuide
@@ -620,10 +635,12 @@ function open(name,refresh=false){
  }
  const [title,fn]=views[name]
  $drawer.setAttribute('aria-label',title)
- $drawer.innerHTML=`<div class="title"><h2>${title}</h2>${closeBtn}</div>${fn()}`
+ const toolScroll=refresh&&$drawer.querySelector(`[data-act="catalog-${buildPage}"][aria-pressed=true]`)?$drawer.querySelector('.toolgrid')?.scrollLeft:0
+ $drawer.innerHTML=`<div class="title">${name==='build'?buildTitle():`<h2>${title}</h2>${closeBtn}`}</div>${fn()}`
  $drawer.scrollTop=scroll
  if(name==='places')setupFinder()
  if(name==='build') {
+  if(toolScroll)$drawer.querySelector('.toolgrid').scrollLeft=toolScroll
   $drawer.querySelector('[data-act=undo]').disabled=!undo.length
   $drawer.querySelector('[data-act=clear]').disabled=!actions.length
  }
@@ -804,6 +821,39 @@ function flying(on){
  b.classList.toggle('on',on);b.setAttribute('aria-label',on?'Stop flyover':'Flyover');b.innerHTML=ic(on?'pause':'fly')+'<span>'+(on?'Stop flyover':'Flyover')+'</span>'
 }
 function actionCollapse(){$('numbers').hidden=true;document.querySelector('.headline em').innerHTML=ic('down')}
+function focusBuildTarget(x,z,d,yaw,pitch){
+ // On a phone, leave the target above the bottom sheet and below the tabs.
+ const shift=mobile()?clamp(.5-($drawer.getBoundingClientRect().top+120)/(2*innerHeight),0,.22)*d:0
+ const angle=yaw*Math.PI/180
+ scene.fly([x+shift*Math.sin(angle),z+shift*Math.cos(angle),d,yaw,pitch])
+}
+// The goal uses the maximum simultaneous cuts, so look for a red segment
+// at that hour. A street can include several independently tested links.
+function findRoad(){
+ const frame=plan.frames.find(f=>f.closed===plan.closed)
+ const [cx,cz]=scene.getPose()
+ let best=Infinity,spot=null
+ grid.network.links.forEach(({p,n,b,cells},i)=>{
+   if(b||!frame.blocked[i])return
+   for(let j=1;j<p.length;j++){
+     const [x0,z0]=p[j-1],[x1,z1]=p[j],x=(x0+x1)/2,z=(z0+z1)/2
+     const cell=grid.cell(x,z)
+     if(!validPoint({x,z})||grid.wet[cell])continue
+     if(actions.some(a=>a.type==='road'&&Math.hypot(a.x-x,a.z-z)<35))continue
+     // The whole link is painted red even if just one low spot floods.
+     // Prefer a flooded section of a short link within reach of one project.
+     const low=frame.depth[cell]-plan.lift[cell]>=grid.network.threshold
+     const long=cells.length*grid.S>2*tools.road.r
+     const score=Math.hypot(cx-x,cz-z)+(low?0:1000)+(long?500:0)+(n==='Unnamed road'?500:0)
+     if(score<best){best=score;spot={x,z,name:n,d:490}}
+   }
+ })
+ baseline=false;stopPlay();clock=frame.hour;setMode(2,false);markers()
+ selected=spot
+ open('build',true)
+ if(spot)focusBuildTarget(spot.x,spot.z,spot.d,0,68)
+ tip(`${spot?spot.name:'Access'} · ${f(frame.closed)} links cut at hour ${clock}. Try Raise road on a red line.`,4000)
+}
 function action(k){
  if(game?.active()||years?.active())return
  if(k==='guide'){openGuide();return}
@@ -818,9 +868,11 @@ function action(k){
  }
  if(k==='findBlock'&&coaching?.spot&&!busy){
    const {x,z}=coaching.spot
-   selected=null;stopPlay();setMode(1,false);scene.fly([x,z,535,20,55])
+   selected=null;baseline=false;stopPlay();setMode(1,false);markers();open('build',true)
+   focusBuildTarget(x,z,535,20,55)
    tip('Peak exposure · Try a project on an orange or red block',2400);return
  }
+ if(k==='findRoad'&&!busy&&plan.closed){findRoad();return}
  if(k.startsWith('freq-')){prepare(k.replace('-',''));return}
  if(k.startsWith('odds-')){
    if(k==='odds-roll')oddsSeed++;else oddsFactor=Number(k.slice(5))
@@ -867,13 +919,14 @@ function action(k){
    selected=null;open('');scene.focus(x,z,d);return
  }
  if(k.startsWith('tool-')){
-   scene.stop()
+   // Picking a tool during the short trip to a block must not stop halfway.
+   if(flyover)scene.stop()
    const t=k.slice(5);activeTool=t===activeTool?'':t
    baseline=false;scene.projects(actions);markers();redraw(true)
    document.body.classList.toggle('placing',!!activeTool)
    open('build',true)
    if(!activeTool)scene.projects(actions)
-   if(activeTool)tip(tools[t].name+' · Click the map to place',2200)
+   if(activeTool)tip(tools[t].desc,3200)
    return
  }
  if(k.startsWith('project-')){
@@ -911,7 +964,7 @@ function action(k){
 document.onclick=e=>{
  const b=e.target.closest('button')
  if(!b)return
- if(b.dataset.view){if(driving)endDrill();setMode(+b.dataset.view);if(panel!=='build')open('')}
+ if(b.dataset.view){if(driving)endDrill();setMode(+b.dataset.view);if(panel==='build')open('build',true);else open('')}
  if(b.dataset.act)action(b.dataset.act)
 }
 document.onkeydown=e=>{
@@ -954,6 +1007,7 @@ async function boot(){
  manual=payload.handbook
  if(pin){
   Object.assign(payload,payload.pin)
+  $('world').setAttribute('aria-label','Interactive 3D Pin Point flood simulation')
   document.querySelector('.brand [data-act=places] span').textContent='Search Pin Point'
   document.querySelector('.brand [data-act=places]').setAttribute('aria-label','Search Pin Point')
   $('credits').textContent='SAGIS · Chatham County BOA · USGS · USDA'

@@ -1,5 +1,5 @@
 import {tools,sum} from './model.js'
-import {paths,chapters,unlocked,service,year,event,begin,due,cost,cash,toggle,advance,saveYears,restore,districts,additions,projects,portfolio,yearRun,evaluate} from './years.js'
+import {moments,rewind,responseAt,paths,chapters,unlocked,service,year,event,begin,due,cost,cash,toggle,advance,saveYears,restore,districts,additions,projects,portfolio,yearRun,evaluate} from './years.js'
 const $=id=>document.getElementById(id),two=n=>String(n).padStart(2,'0')
 const hints={ditch:'Clear local drains',garden:'Hold the first runoff',road:'Lift a stretch of street',pump:'Needs grid power or backup',homes:'Keep water below the door',backup:'Run pumps during a blackout',swarm:'Pump for six hours with power',float:'Lift entrances with the tide',plaza:'Store rain in a public square',vault:'Powered storage under streets',basin:'Slowly release stored water'}
 export function createYears({scene,grid,centers,site,ic,covers,send,changeMap,leave,cue,audio,showRain,moveSplit,saveJSON}){
@@ -7,7 +7,11 @@ export function createYears({scene,grid,centers,site,ic,covers,send,changeMap,le
  const d=districts(grid,centers,site)
  let s=null,phase='',path=1,lastPose,base,built,report,focus=0,ticket=0,pending,cut=false,paused=false,now=0,stamp=-1,local=true,previous=null
  try{ s=restore(JSON.parse(localStorage.getItem(key)),site) }catch{local=false}
- const persist=()=>{try{localStorage.setItem(key,JSON.stringify(saveYears(s)));local=true}catch{local=false}}
+ let carried,entering,points,plain,crew=null,previousState=null,originalSave=null,preFocus
+ let starting=null,selectedTool=null,choosingCrew=false
+ const clearRuns=()=>{starting=carried=entering=plain=points=built=base=previousState=previous=report=null;crew=null;choosingCrew=false}
+ const discard=()=>{if(originalSave){s=originalSave;originalSave=null}clearRuns()}
+ const persist=()=>{if(originalSave)return;try{localStorage.setItem(key,JSON.stringify(saveYears(s)));local=true}catch{local=false}}
  const btn=(act,icon,label,cls='',extra='')=>`<button data-year="${act}" class="${cls}" ${extra}>${icon?ic(icon):''}${label}</button>`
  const stars=n=>`<span class="stars" aria-label="${n} of 3 stars">${[0,1,2].map(i=>`<em class="${n>i?'lit':''}">${ic('star')}</em>`).join('')}</span>`
  function show(mode,content){
@@ -19,14 +23,14 @@ export function createYears({scene,grid,centers,site,ic,covers,send,changeMap,le
    scene.setTrips([]);scene.drive(-1);scene.blend(0);scene.area(null);scene.growth([]);scene.projects([])
  }
  function exit(){
-   reset();phase='';document.body.classList.remove('inGame')
+   reset();discard();phase='';document.body.classList.remove('inGame')
    root.hidden=true;root.replaceChildren();base=built=report=previous=null
    if(lastPose)scene.fly(lastPose,.6)
    lastPose=null;leave()
  }
  function home(){
    if(!lastPose)lastPose=scene.getPose().slice()
-   reset();document.body.classList.add('inGame')
+   reset();discard();document.body.classList.add('inGame')
    base=built=report=previous=null
    if(s)path=s.path
    show('menu',`<div class="gShade"><article class="surface gPanel yMenu">
@@ -36,7 +40,7 @@ export function createYears({scene,grid,centers,site,ic,covers,send,changeMap,le
    </div>
    <div class="yChoices">
     ${s?btn('resume','play',`${s.turn===6?'Review 2060':'Continue '+year(s.turn)} · ${paths[s.path].name}`,'primary yResume'):''}
-    <p>Every five years, choose where to build, keep streets open and protect new neighbors. Test the storm as often as you like before committing.</p>
+    <p>Spend five credits to face your first storm. Earn three stars each round by protecting buildings, streets and new homes. Retry for free. Unspent credits carry over.</p>
     <div class="yPaths">${paths.map((p,i)=>btn('path-'+i,null,`${ic(['tide','waves','rain'][i])}<strong>${p.name}</strong><small>${p.story}</small>`,'',`aria-pressed="${i===path}"`)).join('')}</div>
     <small>Fictional 2030–2060 experiments. Each round tests one 24-hour storm. The sequence has no assigned probability.</small>
     <div class="gRepeat">${btn('start','arrow',s?'Start over':'Begin in 2030',s?'':'primary')}${btn('switch','map',site==='pin'?'Savannah':'Pin Point')}</div>
@@ -44,159 +48,308 @@ export function createYears({scene,grid,centers,site,ic,covers,send,changeMap,le
     <small id="yStatus" role="status">${local?'Auto-save on this device · One campaign per map':'Use Save a copy to keep your progress.'}</small>
     </div></article></div>`)
  }
- function header(){
-   return `<div class="gTop">${btn('home','left','Campaign','surface')}<span class="gLocation surface">${location} · ${year(s.turn)}–${year(s.turn+1)}</span><div class="surface gTools">
+ function header(earned=0){
+   return `<div class="gTop">${btn('home','left','Campaign','surface')}<span class="gLocation surface">${location} · ${year(s.turn)}<span class="yEarned" title="Campaign score">${ic('star')} ${earned+sum(s.history.map(r=>sum(r.medals)))}/18</span></span><div class="surface gTools">
    ${btn('audio',audio()?'loud':'silent','','',`aria-label="Weather sounds" aria-pressed="${audio()}"`)}
    ${btn('save','save','','','aria-label="Save campaign" title="Save campaign"')}
    ${btn('focus','target','','','aria-label="Recenter camera"')}
    ${btn('exit','x','','','aria-label="Back to sandbox" title="Back to sandbox"')}</div></div>`
  }
+ const narrow=()=>innerWidth<=760&&innerHeight>520
+ const off=()=>portfolio(s).filter(a=>due(s,a))
+ const old=()=>({...s,orders:[]})
+ const markCount=i=>s.orders.filter(o=>o.i===i).length
+ const menuNames={ditch:'Improve drains',homes:'Raise entries',pump:'Stormwater pump',backup:'Pump microgrid',float:'Floating homes',swarm:'Drain drones',vault:'Street vault',basin:'Detention park'}
+ const short=t=>menuNames[t]||tools[t].name
+ const crewTime=()=>responseAt(s,d,0)?.start
+ const score=r=>sum(r.medals.map(([p])=>+p))
  function camera(){
-   const {x,z}=d[focus],portrait=innerWidth<=760&&innerHeight>520
-   const dist=portrait?790:610
-   const off=phase==='watch'?0:phase==='result'?-.11:.01
-   scene.fly([x+(portrait?0:-off*dist),z+(portrait&&phase!=='watch'?dist*.158:0),dist,13,53],.75)
+   const {x,z,road}=d[focus],portrait=narrow()
+   const dist=portrait?740:phase==='watch'?540:600
+   const dx=portrait?0:phase==='result'?Math.min(.23,170/innerWidth)*dist:0
+   const dz=portrait?(phase==='watch'?.02:phase==='plan'?.10:.16)*dist:0
+   scene.fly([x+dx+(road.x-x)*.18,z+dz+(road.z-z)*.18,dist,13,phase==='watch'?48:55],.64)
  }
- function request(first){
-   const job={yearJob:++ticket,actions:first?[]:projects(d,s),settings:event(s).settings}
-   pending={job,first};show('loading',header()+`<div class="gLoading surface" role="status">${ic('waves')} ${first?'Testing the unbuilt city…':'Testing your investments…'}</div>`)
+ function request(kind){
+   const job={yearJob:++ticket,actions:kind==='base'?[]:projects(d,kind==='carry'?old():s),
+     settings:event(s).settings,response:kind==='dispatch'?responseAt(s,d,crew):null}
+   pending={job,kind}
+   const message={base:'Reading the storm…',carry:'Checking earlier projects…',dispatch:'Sending the mobile pump…',run:'Testing the plan…'}[kind]
+   show('loading',header()+`<div class="gLoading surface" role="status">${ic('waves')} ${message}</div>`)
    if(!send(job))fallback()
  }
  function fallback(){
    const q=pending
-   if(q)setTimeout(()=>{if(q===pending)receive({yearJob:q.job.yearJob,simulated:yearRun(grid,q.job)})},25)
+   if(q)setTimeout(()=>{if(q===pending)receive({yearJob:q.job.yearJob,simulated:yearRun(grid,q.job)})},20)
  }
- function receive(data){
-   if(!pending||data.yearJob!==ticket)return
-   const {first}=pending;pending=null
-   if(first){base=data.simulated;plan();return}
-   built=data.simulated;report=evaluate(grid,d,s,base,built);watch()
+ function receive({yearJob,simulated}){
+   if(!pending||yearJob!==ticket)return
+   const {kind}=pending;pending=null
+   if(kind==='base'){
+     base=simulated
+     if(projects(d,old()).length)return request('carry')
+   }
+   if(kind==='base'||kind==='carry'){
+     carried=simulated
+     entering=evaluate(grid,d,old(),base,carried)
+     starting=moments(grid,d,base,carried)
+     const risk=entering.rows.map(r=>r.b.exposed+r.b.cut)
+     focus=s.orders.at(-1)?.i??(s.turn?risk.indexOf(Math.max(...risk)):s.zone)
+     plan();return
+   }
+   finishRun(simulated,kind==='dispatch')
  }
  function load(){
-   reset();base=built=report=previous=null;focus=s.zone;persist()
+   reset();clearRuns();persist()
    if(s.turn===6){finish();return}
-   request(true)
+   request('base')
  }
- const cuts=()=>portfolio(s).filter(a=>due(s,a))
- const progress=()=>`<div class="yLine">${chapters.map((c,i)=>`<i title="${year(i)} · ${c[1]}" class="${i<s.turn?'past':i===s.turn?'this':''}"></i>`).join('')}</div>`
+ function progress(){
+   return `<div class="yLine" aria-label="Round ${s.turn+1} of six">${chapters.map((c,i)=>`<i title="${year(i)} · ${c[1]}" class="${i<s.turn?'past':i===s.turn?'this':''}"></i>`).join('')}</div>`
+ }
+ const goalList=(r,plan=false)=>`<div class="yGoals">${r.goals.map(g=>`<div title="${g.detail}" class="${plan?'':g.hit?'hit':'miss'}">${ic(plan?'star':g.hit?'check':'circle')}<span>${g.label}</span>${plan?'':`<b>${g.value>g.need?g.value+' '+g.unit:g.value+'/'+g.need}</b>`}</div>`).join('')}</div>`
+ function sites(isPlan=false){
+   const tags=off()
+   return `<div class="gSites">${d.map((q,i)=>{
+     const n=markCount(i),warn=tags.some(a=>a.i===i)
+     const data=isPlan?entering.rows[i].b:report.rows[i].b
+     return btn('site-'+i,null,`<span>${q.name}${warn?'<i>!</i>':n&&isPlan?`<b>+${n}</b>`:''}</span><small>${data.exposed} wet · ${data.cut}h</small>`,'',`aria-pressed="${focus===i}" title="${data.exposed} buildings exposed and ${data.cut} hours cut on ${q.road.n}"`)
+   }).join('')}</div>`
+ }
+ const pathOverlay=()=>`<svg id="yStreets" aria-hidden="true"><g><path class="yShade"/><path class="yStreet"/></g><g><path class="yShade"/><path class="yStreet"/></g></svg>`
+ function instructions(){
+   const {title,tip,label,inches,settings:w,period}=event(s)
+   const newTools=Object.keys(unlocked).filter(t=>unlocked[t]===s.turn).map(short)
+   const fore=`${label}${w.rain>100&&period?' + '+(w.rain-100)+'%':''}`
+   return `<section class="gBrief surface yBrief">
+   <div class="gMini">${ic('rain')} ${s.turn+1} / 6 · ${fore}</div>${progress()}
+   <h2>${title}</h2><p>${tip}</p>
+   ${goalList(entering,true)}
+   ${s.turn?`<div class="yUnlock">${ic('rocket')} Unlocked · ${newTools.join(' &amp; ')}</div>`:''}
+   <details><summary>Storm &amp; city rules</summary>
+   <p>${inches} in of rain · ${w.surge} m surge · +${w.slr.toFixed(2)} m sea level · ${w.power?'Grid on':'Blackout'} · Drain condition ${w.upkeep}%</p>
+   <p>Each step adds four credits to your savings. Drains, pumps, microgrids, vaults and drones need service after ten years. Other projects last through 2060.</p>
+   <p>Each road hour is one street open for one more hourly check. No block can lose road hours or gain exposures for the third star. Teal roofs mark added floors that share existing entrances.</p>
+   <p>${paths[s.path].story} ${period?'The return period describes the original 24-hour rain alone. ':''}These storms are fictional.</p></details></section>`
+ }
  function plan(){
-   cut=false;scene.split(null);$('divider').hidden=true;now=[14,19,14,19,15,14][s.turn]
-   const e=event(s),w=e.settings
-   const newTools=Object.keys(unlocked).filter(k=>unlocked[k]===s.turn).map(k=>tools[k].name)
-   show('plan',header()+`<section class="gBrief surface">
-   <div class="gMini">${ic('rain')} Round ${s.turn+1} / 6 · ${e.label}${w.rain>100&&e.period?' + '+(w.rain-100)+'%':''}</div>${progress()}
-   <h2>${e.title}</h2><p>${e.tip}</p>
-   <div class="yForecast"><b>${e.inches} in</b> rain · <b>${w.surge} m</b> surge<br>Sea level +${w.slr.toFixed(2)} m · ${w.power?w.upkeep===15?'Drains at 15%':'Power on':'<strong>Power out</strong>'}</div>
-   ${s.turn?`<div class="yUnlock">${ic('rocket')} New · ${newTools.join(' &amp; ')}</div>`:''}
-   <details><summary>Goals &amp; city rules</summary><p>Cut exposed buildings by 35% and lost road hours by 40%. Keep the entries to every added floor dry without making any block worse. Earn one star per goal each round.</p>
-   <p>Get 4 credits every five years plus any savings. Service drains, pumps, backup, vaults and drones after ten years for 1 credit each. Other upgrades last all game.</p>
-   <p>${paths[s.path].story} ${e.period?'The return period describes the original local 24-hour rain alone. ':''}This is a fictional test. Teal rooftops add users of an existing entrance. Water flow and real building records stay unchanged.</p></details></section>
-   <div id="yPin">${ic('pin')}<span></span></div>
+   cut=false;choosingCrew=false;scene.split(null);$('divider').hidden=true;scene.area(null);points=starting
+   now=points[focus].peak.h;selectedTool=null
+   show('plan',header()+pathOverlay()+instructions()+
+   `<div id="yPin">${ic('pin')}<span></span></div>
    <article class="gDock surface" id="yearPanel"></article>
-   <div class="gFoot surface gExplain">${ic('eye')} Unbuilt storm · ${two(now)} h <span>Teal roofs show added floors</span></div>`)
+   <div class="gFoot surface gExplain yExplain">${ic('eye')}<b id="yClock"></b><span id="yRoad"></span></div>`)
    panel();camera();frame(true)
  }
- function sites(){
-   return `<div class="gSites">${d.map((q,i)=>btn('site-'+i,null,q.name+(cuts().some(a=>a.i===i)?' !':''),'',`aria-pressed="${focus===i}"`)).join('')}</div>`
+ function growthInfo(){
+   const roof=additions(d,s)
+   const current=roof.slice(-3)
+   const risk=current.filter(o=>carried.finePeak[grid.homes[o.j]]-carried.deck[grid.homes[o.j]]>=.15).length
+   return `<div class="yZone"><label for="yZone">Add 3 floors in</label><select id="yZone">${d.map((a,i)=>`<option value="${i}" ${i===s.zone?'selected':''}>${a.name}</option>`).join('')}</select></div>
+   <small class="yRisk">${d[s.zone].name} · ${risk} of 3 new entries at risk ${s.turn?'before spending':'without projects'}</small>`
  }
  function panel(keep=false){
    const dock=$('yearPanel'),prev=keep?dock.scrollTop:0,left=cash(s)
-   const area=d[focus],before=area.area.measure(base),roof=additions(d,s),ops=projects(d,s)
-   scene.projects(ops);scene.growth(roof.map(o=>o.j));$('yPin').lastChild.textContent=area.name
-   const sample=roof.filter(o=>o.i===focus),risk=sample.filter(o=>base.finePeak[grid.homes[o.j]]>=.15).length
+   const area=d[focus],roof=additions(d,s),ops=projects(d,s)
+   scene.projects(ops);scene.growth(roof.map(o=>o.j));$('yPin').lastChild.textContent=area.place
    const items=Object.keys(unlocked).filter(type=>unlocked[type]<=s.turn)
    const status=t=>s.assets.find(a=>a.i===focus&&a.type===t)
    const overdue=t=>status(t)&&due(s,status(t))
-   const menu=items.sort((a,b)=>Number(!!overdue(b))-Number(!!overdue(a))).map(type=>{
+   const rank=t=>overdue(t)?0:s.turn===3&&t==='backup'?1:s.turn&&unlocked[t]===s.turn?2:status(t)?4:3
+   const menu=items.sort((a,b)=>rank(a)-rank(b)).map(type=>{
      const asset=status(type),locked=asset&&!due(s,asset),chosen=s.orders.some(a=>a.i===focus&&a.type===type)
      const t=tools[type],price=cost(s,focus,type)
-     const help=locked?(service.includes(type)?'Service in '+year(asset.stamp+2):'Lasts through 2060'):chosen?'Select again to refund':asset?'Offline · Service for ten years':hints[type]
-     return btn('buy-'+type,t.icon,`<span>${!locked&&asset?'Service · ':''}${t.name}<small>${help}</small></span><b>${chosen?ic('check'):locked?'Built':price+' cr'}</b>`,'gBuy',`aria-pressed="${!!chosen}" title="${t.desc}" ${locked||(!chosen&&price>left)?'disabled':''}`)
+     const hint=locked?(service.includes(type)?'Service in '+year(asset.stamp+2):'Through 2060'):chosen?'Tap to refund':asset?'Service for 10 years':hints[type]
+     return btn('buy-'+type,t.icon,`<span>${short(type)}<small>${hint}</small></span><b>${chosen?ic('check'):locked?'Built':asset?'Fix 1':price+' cr'}</b>`,`gBuy ${asset&&!locked&&!chosen?'due':''}`,`aria-pressed="${!!chosen}" title="${t.desc}" ${locked||(!chosen&&price>left)?'disabled':''}`)
    }).join('')
-   dock.innerHTML=`<div class="gCost"><b>${left} of ${s.bank} credits left</b>${btn('reset','undo','Reset','',''+(s.orders.length?'':'disabled'))}</div>
-   ${sites()}
-   <div class="yArea">${area.place}<small>${before.exposed} exposed · ${before.cut} h cut on ${area.road.n}</small></div>
-   <div class="yZone"><label for="yZone">3 new floors</label><select id="yZone">${d.map((a,i)=>`<option value="${i}" ${i===s.zone?'selected':''}>${a.name}</option>`).join('')}</select></div>
-   <small class="yRisk">${area.name} · ${risk} of ${sample.length} added floors have wet entries before upgrades.</small>
-   ${cuts().length?`<div class="yAlert">${cuts().length} offline · Check blocks marked !</div>`:''}
-   <div class="gOptions">${menu}</div><div class="gSubmit">${btn('run','play','Run storm','primary')}</div>`
+   const timed=off()
+   const last=s.orders.at(-1)
+   const info=selectedTool?selectedTool:timed.length?`${timed.length} offline · ${d[timed[0].i].name} needs service`:
+     s.turn===3&&ops.some(a=>a.type==='pump'&&!ops.some(b=>b.type==='backup'&&a.i===b.i))?'Pumps without local backup are offline.':
+     last?`${s.orders.length} orders · Last added ${short(last.type)} in ${d[last.i].name}`:
+     s.turn?`Earlier projects spare ${entering.stats[0]-entering.stats[1]} buildings across the three blocks.`:'Pick a project below. It goes in the selected block.'
+   dock.innerHTML=`<div class="gCost"><b>${left} of ${s.bank} credits left</b>${btn('undo','undo','Undo','',!last?'disabled':'')}${btn('reset',null,'Reset','',!last?'disabled':'')}</div>
+   <div class="yStage">Entering the round · Wet buildings &amp; road hours lost</div>
+   ${sites(true)}
+   <div class="yArea">${ic('pin')} Build in ${area.name}<small>${area.road.n}</small></div>
+   <div class="yAlert ${!selectedTool&&timed.length?'warn':''}" role="status">${info}</div>
+   <div class="gOptions">${menu}</div>
+   <div class="gSubmit">${growthInfo()}<div class="gRepeat">${previous?btn('quick','replay','Quick test'):''}${btn('run','play','Run storm','primary')}</div></div>`
    dock.scrollTop=prev
  }
  function label(project){
-   if(phase!=='plan')return
-   const a=d[focus],p=project(a.x,a.z,13),el=$('yPin')
-   el.hidden=!p.visible
-   if(p.visible)el.style.transform=`translate3d(${p.x}px,${p.y}px,0) translate(-50%,-135%)`
+   const svg=$('yStreets')
+   if(!svg)return
+   const a=d[focus]
+   if(phase==='plan'){
+     const p=project(a.x,a.z,15),el=$('yPin')
+     el.hidden=!p.visible
+     if(p.visible)el.style.transform=`translate3d(${p.x}px,${p.y}px,0) translate(-50%,-154%)`
+   }
+   const marker=$('yMobilePump')
+   if(marker&&crew!=null){
+     const hub=d[crew],loc=project(hub.x,hub.z,15)
+     const hour=crewTime()
+     marker.hidden=!loc.visible||now<hour||now>=hour+6
+     if(!marker.hidden)marker.style.transform=`translate3d(${loc.x}px,${loc.y}px,0) translate(-50%,-95%)`
+   }
+   const path=grid.network.links[a.road.link].p
+   const xy=path.map(([x,z])=>project(x,z,3.5))
+   const shape=xy.map((p,i)=>p.visible?(i===0||!xy[i-1].visible?'M':'L')+p.x.toFixed(1)+' '+p.y.toFixed(1):'').join(' ')
+   if(svg.querySelector('path').getAttribute('d')!==shape)for(const el of svg.querySelectorAll('path'))el.setAttribute('d',shape)
+   const x=cut?$('divider').style.left:'0%'
+   const [before,after]=svg.children
+   before.style.clipPath=`inset(0 calc(100% - ${x}) 0 0)`
+   after.style.clipPath=`inset(0 0 0 ${x})`
  }
  function frame(force=false){
-   const h=Math.floor(now),r=phase==='plan'?base:built
+   const h=Math.floor(now),r=phase==='plan'?carried:built
    scene.blend(now-h)
    if(h!==stamp||force){
      scene.display(r.frames[h],r,0,showRain(),base,cut?base.frames[h]:null);stamp=h
-     if(phase==='watch'){
-       const wet=q=>d[focus].buildings.reduce((n,j)=>n+Number(q.frames[h].depth[grid.homes[j]]-q.deck[grid.homes[j]]>=.15),0)
-       $('yLive').textContent=`${d[focus].name} · ${wet(base)} → ${wet(r)} exposed`
-       $('yRoad').textContent=d[focus].road.n+' · '+(r.frames[h].blocked[d[focus].road.link]?'Cut':'Open')
-       $('yRoad').classList.toggle('cut',!!r.frames[h].blocked[d[focus].road.link])
+     const m=points[focus].frames[h],road=d[focus].road.n
+     const svg=$('yStreets')
+     if(svg){
+       svg.firstChild.classList.toggle('cut',m.a.cut)
+       svg.lastChild.classList.toggle('cut',m.b.cut)
      }
+     if($('yRoad')){
+       $('yRoad').textContent=road+' · '+(m.b.cut?'Closed':'Open')
+       $('yRoad').className='routeKey'+(m.b.cut?' cut':'')
+     }
+     if($('yClock'))$('yClock').textContent=`Before new work · ${two(h)} h`
+     if($('yLive')){
+       $('yLive').textContent=`${d[focus].name} · ${m.a.wet} → ${m.b.wet} exposed now`
+       for(const b of root.querySelectorAll('[data-live]')){
+         const hit=points[+b.dataset.live].frames[h]
+         b.querySelector('small').textContent=`${hit.b.wet} wet · ${hit.b.cut?'closed':'open'}`
+         b.classList.toggle('closed',hit.b.cut)
+       }
+     }
+     const call=$('yCrew')
+     if(call){
+       const start=crewTime()
+       call.textContent=`${d[crew].name} · Pump ${h<start?'arrives at '+two(start)+':00':h<start+6?'running until '+two(start+6)+':00':'shift complete'}`
+     }
+     if($('yAt'))$('yAt').textContent=`${two(h)} h · ${m.a.wet} → ${m.b.wet} wet · ${m.a.cut?'Closed':'Open'} → ${m.b.cut?'Closed':'Open'}`
    }
    if($('yTime')){
      $('yTime').textContent=two(h)+':'+two(Math.floor(now*60)%60)
      $('yRange').value=now;$('yRange').style.setProperty('--fill',now*100/24+'%')
    }
  }
+ let fast=false
+ function launch(quick){
+   fast=quick;preFocus=focus;crew=null;plain=null
+   if(s.orders.length)request('run')
+   else finishRun(carried,false)
+ }
+ function finishRun(run,dispatched){
+   built=run;report=evaluate(grid,d,s,base,built);report.crew=crew
+   points=moments(grid,d,base,built)
+   if(!dispatched){
+     // Keep these frames so redispatching the pump always reuses the same
+     // infrastructure and no temporary changes can accumulate.
+     plain={run,report,points}
+     focus=report.next
+   }else focus=crew
+   if(fast)results()
+   else watch(!dispatched&&crewTime()!=null)
+ }
  function tick(dt){
    if(!['watch','plan','result'].includes(phase))return
    if(phase==='watch'&&!paused){
-     now=Math.min(24,now+dt*2.1)
-     if(now>=24)results();else frame()
+     now=Math.min(24,now+dt*2.6)
+     if(now>=24)results()
+     else frame()
    }
-   return (phase==='plan'?base:built).frames[Math.floor(now)]
+   return (phase==='plan'?carried:built).frames[Math.floor(now)]
  }
  function track(result=false){
-   return `<div class="gFoot surface gTrack">${btn(result?'replay':'pause',result?'replay':'pause',result?'Replay':'Pause')}<b id="yTime"></b>
+   const pause=btn('pause',paused?'play':'pause',paused?'Play':'Pause')
+   return `<div class="gFoot surface gTrack">${result?btn('replay','replay','Replay'):pause}<b id="yTime"></b>
     <input id="yRange" aria-label="Campaign storm hour" type="range" min="0" max="24" step=".01">
     ${result?btn('split','compare','Split view','',`aria-pressed="${cut}"`):btn('skip','right','Results')}</div>`
  }
- function watch(){
-   paused=false;now=5;cut=false;scene.split(null);$('divider').hidden=true
-   show('watch',header()+`<div class="gLive surface"><small>${event(s).label} · Unbuilt → Plan</small><b id="yLive"></b><div class="routeKey" id="yRoad"></div></div>`+track())
-   camera();frame(true)
+ function watch(decide=false,replay=false){
+   choosingCrew=decide;paused=decide;cut=false;scene.split(null);$('divider').hidden=true
+   const t=crewTime()
+   now=decide?t:crew!=null?(replay?t-2:t):Math.max(0,(points[focus].first??12)-2)
+   const choices=d.map(({name},i)=>{
+     const {exposed,cut}=plain.report.rows[i].b
+     return btn('send-'+i,'fan',`<b>${name}</b><small>${exposed} wet<br>${cut} h closed</small>`)
+   }).join('')
+   const dispatch=`<div class="surface yDispatch">
+    <div class="gMini">${ic('fan')} ${two(t)}:00 · Storm paused</div>
+    <h2>Where should the pump go?</h2><p>One crew, six hours. Pick a block to send the pump. No credits needed.</p>
+    <small>Forecast without the crew · Full storm</small>
+    <div class="ySend">${choices}</div>
+    ${btn('pass','play','Continue without the pump')}${btn('skip','right','Results')}
+   </div>`
+   const stats=`<div class="gLive surface"><small>${event(s).label} · No projects → Your plan</small><b id="yLive"></b><div id="yRoad"></div>
+    ${crew!=null?'<div id="yCrew"></div>':''}</div>
+    <div class="yLiveTabs surface">${d.map((a,i)=>btn('watch-'+i,null,`${a.name}<small></small>`,'',`data-live="${i}" aria-pressed="${focus===i}"`)).join('')}</div>`
+   const marker=crew==null?'':`<div id="yMobilePump" hidden aria-hidden="true">${ic('fan')}</div>`
+   show('watch',header()+pathOverlay()+marker+(decide?dispatch:stats+track()))
+   if(decide)cue([440,587])
+   scene.projects(projects(d,s));camera();frame(true)
+ }
+ function again(){
+   previous=report;previousState=s
+   focus=preFocus;crew=null;plain=built=report=null
+   plan()
+ }
+ function summary(){
+   const [e,f,c,h,n,k]=report.stats
+   const change=(a,b,label)=>a===b?'':`${Math.abs(a-b)} ${a>b?'fewer':'more'} ${label}`
+   const delta=from=>[change(from[1],f,'exposures'),change(from[3],h,'lost road hours'),change(from[5],k,'wet entries')].filter(Boolean).join(' · ')
+   let text=''
+   if(crew!=null)text=`Mobile pump in ${d[crew].name} · ${delta(plain.report.stats)||'No change on these measures.'}`
+   else if(previous)text=`Since last try · ${delta(previous.stats)||'No change on these measures.'}`
+   else if(!s.orders.length&&projects(d,s).length)text=`Earlier projects · ${e-f} buildings spared, ${c-h} road hours regained. ${cash(s)} credits left.`
+   else if(s.turn&&s.orders.length)text=`New spending · ${delta(entering.stats)||'No change on these measures.'}`
+   return text?`<div class="yExtra">${text}</div>`:''
  }
  function results(){
-   paused=true;cut=true;now=[14,19,14,19,15,14][s.turn]
-   const count=sum(report.medals.map(([pass])=>+pass))
+   choosingCrew=false;paused=true;cut=true;focus=report.next
+   const count=score(report),[e,f,c,h,n,k]=report.stats
    cue([440,554,659,880].slice(0,count+1))
-   const [e,f,c,h,n,k]=report.stats
-   const rows=[['Buildings exposed',e,f],['Road hours lost',c,h],['New floors with wet entry',n,k]].map(([label,a,b])=>`<tr><td>${label}</td><td>${a}</td><td class="${b<a?'better':b>a?'worse':''}">${b}</td></tr>`).join('')
-   const last=previous?`<small>Last try · ${previous[1]} exposed, ${previous[3]} lost hours</small>`:''
-   show('result',header()+`<article class="gDock surface gScore">
-   <div class="gScoreTop">${stars(count)}<small>Round ${s.turn+1} of 6</small></div>
-   <h2>${['Rethink the plan','A first foothold','One more star','All three stars'][count]}</h2>
-   <div class="gGoals">${report.medals.map(([pass,goal])=>`<div class="${pass?'passed':''}">${ic(pass?'check':'circle')}${goal}</div>`).join('')}</div>
-   <table><thead><tr><th>Three blocks</th><th>Unbuilt</th><th>Plan</th></tr></thead><tbody>${rows}</tbody></table>${last}
-   <p>${report.advice}</p>
+   const labels=['Buildings exposed','Road hours lost','New floors with wet entries']
+   const rows=[[e,f],[c,h],[n,k]].map(([a,b],i)=>`<tr><td>${labels[i]}</td><td>${a}</td><td class="${b<a?'better':b>a?'worse':''}">${b}</td></tr>`).join('')
+   const hint=`<div class="yHint">${ic('target')}<p>${report.advice}</p></div>`
+   const back=previous&&score(previous)>count?btn('back','undo',`Restore ${score(previous)}-star build`,'yBack'):''
+   const dispatch=crewTime()!=null?btn('dispatch','fan',crew==null?'Send a pump':'Move the pump','yBack'):''
+   const headerLine=count===3?'All three stars':count===2?'One star to go':count===1?'One star earned':'Try another plan'
+   show('result',header(count)+pathOverlay()+`<article class="gDock surface gScore">
+   <div class="yOutcome">${stars(count)}<h2>${headerLine}</h2></div>
+   <div class="yBody">${goalList(report)}${hint}${summary()}
+   <div class="yRedo">${back}${dispatch}</div>
    <div id="yCompare"></div>
-   <details><summary>What counts?</summary><p>Three 220 m areas. Exposure starts at 15 cm over an entry at a five-minute check. A road hour is one local street link cut at an hourly check. Both sides include the same added floors. Growth is fictional.</p></details>
-   <div class="gSubmit"><div class="gRepeat">${btn('retry','undo','Try again')}${btn('next','arrow',s.turn===5?'Finish 2060':'Commit '+year(s.turn+1),'primary')}</div>
-   <small>${s.turn===5?'Review your 30-year record.':`Next · ${chapters[s.turn+1][1]} · ${cash(s)+4} credits`}</small></div></article>
-   <div class="gSides surface">Unbuilt <span>↔</span> Your city</div>`+track(true))
-   focus=report.next;compare();sync()
+   <table><thead><tr><th>All blocks · 24 h</th><th>No projects</th><th>Plan</th></tr></thead><tbody>${rows}</tbody></table>
+   <details><summary>How did I score?</summary><p>Both sides include your growth. The map shows one hour. Full-storm totals count any exposure at a five-minute check, within three 220 m study areas.</p>
+   ${report.goals.map(g=>`<p><b>${g.label}</b> · ${g.detail}</p>`).join('')}</details></div>
+   <div class="gSubmit"><div class="gRepeat">${btn('retry','undo','Try again')}${btn('next','arrow',s.turn===5?'Finish 2060':'Next round','primary')}</div>
+   <small>${originalSave?'Rewound · Advance to replace the old ending':s.turn===5?'Finish and review 30 years of decisions':`Locks in this plan · ${chapters[s.turn+1][1]} · ${cash(s)+4} credits`}</small></div></article>
+   <div class="gSides surface ySides">No projects <span>↔</span> Your city<small id="yAt"></small></div>`+track(true))
+   compare(true);sync()
  }
- function compare(){
+ function compare(jump=true){
    const r=report.rows[focus]
-   $('yCompare').innerHTML=sites()+`<small>${r.a.exposed} → ${r.b.exposed} exposed · ${d[focus].road.n} cut ${r.a.cut} → ${r.b.cut} h</small>`
-   camera()
+   $('yCompare').innerHTML=`<div class="yStage">Your plan · Wet buildings &amp; road hours lost</div>`+sites()+`<small>${d[focus].road.n} · ${r.a.cut} → ${r.b.cut} h closed</small>`
+   if(jump)now=points[focus].peak.h
+   camera();frame(true)
  }
  function sync(){
    $('divider').hidden=!cut
    root.querySelector('.gSides').hidden=!cut
    root.querySelector('[data-year=split]').setAttribute('aria-pressed',String(cut))
    if(cut)moveSplit(innerWidth<=760?50:39);else scene.split(null)
+   scene.projects(projects(d,s))
    frame(true)
  }
  function finish(){
    const count=sum(s.history.map(r=>sum(r.medals))),tot=n=>sum(s.history.map(r=>r.stats[n]))
+   const miss=s.history.findIndex(r=>sum(r.medals)<3)
    scene.growth(additions(d,s).map(o=>o.j))
    show('end',`<div class="gShade"><article class="surface gPanel yEnd gScore">
    <div class="gMenuTop"><h1>${location} in 2060</h1>${btn('exit','x','Sandbox','gExit')}</div>
@@ -204,12 +357,12 @@ export function createYears({scene,grid,centers,site,ic,covers,send,changeMap,le
    <div class="yFinal"><b>${ic('star')} ${count}/18</b><b>${tot(0)-tot(1)}<small>Net exposures avoided</small></b><b>${tot(2)-tot(3)}<small>Road hours regained</small></b></div>
    <table><thead><tr><th>Round</th><th>Growth</th><th>Wet</th><th>Cut h</th><th>Stars</th></tr></thead><tbody>
    ${s.history.map((r,i)=>`<tr><td>${year(i)} · ${chapters[i][1]}</td><td>${d[s.growth[i]].name}</td><td>${r.stats[0]}→${r.stats[1]}</td><td>${r.stats[2]}→${r.stats[3]}</td><td>${sum(r.medals)}/3</td></tr>`).join('')}</tbody></table>
-   <small>Unbuilt → Plan · Totals count repeat exposures across six test storms. Each road is checked hourly. These are fictional outcomes.</small>
-   <p>${count>=16?'You kept the city connected through most challenges.':'Which decision would you take back?'} Try another climate with the same investments. Compare the blackout year first.</p>
-   <div class="gRepeat">${btn('home','replay','Play again','primary')}${btn('save','save','Save record')}</div></article></div>`)
+   <small>No projects → Plan · Repeated exposures count across storms. Road closures use hourly checks. These are fictional outcomes.</small>
+   <p>${miss===-1?'A perfect run. Could you do it with fewer credits?':`Your first missed star was in ${year(miss)}. What would you change?`} Rewind to revisit the decisions you made that year.</p>
+   <div class="yRevisit"><select id="yRewind" aria-label="Rewind to year">${chapters.map(([title],i)=>`<option value="${i}" ${i===(miss<0?5:miss)?'selected':''}>${year(i)} · ${title}</option>`).join('')}</select>${btn('rewind','replay','Rewind','primary')}</div>
+   <div class="gRepeat">${btn('home','campaign','Campaigns')}${btn('save','save','Save record')}</div></article></div>`)
    cue([330,440,554,660,880])
  }
-
  function choose(cmd){
    const [a,k]=cmd.split('-')
    if(a==='exit'){exit();return}
@@ -224,25 +377,61 @@ export function createYears({scene,grid,centers,site,ic,covers,send,changeMap,le
      if(a==='start'&&(!s||confirm('Replace your saved '+location+' campaign? You can save a copy first.'))){s=begin(site,path);load()}
      if(a==='resume'&&s)load()
    }else if(phase==='plan'){
-     if(a==='run'){request(false);return}
-     if(a==='site'){focus=+k;panel();camera();return}
-     if(a==='buy'){s=toggle(s,focus,k);cue([554]);persist();panel(true)}
-     if(a==='reset'){s={...s,orders:[]};persist();panel()}
+     if(a==='run'||a==='quick'){launch(a==='quick');return}
+     if(a==='site'){
+       focus=+k;now=points[focus].peak.h;selectedTool=null;panel();camera();frame(true);return
+     }
+     if(a==='buy'){
+       const prev=s;s=toggle(s,focus,k)
+       if(prev===s)return
+       const bought=s.orders.length>prev.orders.length
+       cue(bought?[554,659]:[392]);persist()
+       selectedTool=bought?`${short(k)} · ${hints[k]}`:`Refunded ${short(k)} at ${d[focus].name}`
+       panel(true)
+     }
+     if(a==='undo'||a==='reset'){
+       s={...s,orders:a==='reset'?[]:s.orders.slice(0,-1)};selectedTool=null;persist();panel()
+     }
    }else if(phase==='watch'){
+     if(a==='send'&&choosingCrew){
+       crew=+k;choosingCrew=false;fast=false
+       request('dispatch');return
+     }
+     if(a==='pass'&&choosingCrew){watch();return}
+     if(a==='watch'){
+       focus=+k
+       root.querySelectorAll('[data-live]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.live===focus))
+       camera();frame(true);return
+     }
      if(a==='skip')results()
      if(a==='pause'){paused=!paused;root.querySelector('[data-year=pause]').innerHTML=ic(paused?'play':'pause')+(paused?'Play':'Pause')}
    }else if(phase==='result'){
      if(a==='site'){focus=+k;compare()}
      if(a==='split'){cut=!cut;sync()}
-     if(a==='replay')watch()
-     if(a==='retry'){previous=report.stats;plan()}
-     if(a==='next'){s=advance(s,report);load()}
+     if(a==='replay'){if(crew!=null)focus=crew;watch(false,true)}
+     if(a==='dispatch'){
+       built=plain.run;points=plain.points;report=plain.report;crew=null;watch(true)
+     }
+     if(a==='retry')again()
+     if(a==='back'&&previousState){
+       const saved=previousState;previous=report;previousState=s;s=saved;persist();crew=null;plain=built=report=null
+       plan()
+     }
+     if(a==='next'){
+       if(originalSave&&!confirm('Replace the saved campaign from '+year(s.turn)+' onward? Select Cancel to keep experimenting, or return to Campaign to keep the original.'))return
+       originalSave=null;s=advance(s,report);load()
+     }
+   }else if(phase==='end'&&a==='rewind'){
+     const past=rewind(s,+$('yRewind').value)
+     if(past){originalSave=s;s=past;load()}
    }
  }
  root.onclick=e=>{const b=e.target.closest('[data-year]');if(b)choose(b.dataset.year)}
  root.onchange=async e=>{
    if(e.target.id==='yZone'){
-     focus=+e.target.value;s={...s,zone:focus};persist();panel();camera()
+     s={...s,zone:+e.target.value};persist()
+     selectedTool=`New floors in ${d[s.zone].name}. Building tools still target ${d[focus].name}.`
+     panel(true)
    }
    if(e.target.id==='yearFile'){
      const file=e.target.files[0];if(!file)return
