@@ -332,7 +332,21 @@ function walkers(layer,people){
 }
 
 export function neighborhoodLayer(scene,g,trees,changed){
- let key='',positions=[],restoreTrees
+ let key='',positions=[],restoreTrees,plots=[],obstacles=[],roadKey=''
+ // Both layers can occupy the same footprint. Rebuild a single foliage mask
+ // when the lots or blocked roads change, so leaving restores all trees.
+ function updateCanopy(){
+   restoreTrees?.()
+   const areas=plots.concat(obstacles)
+   restoreTrees=areas.length?clearLots(trees,areas):null
+ }
+ neighborhoods.roadView=(blocked=[])=>{
+   const next=blocked.map(t=>t.link).join(',')
+   if(roadKey===next)return
+   roadKey=next
+   obstacles=blocked.map(({x,z,angle})=>({x,z,c:Math.cos(angle),s:Math.sin(angle),w:11,h:12}))
+   updateCanopy();changed()
+ }
  const layer=new T.Group()
  scene.add(layer)
  function batch(records,shape){
@@ -348,13 +362,11 @@ export function neighborhoodLayer(scene,g,trees,changed){
    const next=list.map(a=>[a.i,a.x,a.z,a.kind,a.age,+!!a.recovery,+!!a.visit].join(',')).join(';')
    if(next===key)return positions
    key=next;neighborhoods.tick=undefined
-   restoreTrees?.();restoreTrees=null
    for(const mesh of layer.children){mesh.geometry.dispose();mesh.material.dispose();mesh.dispose()}
    layer.clear()
    const {sites,result}=layout(g.pin,list)
-   positions=result
+   positions=result;plots=sites;updateCanopy()
    if(sites.length){
-     restoreTrees=clearLots(trees,sites)
      const solid=[],leaves=[],people=[]
      for(const lot of sites)drawLot(g,lot,solid,leaves,people)
      if(solid.length)batch(solid,new T.BoxGeometry())

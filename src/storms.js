@@ -25,7 +25,7 @@ const accounts={
    report:'Fallen trees cut off Pin Point’s only road for days. Neighbors turned Sweetfield of Eden Baptist Church into a shelter and supply hub. In Savannah, water reached doorways along River Street.',
    sources:[['Connect Savannah','https://www.connectsavannah.com/community-2/cant-keep-pin-point-down-3845481/'],['NWS field survey','https://www.weather.gov/media/chs/events/PSHCHS_Matthew2016.pdf#page=23']],
    task:'Try a barrier on River Street. Check both ends for water that gets around it.',
-   pin:'Start at Sweetfield. Check Access on the way out. What would a fallen tree change? The map only closes roads for water.',
+   pin:'Start at Sweetfield. Check Access on the way out. What would a fallen tree change? The sandbox closes roads for water alone.',
  },
  irma:{
    name:'Irma',title:'Hurricane Irma',
@@ -64,7 +64,7 @@ const accounts={
  },
  helene:{
    name:'Helene',title:'Hurricane Helene',
-   report:'Downed trees and power lines blocked Coffee Bluff Road, the only exit for some Southside residents. Some families were still recovering from Debby. Tree damage is outside this model.',
+   report:'Downed trees and power lines blocked Coffee Bluff Road, the only exit for some Southside residents. Some families were still recovering from Debby. The campaign’s tree locations are hypothetical.',
    sources:[['WTOC · access','https://www.wtoc.com/2024/09/27/recovery-efforts-continue-chatham-county-after-helene-ripped-through-southeast-georgia/'],['WTOC · recovery','https://www.wtoc.com/2024/09/26/residents-prepare-fur-hurricane-helene-while-still-recovering-tropical-storm-debby/?outputType=amp']],
    task:'Reuse a plan from Debby. Turn off pump power. Which investments still work?',
    pin:'Trace the village exit in Access. Where could neighbors keep supplies if debris blocked the way?',

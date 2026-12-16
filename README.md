@@ -8,6 +8,10 @@ Open the game online or open a built copy of Tideway.html in a desktop browser w
 
 Tideway is a workshop game. The flood model is uncalibrated. For real flooding and evacuation decisions follow [Chatham Emergency Management Agency](https://www.chathamemergency.org/) and local officials.
 
+## Between storms · Historical campaign
+
+Play [Debby and Helene in Savannah](https://ka-moamoa.github.io/tideway/play/#savannah/history/pair) or [Pin Point](https://ka-moamoa.github.io/tideway/play/#pin-point/history/pair), or try [all twelve storms](https://ka-moamoa.github.io/tideway/play/#savannah/history/all). Choose **Campaign → Historical campaign** in the game. Send a crew to a blocked road or local power failure, choose a bus and watch neighborhoods rebuild. Read the [historical game rules, evidence and workshop exercise](HISTORICAL.md). Observed station records drive the water. Incidents, trips and recovery times are illustrative.
+
 ## Historical storm library
 
 Open [Savannah](https://ka-moamoa.github.io/tideway/play/#savannah/storms) or [Pin Point](https://ka-moamoa.github.io/tideway/play/#pin-point/storms/matthew), or choose **History → Open storm library**. Twelve 24-hour windows pair KSAV rain with observed water levels and predicted tides from Fort Pulaski. Read the [event notes, sources and limits](STORMS.md) and [download station readings](https://ka-moamoa.github.io/tideway/storms.csv). Street and evacuation outcomes are simulations.
@@ -57,6 +61,7 @@ npx playwright install chromium --only-shell
 npm run test:campaign
 npm run test:forecast
 npm run test:storms
+npm run test:historical
 npm run test:rounds
 npm run test:neighbors
 npm run test:preview
@@ -86,6 +91,8 @@ The benchmark counts browser animation callbacks with a stationary camera. Run i
 The public page is served from the main branch’s `docs/` directory. Edit the homepage in `docs/index.html`, `docs/launch.css` and `docs/launch.js`. Media, typefaces and credits live alongside them. Edit the game in `src/` and the guide chapters in Markdown. Run `npm run pages` before committing changes to regenerate the three self-contained experiences. The direct URL is [ka-moamoa.github.io/tideway/play/](https://ka-moamoa.github.io/tideway/play/).
 
 Use `python3 -m http.server 8000 --bind 127.0.0.1 --directory docs` to preview. In another terminal, run `npm run test:pages` to exercise the slider, media controls, field guide and deep links. `npm test` runs without a browser. The campaign tests verify a legal 18-star path under every climate on both maps. A separate response test checks mobile pump timing, independent power and water balance. The campaign tests cover both maps, six rounds, deadlines, power loss, saved decisions and validation. The browser campaign check tests retries, desktop and phone layouts, file reload, guide navigation and sandbox isolation.
+
+For every simulated historical event on both maps, use `node incidents.test.mjs --all`. To play both full stories, including campaign reloads, use `node historical.test.mjs "" checks/historical --full`. The faster `npm run test:historical` plays Debby and Helene, then opens the long campaign on each map.
 
 ## Refresh historical observations
 

@@ -90,7 +90,7 @@ export function stormLibrary(dialog,{ic,pin,switchSite,start}){
     const btn=e.target.closest('button')
     if(!btn)return
     if(btn.dataset.storm)show(archive.find(r=>r.id===btn.dataset.storm))
-    if(btn.id==='closeArchive')dialog.close()
+    if(btn.id==='closeArchive'||btn.dataset.act==='chronicle')dialog.close()
     if(btn.dataset.map)switchSite('storms/'+selected.id)
     if(btn.dataset.jump){
       dialog.close()
@@ -122,6 +122,7 @@ export function stormLibrary(dialog,{ic,pin,switchSite,start}){
           <option value="recent">Newest</option><option value="total">Most rain</option><option value="crest">Highest water</option>
        </select></label>
        <div id="stormList"></div>
+       <button class="hcPortal" aria-label="Historical campaign" data-act="chronicle">${ic('campaign')}<span>Historical campaign</span>${ic('right')}</button>
      </div>
      <div class="archiveRight">
        <div id="stormStory" tabindex="0" aria-live="polite"></div>

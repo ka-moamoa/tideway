@@ -82,7 +82,7 @@ export function createNetwork(roads, cell, bounds = [-2400, -2000, 2400, 2400]) 
 
   const dry = reachable(new Uint8Array(links.length));
   const total = dry.reduce((sum,value)=>sum+value,0) - exits.length;
-  function assess(depth, lift, noBridges=false) {
+  function assess(depth, lift, noBridges=false, debris) {
     const blocked = new Uint8Array(links.length);
     let closed = 0;
     for (let i = 0; i < links.length; i++) {
@@ -101,10 +101,18 @@ export function createNetwork(roads, cell, bounds = [-2400, -2000, 2400, 2400]) 
         }
       }
     }
+    // Combine closures before testing routes. Keep the mask binary for the
+    // renderer. If water and a tree share a link it still counts only once.
+    const floodClosed=closed;
+    const trees=debris?.map(tree=>({...tree,flooded:!!blocked[tree.link]}));
+    if (trees) for (const {link} of trees) {
+      if(!blocked[link]){blocked[link]=1;closed++}
+    }
     const open = closed ? reachable(blocked) : dry;
     const lost = [];
     for (let i=0; i<nodes.length; i++) if (dry[i]&&!open[i]) lost.push(i);
-    return {blocked, isolated:lost.length, lost:Uint32Array.from(lost), total, closed};
+    return {blocked, isolated:lost.length, lost:Uint32Array.from(lost), total, closed,
+      ...(trees?{trees,floodClosed}:{})};
   }
 
   // Exact nearest point on the polyline, including the clamped segment ends.

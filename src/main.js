@@ -1,6 +1,7 @@
 import {archiveNames,stormFor,archivedWeather,isEdited,timestamp,localClock,localDay,eastern} from './storms.js'
 import {stormLibrary} from './library.js'
 import {createForecast} from './forecast.js'
+import {createChronicle} from './chronicle.js'
 import {createYears} from './campaign.js'
 import {newJournal} from './journal.js'
 import {lessons} from './discovery.js'
@@ -40,7 +41,7 @@ const names={...Object.fromEntries(Object.entries(presets).map(([k,v])=>[k,v.nam
 let state={...defaultSettings,site},clock=14,playing=false,speed=1,mode=0,base,plan,baseline=false
 let grid,geo,centers,scene,worker,job=0,busy=false,panel='',toast,activeTool='',angle=0,actions=[],undo=[],inspect=null
 const journal=newJournal()
-let forecast,years,game,coaching,stressBase=null,oddsFactor=2,oddsSeed=1
+let chronicle,forecast,years,game,coaching,stressBase=null,oddsFactor=2,oddsSeed=1
 let custom=null,activeWeather=0,showLabels=true,showRain=true,currentFrame=-1,previousRun,previousMode,flyover=false
 const budget=()=>12-sum(actions.map(a=>tools[a.type].cost)), current=()=>baseline?base:plan
 const tip=(s,ms=2850)=>{clearTimeout(toast);$('notice').textContent=s;$('notice').hidden=!s;if(s)toast=setTimeout(()=>$('notice').hidden=true,ms)}
@@ -198,7 +199,7 @@ function switchSite(level){
    sessionStorage.setItem('tide-'+site,JSON.stringify({schema:'tideway-plan/1',settings:state,actions,anchor,observations:storeNote(),note,clock,site}))
    sessionStorage.setItem('tideResume',pin?'savannah':'pin')
  }catch{if((actions.length||note)&&!confirm('Temporary storage is unavailable. Switch without keeping this plan?'))return}
- location.hash=(pin?'savannah':'pin-point')+(Number.isInteger(level)?'/mission-'+level:level==='campaign'?'/campaign':level==='forecast'?'/forecast':typeof level==='string'&&level.startsWith('storms/')?'/'+level:'');location.reload()
+ location.hash=(pin?'savannah':'pin-point')+(Number.isInteger(level)?'/mission-'+level:level==='history'?'/history':level==='campaign'?'/campaign':level==='forecast'?'/forecast':typeof level==='string'&&level.startsWith('storms/')?'/'+level:'');location.reload()
 }
 async function hear(){
  try{
@@ -486,6 +487,7 @@ function legend(n){
 }
 function receive({id,baseline:b,plan:p,test,stressResult,testBase,...data}){
  if(data.forecastJob){forecast.receive(data);return}
+ if(data.pastJob){chronicle.receive(data);return}
  if(data.yearJob){years.receive(data);return}
  if(data.mission){game.receive(data);return}
  if(test){completeStress(test,stressResult,testBase);return}
@@ -506,6 +508,11 @@ function receive({id,baseline:b,plan:p,test,stressResult,testBase,...data}){
  if(id===1&&/^#(?:savannah|pin-point)\/storms(?:\/[a-z]+)?$/.test(location.hash)){
     const storm=location.hash.split('/')[2]
     showLibrary(storm)
+ }
+ if(id===1&&/^#(?:savannah|pin-point)\/history(?:\/(?:pair|all))?$/.test(location.hash)){
+   const [, ,mode]=location.hash.split('/')
+   history.replaceState(null,'',location.href.split('#')[0]+location.hash.split('/')[0])
+   action('chronicle',mode)
  }
  if(id===1&&location.hash.endsWith('/forecast')){history.replaceState(null,'',location.href.split('/forecast')[0]);action('forecast')}
  if(id===1&&location.hash.endsWith('/2060')){
@@ -630,6 +637,7 @@ function openGuide(chapter){
 $('fieldGuide').querySelector('button').onclick=()=>$('fieldGuide').close()
 function guide(){
  return `<button class="primary" data-act="guide">${ic('book')} Open field guide</button><p><b>Can you keep the neighborhood connected?</b> Try the same storm with and without improvements. Changes take effect for the entire 24-hour run.</p>
+ ${wide('chronicle','book','Historical campaign')}
  ${wide('forecast','rain','Forecast Challenge')}
  <div class="set">${wide('campaign','campaign','Campaign')}${wide('missions','gamepad','Missions')}</div>
  <div class="set">${wide('journal','compass','Discoveries')}${wide('history','book','Storm history')}</div>
@@ -736,6 +744,7 @@ function markers(){
  (baseline?[]:actions).map((a,i)=>`<div class="label project"><button title="Review ${tools[a.type].name}" data-act="project-${i}">${ic(tools[a.type].icon)}</button></div>`).join('')
 }
 function labels(project,pose){
+ if(chronicle?.active()){chronicle.label(project);return}
  if(forecast?.active()){forecast.label(project);return}
  if(years?.active()){years.label(project);return}
  if(game?.active()){game.label(project);return}
@@ -779,7 +788,7 @@ function commit(next){
  scene.projects(actions);markers();compute()
 }
 function click(p){
- if(game?.active()||years?.active()||forecast?.active())return
+ if(chronicle?.active()||game?.active()||years?.active()||forecast?.active())return
  if(panel==='community'&&validPoint(p)){
    switchFocus({...p,name:grid.network.nearest(p.x,p.z)?.n||'Map point'})
    open('community',true);return
@@ -834,7 +843,7 @@ function validWeather(w){
 }
 function validPlan(obj){
  const s=obj.settings,l=obj.actions
- return s&&typeof s.preset==='string'&&Object.hasOwn(names,s.preset)&&(s.preset!=='debby'||[-1,0,1,2,3].includes(s.member))&&Array.isArray(l)&&l.every(a=>a&&typeof a.type==='string'&&Object.hasOwn(tools,a.type)&&[a.x,a.z,a.angle].every(Number.isFinite)&&validPoint(a))&&sum(l.map(a=>tools[a.type].cost))<=12&&
+ return s&&!Object.hasOwn(s,'incidents')&&typeof s.preset==='string'&&Object.hasOwn(names,s.preset)&&(s.preset!=='debby'||[-1,0,1,2,3].includes(s.member))&&Array.isArray(l)&&l.every(a=>a&&typeof a.type==='string'&&Object.hasOwn(tools,a.type)&&[a.x,a.z,a.angle].every(Number.isFinite)&&validPoint(a))&&sum(l.map(a=>tools[a.type].cost))<=12&&
  ['upkeep','rain','surge','phase','slr'].every((k,i)=>Number.isFinite(s[k])&&s[k]>=(i===3?-6:0)&&s[k]<=[100,200,5,6,1.5][i])&&typeof s.power==='boolean'&&
  (stormFor(s.preset)?['observed','tide'].includes(s.waterSource):s.preset.startsWith('freq')?(['inches','low','high'].includes(s.bound)&&['center','mini','m0','m1','m2','m3','file'].includes(s.shape)&&(s.shape==='file'?validWeather(s.imported)&&sum(s.imported.rainMm)>0:!s.imported)):['debby','import'].includes(s.preset)?validWeather(s.imported):!s.imported)
 }
@@ -904,19 +913,20 @@ function findRoad(){
  if(spot)focusBuildTarget(spot.x,spot.z,spot.d,0,68)
  tip(`${spot?spot.name:'Access'} · ${f(frame.closed)} links cut at hour ${clock}. Try Raise road on a red line.`,4000)
 }
-function action(k){
- if(game?.active()||years?.active()||forecast?.active())return
+function action(k,shortcut){
+ if(chronicle?.active()||game?.active()||years?.active()||forecast?.active())return
  if(k==='guide'){openGuide();return}
  if(k==='archive'||stormFor(k)){showLibrary(stormFor(k)?.id);return}
  if(k==='historyDebby'){prepare('debby');$drawer.scrollTop=0;return}
  if(k==='journal'||k==='history'){open(k);return}
- if(k==='missions'||k==='campaign'||k==='forecast'){
+ if(k==='missions'||k==='campaign'||k==='forecast'||k==='chronicle'){
    if(busy)return tip('Finishing the current storm…')
    if(!game||!base)return
    endDrill();stopPlay();scene.stop();open('');invalidateTest();tip('')
    if(comparing)compareView(false)
    inspect=null;$('readout').hidden=true;scene.area(null)
-   if(k==='forecast')forecast.home()
+   if(k==='chronicle')chronicle.home(shortcut)
+   else if(k==='forecast')forecast.home()
    else if(k==='campaign')years.home()
    else game.home()
    return
@@ -1024,6 +1034,7 @@ document.onclick=e=>{
 }
 document.onkeydown=e=>{
  if($('fieldGuide').open||$('stormLibrary').open)return
+ if(chronicle?.active()){chronicle.key(e);return}
  if(forecast?.active()){forecast.key(e);return}
  if(years?.active()){if(e.key==="Escape")years.escape();return}
  if(game?.active()){if(e.key==="Escape")game.escape();return}
@@ -1042,7 +1053,7 @@ document.onkeydown=e=>{
 $('scrub').oninput=e=>{const next=+e.target.value;stopPlay();clock=next;if(mode===1)setMode(0,false);else redraw()}
 let measuredAt=0,frameCount=0
 function tick(dt){
- const activeMode=forecast?.active()?forecast:years?.active()?years:game?.active()?game:null
+ const activeMode=chronicle?.active()?chronicle:forecast?.active()?forecast:years?.active()?years:game?.active()?game:null
  if(activeMode){const f=activeMode.tick(dt);if(f)ambience(dt,f);else if(sound)voices.update({rain:0,tide:0,flow:0,pump:0,thunder:false});return}
  if(panel==='graphics'){
    const now=performance.now()
@@ -1089,7 +1100,7 @@ async function boot(){
  try{
    const url=URL.createObjectURL(new Blob([payload.worker],{type:'text/javascript'}))
    worker=new Worker(url);worker.onmessage=e=>receive(e.data)
-   worker.onerror=()=>{worker.terminate();worker=null;if(forecast?.active())forecast.fallback();else if(years?.active())years.fallback();else if(game?.active())game.fallback();else compute(true)}
+   worker.onerror=()=>{worker.terminate();worker=null;if(chronicle?.active())chronicle.fallback();else if(forecast?.active())forecast.fallback();else if(years?.active())years.fallback();else if(game?.active())game.fallback();else compute(true)}
  }catch{}
  compute(true)
  delete window.payload
@@ -1101,7 +1112,8 @@ async function boot(){
    saveJSON
  }
  forecast=createForecast({...shared,escape,openGuide:()=>openGuide('forecast')})
- years=createYears(shared)
+ chronicle=createChronicle({...shared,openGuide,toFuture:()=>action('campaign')})
+ years=createYears({...shared,historical:()=>action('chronicle')})
  game=createGame({...shared,
    savePlan:(m,list,opts,report)=>saveJSON({schema:'tideway-plan/1',site,settings:m.settings,actions:list,anchor:{x:m.x,z:m.z,name:m.place},mission:m.title,stars:report.stars,goals:report.goals,results:report.rows,drill:m.art==='transit'?opts:null},'Tideway-'+m.art+'.json')
  })

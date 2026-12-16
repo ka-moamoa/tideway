@@ -2,7 +2,8 @@
   "name": "tideway-savannah",
   "version": "1.0.0",
   "scripts": {
-    "test": "node network.test.mjs && node model.test.mjs && node search.test.mjs && node extension.test.mjs && node drill.test.mjs && node pin/check.mjs && node coach.test.mjs && node missions.test.mjs && node odds.test.mjs && node discovery.test.mjs && node years.test.mjs && node response.test.mjs && node targets.test.mjs && node evacuation.test.mjs && node neighborhoods.test.mjs && node forecastData.test.mjs && node challenge.test.mjs && node storms.test.mjs",
+    "test": "node network.test.mjs && node model.test.mjs && node search.test.mjs && node extension.test.mjs && node drill.test.mjs && node pin/check.mjs && node coach.test.mjs && node missions.test.mjs && node odds.test.mjs && node discovery.test.mjs && node years.test.mjs && node response.test.mjs && node targets.test.mjs && node evacuation.test.mjs && node neighborhoods.test.mjs && node forecastData.test.mjs && node challenge.test.mjs && node storms.test.mjs && node incidents.test.mjs && node chronology.test.mjs",
+    "test:historical": "node historical.test.mjs",
     "test:storms": "node storms.browser.mjs",
     "test:game": "node game.test.mjs",
     "test:workshop": "node workshop.test.mjs",

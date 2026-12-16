@@ -131,8 +131,13 @@ export function run(grid,s,actions=[],steps=12,response=null){
  const valid=response&&Number.isFinite(response.x)&&Number.isFinite(response.z)&&
    Number.isInteger(response.start)&&response.start>=0&&response.start<24
  const portable=valid?layer():null
+ // The historical campaign can schedule a local outage. Power changes at
+ // snapshot boundaries, so the water up to and including onset is unchanged.
+ const hazards=s.incidents,outage=hazards?.outage
+ const circuit=outage?new Uint8Array(N):null
  let removed=0,pumped=0
  for(let i=0;i<N;i++){
+   if(circuit)circuit[i]=Math.hypot(grid.x0+i%w*grid.S-outage.x,grid.z0+Math.floor(i/w)*grid.S-outage.z)<=outage.radius
    cap[i]=Math.max(store[i],s.power?vault[i]:0)
    pipes[i]=0.009*(s.upkeep/100+(1-s.upkeep/100)*drain[i])+0.009*drain[i]
    if(portable){
@@ -154,8 +159,14 @@ export function run(grid,s,actions=[],steps=12,response=null){
      if(depth[i]>max)max=depth[i]
    }
    for(let i of homes)if(depth[i]-deck[i]>=0.15)exposed++
-   const {blocked,closed,isolated,lost,total}=network.assess(depth,lift)
-   frames.push({hour:t,flow,depth,exposed,max,blocked,closed,isolated,lost,total,tide:sea(t),rain:t?mm[t-1]:0,drained:removed*grid.S**2,pumped:pumped*grid.S**2})
+   const trees=hazards?.trees.filter(a=>a.start<=t&&t<a.end)
+   const access=network.assess(depth,lift,false,trees)
+   if(hazards){
+     access.blackout=outage&&outage.start<=t&&t<outage.end?outage:null
+     access.outage=!!access.blackout
+     access.outageDistrict=access.blackout?.i??-1
+   }
+   frames.push({hour:t,flow,depth,exposed,max,...access,tide:sea(t),rain:t?mm[t-1]:0,drained:removed*grid.S**2,pumped:pumped*grid.S**2})
    removed=0;pumped=0
  }
  // Each four-neighbour exchange is capped at a quarter of the donor
@@ -178,6 +189,7 @@ export function run(grid,s,actions=[],steps=12,response=null){
  for(let n=1;n<=24*steps;n++){
    const t=n*dt,rain=mm[Math.ceil(t)-1]*0.001*dt,stage=sea(t)
    const drones=s.power&&active.has(Math.ceil(t)-1)
+   const down=outage&&n>outage.start*steps&&n<=outage.end*steps
    const dispatched=portable&&n>response.start*steps&&n<=(response.start+6)*steps
    for(let i=0;i<N;i++){
      if(wet[i])continue
@@ -189,17 +201,18 @@ export function run(grid,s,actions=[],steps=12,response=null){
        const take=Math.min(v,Math.max(0,garden[i]-capture[i]),.065*dt)
        capture[i]+=take;v-=take
      }
+     const offline=down&&circuit[i]
      if(cap[i]>0){
        if(t<=16){
-        const take=Math.min(v,Math.max(0,cap[i]-holds[i]),.065*dt)
+        const take=Math.min(v,Math.max(0,(offline?store[i]:cap[i])-holds[i]),.065*dt)
         holds[i]+=take;v-=take
-       }else{
+       }else if(!offline||store[i]>0){
         const out=Math.min(holds[i],.006*dt);holds[i]-=out;v+=out
        }
      }
      const outlet=clamp((ground[i]+0.25-stage)/1.5,0.04,1)
      const drains=(0.0009+pipes[i]*outlet)*dt
-     const mechanical=((s.power?1:backup[i])*pump[i]+(drones?swarm[i]:0)+(dispatched?portable[i]:0))*dt
+     const mechanical=((s.power&&!offline?1:backup[i])*pump[i]+(drones&&!offline?swarm[i]:0)+(dispatched?portable[i]:0))*dt
      available[i]=drains+mechanical
      const gone=Math.min(v,drains),lifted=Math.min(v-gone,mechanical)
      volume.drain+=gone;removed+=gone;volume.pump+=lifted;pumped+=lifted
