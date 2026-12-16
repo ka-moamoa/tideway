@@ -14,6 +14,10 @@ Choose **Campaign** to make decisions from 2030 to 2060. Follow three fictional 
 
 In the free-build sandbox, **Discover** rewards nine experiments based on actual simulation outcomes. **History** opens [seven local accounts](HISTORY.md). Select **? → Open field guide** to read the illustrated manual without losing the map.
 
+## Forecast Challenge
+
+Choose **Forecast** in the sandbox or play [East Park in Savannah](https://ka-moamoa.github.io/tideway/play/#savannah/forecast) or [Sweetfield in Pin Point](https://ka-moamoa.github.io/tideway/play/#pin-point/forecast). Pick a project, read the 06:00 rainfall update and send one bus before the storm is revealed. Replay the same storm with a different departure or investment. The [challenge guide](FORECAST.md) explains how to compare four WeatherNext 2 Mini rain patterns or import a [WeatherNext 3 ensemble](weather/WN3.md) under **Weather**.
+
 ## Play a mission
 
 Choose **Missions** beside **Flyover**. Start at Chatham Square, try a blackout near The Harambee House, dispatch shuttles in Pin Point or test a higher sea level by the museum. Each mission has three goals. Select sites A, B or C where available, combine upgrades within the budget and choose **Run storm**. Watch or skip to the score, replay the comparison with the slider, then choose **Try again** or **Next mission**. Best star counts stay in the browser when local storage is available. Your free-build plan stays separate. See the [mission guide](MISSIONS.md) for goals and hints.
@@ -43,9 +47,11 @@ node coach.test.mjs
 node odds.test.mjs
 python3 weather/check_frequency.py
 python3 weather/test_wn3.py
+python3 weather/test_ensemble.py
 npm run sensitivity
 npx playwright install chromium --only-shell
 npm run test:campaign
+npm run test:forecast
 npm run test:rounds
 npm run test:neighbors
 npm run test:preview

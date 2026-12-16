@@ -42,7 +42,7 @@ The Mini script verifies the five checkpoint files by SHA-256. Re-running seed 7
 
 ## Use a higher-resolution archive
 
-For a local WeatherNext 3 point CSV from an authorized export, see [the offline converter](WN3.md). To use the timing of a rain series with an Atlas 14 amount, see [rainfall frequency](FREQUENCY.md). The converter supports both study areas. The separate Earth Engine adapter below targets downtown Savannah.
+For WeatherNext 3, see [Forecast Challenge ensemble packs and sandbox imports](WN3.md). Both study areas support raw member CSVs and an optional Cloud Storage reader. To use the timing of a rain series with an Atlas 14 amount, see [rainfall frequency](FREQUENCY.md). The separate Earth Engine adapter below targets downtown Savannah.
 
 `earth_engine.py` is an optional adapter for an existing [authorized Earth Engine project](https://developers.google.com/weathernext/guides/access-forecast). It samples the ensemble mean at 32.0809° N, 81.0912° W and exports the same hourly rain schema. The [WeatherNext 3 collection](https://developers.google.com/earth-engine/datasets/catalog/projects_gcp-public-data-weathernext_assets_weathernext_3_0_0_0p1deg) has hourly precipitation on a 0.1° grid. The [WeatherNext 2 Mean collection](https://developers.google.com/earth-engine/datasets/catalog/projects_gcp-public-data-weathernext_assets_weathernext_2_0_0_mean) has six-hour precipitation on a 0.25° grid. Both source bands use metres. Consult the collection's citation and usage provisions before publishing any results. The adapter limits exports to full days ending over 48 hours ago.
 

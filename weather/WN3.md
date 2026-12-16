@@ -1,8 +1,50 @@
-# Bring a WeatherNext 3 rain series into Tideway
+# Bring WeatherNext 3 into Tideway
 
-Tideway ships with a historical **WeatherNext 2 Mini** experiment for Debby. Its six-hour totals are spread evenly over each interval. The optional converter here reads **WeatherNext 3** hourly amounts from a local CSV. It only uses the Python 3.9+ standard library. It never connects to Google, requests credentials or verifies the authenticity of an export. No WeatherNext 3 forecasts are bundled.
+**Forecast Challenge** works offline with four historical WeatherNext 2 Mini simulations for Debby. Tideway spreads each six-hour rainfall amount evenly over the interval. You can replace that input with hourly WeatherNext 3 members for one map and one day. The game ships without WeatherNext 3 data and never needs your Google credentials.
 
-## Convert a file you are authorized to use
+| What you have | How to use it |
+| --- | --- |
+| A Tideway ensemble JSON | In the matching map, choose **Forecast → Weather → Import WeatherNext 3**. |
+| A CSV containing individual members | [Convert the ensemble offline](#convert-an-ensemble-csv). |
+| Permission to read Google's raw ensemble archive | [Prepare a pack from Cloud Storage](#read-one-day-from-google-cloud-storage). |
+| A single member, mean or percentile | [Use the sandbox converter](#convert-one-series-for-the-sandbox). |
+
+Forecast Challenge uses the original hourly amounts by default. An ensemble member is one complete sequence of rain. The browser tests up to four sequences. For larger packs, it starts with low and high daily totals, then selects distinct patterns of rainfall intensity and timing. Treat the results as stress tests. A route open in three of four selected storms does not establish a 75% chance of access.
+
+The 24 forecast hours start at the initialization shown in UTC. The school's clock and morning update are fictional game events. This exercise does not reproduce the actual local time, tide, surge or historical road closures. One regional rain series drives the whole map in each run.
+
+## Convert an ensemble CSV
+
+Ask a teammate who has access for either a `tideway-ensemble/v1` JSON file or a combined member CSV for a historical storm. Use authorized data and keep credentials with the account holder. From the project root, run this command with Python 3.9 or later. The CSV path uses only the standard library.
+
+```sh
+python3 weather/ensemble.py ensemble.csv --out forecast.json
+```
+
+Use the [CSV header below](#prepare-the-csv) once. Include 2–64 different raw members from the same initialization and point. For each member, leave `statistic` blank and include each lead hour from 1 through 24 once. Rows can be interleaved. Use 32.1° N, 81.1° W for Savannah or 32.0° N, 81.1° W for Pin Point. Summary statistics from Earth Engine and BigQuery cannot reconstruct these trajectories.
+
+The resulting JSON includes the site, UTC initialization, nearest grid point, source, credit and one `{id, rainMm}` record per member. Each array stores sequential hourly amounts in millimetres. The converter preserves dry members and rejects gaps, duplicate hours, mixed runs or invalid values. Compare the printed total range with your export. The game can check file structure but cannot authenticate its source.
+
+## Read one day from Google Cloud Storage
+
+1. Submit [Google's WeatherNext request form](https://docs.google.com/forms/d/e/1FAIpQLSeCf1JY8G78UDWzbm0ly9kJxfSjUIJT5WyMR_HiNqCm-IHIBg/viewform) with the Google Cloud account you will use. Describe your actual project and need for historical, hourly ensemble rainfall. The [access guide](https://developers.google.com/weathernext/guides/access-forecast) gives a typical review time of 5–7 business days. Google decides which requests to approve.
+2. Confirm which billing project your team authorizes. Google's [raw ensemble bucket](https://developers.google.com/weathernext/guides/gcs) uses **Requester Pays**. Reads can incur cloud charges. Your identity needs [permission to charge that project](https://docs.cloud.google.com/storage/docs/requester-pays), including `serviceusage.services.use`.
+3. After approval, use a local environment with [Application Default Credentials](https://docs.cloud.google.com/docs/authentication/set-up-adc-local-dev-environment) for that identity. For an interactive workstation with the Google Cloud CLI, sign in locally with `gcloud auth application-default login`. Never put tokens, passwords, service account keys or the ADC file in chat, game assets or Git.
+4. From the project root, install the optional readers and replace `YOUR_PROJECT_ID` with the authorized billing project. The example requests a historical 24-hour period during Debby. The cloud read occurs only with the explicit `--gcs` option.
+
+```sh
+python3.12 -m venv weather/.venv
+weather/.venv/bin/python -m pip install "xarray==2026.12.0" "obstore==0.12.1" "zarr==3.4.2"
+mkdir -p weather/raw
+weather/.venv/bin/python weather/ensemble.py --gcs --project YOUR_PROJECT_ID \
+  --site savannah --init 2024-08-05T12:00:00Z --out weather/raw/forecast.json
+```
+
+Open `weather/raw/forecast.json` in **Forecast → Weather → Import WeatherNext 3** on the Savannah map. For Pin Point, use `--site pin`, a fresh filename and the Pin Point map. Keep files in the ignored `weather/raw/` folder until you have checked the applicable terms. The pack contains no billing ID or credentials.
+
+The helper reads the [canonical Zarr archive](https://developers.google.com/weathernext/guides/gcs) at `gs://weathernext_3_0_0_ensembles/zarr/predictions.zarr`, group `res_0p1`. For 2024–25 choose 00, 06, 12 or 18 UTC. From 2026 choose any available hourly initialization. The helper checks readiness, selects one grid point and reads only the first 24 hourly leads of `total_precipitation_1hr` across all 64 samples. Cloud storage transfers chunks covering the requested point. The helper has been tested against a synthetic local Zarr store. A live read still requires approval and billing access.
+
+## Convert one series for the sandbox
 
 From the Tideway source folder, run the command for your export. Give each output a new filename.
 
@@ -20,7 +62,7 @@ A single regional grid cell drives the entire map. The 20 m terrain mesh cannot 
 
 ## Prepare the CSV
 
-Follow Google's [access guide](https://developers.google.com/weathernext/guides/access-forecast) if your team needs access. The following header is Tideway's local interchange format. Use UTF-8, one header, exactly 24 data rows, and no extra columns.
+The following header is Tideway's local interchange format. Use UTF-8, one header, exactly 24 data rows per member or statistic, and no extra columns.
 
 ```csv
 product,site,init_utc,valid_utc,lead_hours,latitude,longitude,statistic,member,unit,total_precipitation_1hr
@@ -70,4 +112,4 @@ For a percentile, change both `'mean'` and the field suffix. For [Earth Engine](
 
 Google's [data terms](https://developers.google.com/weathernext/guides/access-forecast) distinguish historical data at least one hour old under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) from more recent or future times governed by separate real-time terms. Check the entire valid-time range, retain the original source and acknowledgements, and follow the citation instructions for the actual distribution before sharing findings, exports or saved plans. The JSON credit is a provenance record. See the [Earth Engine citation wording](https://developers.google.com/earth-engine/datasets/catalog/projects_gcp-public-data-weathernext_assets_weathernext_3_0_0_0p1deg#citations).
 
-Run `python3 weather/test_wn3.py` for offline CLI checks using temporary synthetic rows.
+For offline checks with synthetic data, run `python3 -m unittest discover -s weather`. Use `weather/.venv/bin/python -m unittest discover -s weather` after installing the GCS readers to include the two in-memory archive tests. Neither test suite makes cloud requests.

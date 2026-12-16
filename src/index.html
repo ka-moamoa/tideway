@@ -10,6 +10,7 @@
 <main id="world" aria-label="Interactive 3D Savannah flood simulation" tabindex="0"></main>
 <div id="flash" aria-hidden="true"></div>
 <section id="game" aria-label="Tideway missions" tabindex="-1" hidden></section>
+<section id="forecast" aria-label="Forecast Challenge" tabindex="-1" hidden></section>
 <section id="years" aria-label="Tideway campaign" tabindex="-1" hidden></section>
 <div id="labels"></div>
 <div id="location" class="label" hidden><button data-act="recenter" title="Return to this location"></button></div>
@@ -73,7 +74,7 @@
 <section id="readout" class="surface" hidden></section>
 <footer>
   <div id="pretimeline">
-    <div class="mapActions"><button class="surface fly" data-act="campaign" id="campaign" title="Play a 30-year campaign" aria-label="Campaign"><em data-i="campaign"></em><span>Campaign</span></button><button data-act="missions" id="missions" class="surface fly" aria-label="Missions"><em data-i="gamepad"></em><span>Missions</span></button><button class="surface fly" id="audio" data-act="audio" title="Enable weather sounds" aria-label="Weather sounds" aria-pressed="false"><em data-i="silent"></em></button><button data-act="fly" aria-label="Flyover" class="surface fly"><em data-i="fly"></em><span>Flyover</span></button>
+    <div class="mapActions"><button class="surface fly" data-act="campaign" id="campaign" title="Play a 30-year campaign" aria-label="Campaign"><em data-i="campaign"></em><span>Campaign</span></button><button data-act="missions" id="missions" class="surface fly" aria-label="Missions"><em data-i="gamepad"></em><span>Missions</span></button><button id="forecastButton" class="surface fly" data-act="forecast" aria-label="Forecast Challenge" title="Forecast Challenge"><em data-i="rain"></em><span>Forecast</span></button><button class="surface fly" id="audio" data-act="audio" title="Enable weather sounds" aria-label="Weather sounds" aria-pressed="false"><em data-i="silent"></em></button><button data-act="fly" aria-label="Flyover" class="surface fly"><em data-i="fly"></em><span>Flyover</span></button>
      <button class="surface fly" id="compare" data-act="compare" aria-pressed="false" title="Compare before and after (C)"><em data-i="compare"></em><span>Compare</span></button>
     </div>
     <button data-act="help" id="disclaimer"><em data-i="info"></em>Simulation only<span> · No emergency guidance</span></button>

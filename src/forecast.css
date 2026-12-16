@@ -1,0 +1,187 @@
+/* Forecast Challenge. The space around the controls stays touchable for flight. */
+#forecastButton{color:var(--rain)}
+#forecast{position:fixed;inset:0;pointer-events:none;z-index:7;outline:0;overflow:hidden;--edge:clamp(12px,2vw,26px);--paper:#11242df7;--gold:#ffcf87;--sky:#89d0ff}
+#forecast .surface{pointer-events:auto;background:var(--paper);border:1px solid #daeef51c}
+#forecast button{min-height:39px;border-radius:10px;font-size:13px;padding:0 13px;gap:7px}
+#forecast button svg{width:17px;height:17px}
+#forecast button.primary{font-size:14px;font-weight:800;min-height:44px}
+#forecast button.fcIcon{width:39px;min-height:39px;padding:0}
+#forecast .fcSoft{background:#ffffff0e;border:1px solid var(--line)}
+#forecast .fcSoft:hover{background:#ffffff20}
+#forecast .fcSoft[aria-pressed=true]{background:var(--lime);color:var(--ink)}
+#forecast h1,#forecast h2,#forecast p{margin:0}
+#forecast h1,#forecast h2{line-height:1.13;font-weight:800;letter-spacing:-.04em}
+#forecast h1{font-size:clamp(24px,2.25vw,30px);margin-top:8px}
+#forecast h2{font-size:21px}
+#forecast small,#forecast p{color:#bed1db;line-height:1.47;text-wrap:pretty}
+#forecast small{font-size:12px}
+#forecast p{font-size:13px;margin-top:7px}
+#forecast .fcRisk,#forecast #fcMessage{color:var(--gold)}
+.fcTop,.fcTitle,.fcControls,.fcRow,.fcActions,.fcStory,.fcKicker,.fcBottom,.fcTransport{display:flex;align-items:center;gap:10px}
+.fcTop,.fcRow,.fcBottom{justify-content:space-between}
+.fcTop{position:absolute;inset:var(--edge) var(--edge) auto;z-index:2}
+.fcTitle,.fcControls{padding:4px;gap:2px}
+.fcTitle b{font-size:15px;letter-spacing:-.35px;padding:0 15px;border-left:1px solid var(--line)}
+.fcTitle button{color:var(--sea)}
+.fcDock,.fcWeatherCard,.fcStatus{position:absolute;max-height:calc(100% - 3 * var(--edge) - 52px);overflow:auto;scrollbar-width:thin;scrollbar-color:#51646c transparent;overscroll-behavior:contain}
+.fcDock{right:var(--edge);top:calc(50% + 29px);transform:translateY(-50%);width:min(400px,44vw);padding:21px}
+.fcKicker{font:500 11.5px/1.4 Plex,monospace;letter-spacing:.045em;text-transform:uppercase;color:var(--sea);gap:6px}
+.fcKicker svg{width:15px;height:15px}
+.fcStory{padding:13px 0;border-block:1px solid var(--line);margin:15px 0}
+.fcStory .nFace{width:50px;height:50px}
+.fcStory .nFace svg{width:100%;height:100%}
+.fcStory b{color:var(--gold);font-size:13px}
+.fcStory q{display:block;font-size:13px;color:#f1f7fa;line-height:1.45;margin-top:2px}
+.fcPrompt{margin-bottom:10px;font-size:14px}
+.fcPrompt span{font:500 12px Plex,monospace;color:var(--lime)}
+.fcPlans{display:grid;gap:6px}
+#forecast :is(.fcPlans button,.fcBus){text-align:left;white-space:normal;justify-content:start;gap:11px;background:#ffffff07;border:1px solid var(--line);border-radius:11px;padding:10px 12px;width:100%}
+#forecast :is(.fcPlans button,.fcBus):hover{background:#ffffff14;border-color:#a9d9e1a6}
+#forecast .fcPlans [aria-pressed=true]{border-color:var(--lime);background:#baff7716}
+#forecast .fcPlans [aria-pressed=true] :is(b,em,svg){color:var(--lime)}
+#forecast :is(.fcPlans button,.fcBus)>svg{width:22px;height:22px;color:var(--sea)}
+#forecast :is(.fcPlans button,.fcBus) b{font-size:14px}
+#forecast :is(.fcPlans button,.fcBus) small{font-size:11.5px}
+#forecast .fcPlans em{margin-left:auto;font:500 15px Plex,monospace}
+#fcEstimate,.fcBrief{background:#0819219e;border-radius:10px;margin:13px 0;padding:12px}
+#fcEstimate b{color:var(--sky);font:500 14px Plex,monospace}
+#fcEstimate small{margin-top:4px}
+#fcEstimate progress{height:5px;width:100%;display:block;margin-top:8px}
+#forecast #fcEstimate p{font-size:12px;color:#f2f6f8}
+.fcActions>button{flex:1;min-height:44px!important}
+.fcActions button.primary{flex:1.4}
+#forecast button.fcEdit{color:var(--sea);font-size:12px;padding:0 5px;gap:6px}
+#forecast .fcBottom{margin:8px -4px -9px}
+#forecast .fcBottom button svg{width:15px;height:15px}
+#forecast .fcMobileSource,#forecast [data-fc=weather].fcEdit{display:none}
+#forecast .fcObjective{font-size:11.5px;padding-left:5px;color:var(--pale)}
+.fcWeatherCard{bottom:var(--edge);left:var(--edge);width:min(315px,36vw);padding:15px 18px 17px}
+.fcWeatherCard .fcRow>b{font-size:16px;letter-spacing:-.3px}
+#forecast .fcWeatherCard button.fcSoft{min-height:33px;padding:0 9px;font-size:12px}
+#forecast .fcWeatherCard small{font-size:11.5px;margin-top:6px}
+.fcGraph{margin:12px 0 8px}
+.fcSeries{display:grid;grid-template-columns:16px 1fr 68px;align-items:center;gap:7px;margin-top:4px}
+.fcSeries svg{width:100%;height:21px;fill:var(--sky);border-bottom:1px solid #375058}
+.fcSeries span,.fcAxis,.fcSeries b{font:500 11px Plex,monospace}
+.fcSeries span{text-align:right}
+.fcSeries b{color:var(--sea);font-size:13px}
+.fcAxis{display:flex;justify-content:space-between;padding:0 68px 0 18px;color:#a6bcc6;font-size:10px;margin-top:6px}
+.fcSeries.fcOut{opacity:.33}
+.fcBrief .fcSeries:not(.fcOut) svg{fill:var(--sea)}
+.fcBrief .fcRow b{color:var(--sea);font:500 15px Plex,monospace}
+#forecast .fcBus{margin-bottom:8px;padding-block:13px}
+#forecast .fcBus em{display:block;text-align:right;font:500 17px Plex,monospace;margin-left:auto;color:var(--lime)}
+#forecast .fcBus em.fcRisk{color:var(--gold)}
+#forecast .fcBus em small{font:600 11px Manrope,sans-serif;white-space:nowrap}
+#forecast .fcBus:hover{border-color:var(--lime)}
+#fcSettings{color:white;width:min(420px,94vw);max-height:92dvh;overflow:auto;scrollbar-width:thin;padding:19px}
+#fcSettings::backdrop{background:#07161ed9}
+#fcSettings :is(label,summary){display:block;margin-top:16px;color:var(--sea);cursor:pointer}
+#fcSettings select{background:#243b45;border:1px solid #486069;padding:10px;width:100%;margin:6px 0 0;border-radius:10px}
+#fcSettings .fcActions{margin:15px 0 10px}
+#forecast #fcSettings .fcActions button{padding:0 10px;font-size:12px;white-space:normal}
+#fcMessage:empty{display:none}
+#fcSettings .fcStory>svg{width:25px;color:var(--sea);flex-shrink:0}
+#fcSettings details small{overflow-wrap:anywhere}
+#fcMarker{position:absolute;left:0;top:0;pointer-events:none;font-size:12.5px;padding:6px 11px;letter-spacing:.015em;color:#edfff4;background:#0e252df2;border-radius:8px;box-shadow:0 2px 8px #07161e5e;border:1px solid #9df8e0aa}
+#fcMarker.fcClosed{border-color:#ff835d;color:#ffc19d}
+.fcLine{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden}
+.fcLine path{fill:none;stroke:#63ffcc;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 2px #062c38)}
+.fcLine .fcClosed{stroke:#ff7052;stroke-dasharray:8 6}
+.fcStatus{bottom:calc(103px + var(--edge));left:var(--edge);padding:16px 19px;max-width:min(425px,90vw)}
+#forecast .fcStatus h2{margin:6px 0}
+#fcRoad{color:var(--sea);font-size:12px}
+.fcTransport{position:absolute;bottom:var(--edge);left:var(--edge);right:var(--edge);padding:13px}
+#fcTime{font:500 19px Plex,monospace}
+#fcRange{min-width:60px;flex:1;height:32px;width:100%}
+#forecast [data-fc=pause]{background:var(--lime);border-radius:50%;color:var(--ink)}
+#forecast .fcResult table{width:100%;border-collapse:collapse;color:white;text-align:right;margin:4px 0 9px}
+#forecast .fcResult :is(th,td){padding:4px 7px;border:0;border-bottom:1px solid var(--line);font:500 12px Plex,monospace}
+#forecast .fcResult th{font:700 11px Manrope,sans-serif;color:var(--pale)}
+#forecast .fcResult th:first-child{text-align:left}
+#forecast .fcResult .fcHit{background:#c2f77c12;color:var(--lime)}
+#forecast .fcResult button[data-fc^=view]{padding:0 6px;min-height:28px;color:var(--sky);gap:5px}
+#forecast .fcResult .fcHit button{color:var(--lime)}
+#forecast .fcResult td.fcRisk{font-size:11px}
+.fcMedals{display:grid;grid-template-columns:1fr 1fr;gap:5px 9px;margin:13px 0 16px}
+.fcMedals span{display:flex;align-items:center;gap:7px;font-size:12px;color:#9fb7c3}
+.fcMedals svg{width:16px;height:16px}
+.fcMedals .fcWon{color:var(--lime)}
+.fcMedals .fcPast{color:var(--sky)}
+@media(max-width:1070px){
+ #pretimeline .fly{font-size:12px;gap:5px;padding:0 9px}
+ #pretimeline #disclaimer span{display:none}
+ #forecast .fcDock{width:min(389px,49vw);padding:16px}
+ #forecast .fcWeatherCard{width:min(310px,41vw);padding:13px}
+}
+@media(max-width:860px){
+ #pretimeline #forecastButton span{display:none}
+ .fcTransport button span{display:none}
+ #forecast .fcDock{padding:14px}
+ #forecast .fcActions button{padding:0 8px}
+}
+@media(max-height:740px){
+ #forecast .fcDock{padding:15px}
+ .fcStory,.fcBrief,#fcEstimate{margin:10px 0;padding-block:9px}
+ #forecast .fcDock h1{font-size:24px}
+ #forecast .fcPlans button,#forecast .fcBus{padding-block:8px}
+}
+@media(max-width:735px) and (min-height:521px),(max-width:570px){
+ #forecast .fcWeatherCard{display:none}
+ #forecast .fcMobileSource{display:block;font-size:11px;margin-top:8px}
+ #forecast [data-fc=weather].fcEdit{display:flex}
+ #forecast .fcObjective{display:none}
+ #forecast .fcDock{left:var(--edge);right:var(--edge);width:auto;transform:none;top:auto;bottom:var(--edge);max-height:calc(100% - 175px);padding:15px}
+ .fcStory{padding:9px 0;margin:11px 0}
+ #forecast .fcPlans button{gap:8px;padding:9px}
+ .fcTitle b{font-size:13px;padding:0 7px;letter-spacing:-.25px}
+ #forecast .fcTitle button{padding:0 8px}
+ #forecast .fcTitle button span{display:none}
+ #forecast .fcTop{gap:5px}
+ #forecast .fcTop button{min-height:35px}
+ #forecast .fcTop .fcIcon{width:34px}
+ .fcKicker{font-size:10.5px}
+ .fcStatus{bottom:calc(122px + var(--edge));right:var(--edge);padding:13px}
+ #forecast .fcStatus h2{font-size:18px}
+ .fcTransport{display:grid;grid-template-columns:40px 1fr auto auto auto;gap:6px;padding:9px}
+ .fcTransport #fcRange{grid-area:1/1/2/-1;height:24px}
+ #forecast .fcTransport button:not(.fcIcon){padding:0 10px;gap:4px;font-size:12px}
+ #fcTime{font-size:16px}
+ #forecast .fcGraph{margin-block:7px}
+ .fcSeries svg{height:17px}
+}
+@media(max-width:570px){
+ #pretimeline #disclaimer{display:none}
+ #pretimeline .mapActions{gap:4px}
+ #pretimeline [data-act]{padding-inline:6px;gap:4px}
+ #pretimeline #forecastButton{width:34px}
+ #forecast .fcActions button{font-size:12px;padding:0 8px;white-space:normal;line-height:1.3}
+}
+@media(max-width:420px){
+ #pretimeline #missions span,#pretimeline #compare span{display:none}
+ #forecast .fcResult :is(th,td){padding-inline:3px}
+ #forecast .fcDock .fcBus{padding-inline:8px;gap:7px}
+ #forecast button.fcEdit{padding-inline:4px;gap:4px;font-size:11px}
+}
+@media(max-width:368px){
+ #pretimeline .fly{width:33px}
+ #pretimeline #campaign{width:auto}
+ #forecast .fcTitle b{max-width:100px;line-height:1.15}
+ #forecast .fcDock{padding:12px}
+ #forecast .fcBus>svg,#forecast .fcTransport [data-fc=result] svg,#forecast .fcActions button>svg{display:none}
+ #forecast .fcResult :is(th,td){padding-inline:2px;font-size:10px}
+ #forecast .fcResult button[data-fc^=view]{padding-inline:2px}
+ #fcSettings .fcActions{flex-direction:column;align-items:stretch}
+}
+@media(max-height:520px) and (min-width:571px){
+ #forecast .fcDock{width:min(380px,53vw)}
+ #forecast .fcWeatherCard{width:39vw}
+ .fcStatus{bottom:100px;max-height:calc(100% - 175px)}
+}
+
+
+.fcLine .fcRiding{stroke-width:3;stroke-dasharray:9 6;opacity:.64}
+#forecast #fcDifference button{min-height:31px;padding:0 3px;margin-top:3px}
+@media(max-height:785px){
+ #forecast .fcDock>.fcActions{position:sticky;bottom:-15px;background:linear-gradient(transparent,#11242d 15%);padding:10px 0 9px;margin-block:-6px}
+}
