@@ -35,11 +35,20 @@ const demo=JSON.parse(txt('examples/first-plan.json'))
 const logo=txt('src/index.html').match(/<div class="logo">(.*?)<\/div>/)[1]
 const intro=`Choose a trip that matters to you. Maybe it’s the walk to school or a drive to check on a neighbor. Follow that route as the water rises. If it closes, what else becomes harder?
 
-Open the game in a desktop browser with WebGL 2. It opens over Savannah’s riverfront at hour 14 of a synthetic coastal storm. Choose **Flyover** to see the waterfront. Rewind, press Play and watch which streets change first.
+**Start Here** opens with a flyover of Savannah. [Play four short lessons](https://ka-moamoa.github.io/tideway/play/#savannah/start) or choose **Campaign → Start Here** in the game. Each illustration shows the next action. Select the chapter name to replay a lesson you’ve opened. Choose **Exit lesson** to explore freely. With local storage enabled you can return through **? → Start Here** and continue where you stopped.
+
+1. **Read a storm.** Select West Gaston Street. Press Play and move the marker to hour 19. Choose Impacts to see full-storm exposure.
+2. **Plant a rain garden.** Open Build plan and plant at the marked site. Compare the same storm before and after the garden.
+3. **Check road access.** Drag the white handle or use the arrow keys. Choose Access. In the model, just over a centimeter of water makes the difference between open and closed at hour 15. Both plans lose the road by hour 16.
+4. **Plan the pickup.** In a separate Helene exercise, try backup power at Eastern Wharf. Choose one bus and then try the other. Who could travel earlier? Who had to wait?
+
+These exercises use a 10-year rain scenario and recorded weather for Helene. The outage, road closures and ride requests are simulated. The night preview makes the outage visible. Tutorial decisions stay separate from your plans and campaigns. If your Sandbox is untouched, **Keep garden in Sandbox** lets you try more projects on the same block.
+
+Open [Sandbox](https://ka-moamoa.github.io/tideway/play/#savannah) to start at hour 14 of a synthetic coastal storm. Choose **Flyover** to see the waterfront. Rewind, press Play and watch which streets change first.
 
 Open **Campaign** for the [historical campaign](HISTORICAL.md) or manage the city for 30 years. Select [**Forecast**](FORECAST.md) to send a bus before you know which storm will hit. Choose **Missions** for four short challenges. **Discover** and **History** on the impact panel open clue cards and local stories. Use the **?** button to revisit this guide while playing. For an open-ended plan, start here.
 
-In any mode, choose **How to Play** (the play symbol inside a circle) for a short video. The game waits while you watch. You can turn on English captions or read the transcript. In the historical campaign, **Teaser** opens a 30-second introduction. **Back to tour** returns to the same moment. Choose **Back to game** or press **Escape** to continue playing.
+Outside the guided lessons, choose **How to Play** (the play symbol inside a circle) for a short video. The game waits while you watch. You can turn on English captions or read the transcript. In the historical campaign, **Teaser** opens a 30-second introduction. **Back to tour** returns to the same moment. Choose **Back to game** or press **Escape** to continue playing.
 
 1. **Inspect a block.** Choose **Impacts** to see the peak water reached at each location. Click a block to see the hour it peaked. A peak map combines different moments.
 2. **Spend 12 credits.** Choose **Build plan**, use **Find exposed block** to locate a cluster, select an action and tap land. Try **Find cut road** to test road access. Select **Raise road** and tap a flooded segment. Undo and placement guidance are at the top of the panel. Switch between **My plan** and **Baseline**. Under **View breakdown**, look for both newly exposed buildings and buildings spared.
@@ -106,7 +115,7 @@ header a:hover{color:#c2f77c}
 <header id="top"><div class="wrap"><nav><b>${logo}</b><a href="#play">Play</a><a href="#campaign">Campaign</a><a href="#community">Community</a><a href="#frequency">Storms</a><a href="#review">Literature review</a><a href="#model">Model</a></nav>
 <div class="intro"><h1>Keeping Savannah and Pin Point connected during a flood</h1>
 <p>Tideway is a game for learning together. Bring a question about a place you know, compare two plans and ask what the simulation leaves out. The storm records are real. Street flooding, closures and residents’ stories are fictional.</p>
-<a href="Tideway.html" class="action">Open Savannah</a><a href="Tideway.html#pin-point" class="secondary">Switch to Pin Point →</a></div></div></header>
+<a href="Tideway.html#savannah/start" class="action">Start Here</a><a href="Tideway.html#pin-point" class="secondary">Switch to Pin Point →</a></div></div></header>
 <main>
 <div id="contents" role="navigation" aria-label="Guide contents">${contents}</div>
 ${section('play','A first round at the riverfront',intro,river)}

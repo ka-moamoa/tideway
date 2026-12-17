@@ -13,7 +13,7 @@ const pin={imgs:['00','01','02','10','11','12'].map(x=>'data:image/jpeg;base64,'
 const worker=await bundle('src/worker.js')
 const js=await bundle('src/main.js')
 const covers=['square','district','transit','marsh'].map(x=>'data:image/jpeg;base64,'+b64('data/'+x+'.jpg'))
-const css=['styles','game','odds','journal','years','city','sandbox','neighborhoods','forecast','storms','chronicle','howto'].map(s=>txt('src/'+s+'.css')).join('\n').replace('MANROPE',b64('node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2')).replace('PLEX',b64('node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2'))
+const css=['styles','game','odds','journal','years','city','sandbox','neighborhoods','forecast','storms','chronicle','howto','lessonFilm','starter'].map(s=>txt('src/'+s+'.css')).join('\n').replace('MANROPE',b64('node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2')).replace('PLEX',b64('node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2'))
 // The portable guide keeps its own anchors inside an isolated HTML document.
 const inApp=guide.replace(/<a href="Tideway.html[^"]*"[^>]*>[^<]+<\/a>/g,'')
  .replace(/<a [^>]*href="Playthroughs.html"[^>]*>[^<]+<\/a>/g,'')

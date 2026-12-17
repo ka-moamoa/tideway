@@ -35,7 +35,7 @@ try{
  const run=async()=>{await click('run');await phase('watch');await click('skip');return result()}
  const ready=()=>page.waitForSelector('#loading',{state:'hidden',timeout:45000})
  const computed=()=>page.waitForFunction(()=>!document.querySelector('#notice').textContent.includes('Simulating')||document.querySelector('#notice').hidden)
- await page.goto(address,{timeout:45000});await ready()
+ await page.goto(new URL('#savannah',address).href,{timeout:45000});await ready()
  await act('build');await act('findRoad');await act('tool-road')
  await shot('road')
  await page.mouse.click(683,384);await computed()

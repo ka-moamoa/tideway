@@ -16,7 +16,7 @@ const act=k=>page.click('[data-act="'+k+'"]')
 const get=k=>page.locator('#'+k).textContent()
 const wait=ms=>page.waitForTimeout(ms)
 const shot=async n=>{await page.screenshot({path:output+'/'+n+'.png'});console.log(n,await get('event'),await get('elapsed'),await get('buildings'),await get('closed'))}
-await page.goto('file://'+resolve('dist/Tideway.html'))
+await page.goto('file://'+resolve('dist/Tideway.html')+'#savannah')
 await page.waitForSelector('#loading',{state:'hidden'})
 await wait(1500)
 await shot('initial')

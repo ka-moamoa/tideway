@@ -1,0 +1,160 @@
+/* Start Here keeps the map unobstructed between the chapter control and the
+   current lesson. The scene and the comparison handle are shared with play. */
+#starter{position:fixed;inset:0;pointer-events:none;z-index:8;outline:0;--gap:clamp(14px,2vw,30px);--paper:#10212bf7;--floor:max(26px,env(safe-area-inset-bottom));--span:min(750px,100% - 2 * var(--gap))}
+#starter :is(button,input,dialog,.learnDock,.learnTimebar,.learnFinish){pointer-events:auto}
+#starter :is(h1,h2,p){margin:0}
+#starter h2{font-size:21px;font-weight:800;line-height:1.18;letter-spacing:-.035em;text-wrap:balance}
+#starter p{line-height:1.43;color:#dbe6ea;font-size:14px;margin-top:6px;text-wrap:pretty}
+#starter button{padding:11px 15px;border-radius:11px;min-height:43px;line-height:1.32}
+#starter button:where(:not(:disabled)):hover{background-color:#31454e}
+#starter .learnAction,#starter .primary{font-weight:800;background:var(--lime);color:var(--ink)}
+#starter :is(.learnAction,.primary):hover{background:#dcffaa}
+body.learning #credits{z-index:9;bottom:3px}
+#starter .learnFade{position:absolute;inset:0;background:linear-gradient(0deg,#051723ef,#0618245c 43%,transparent 75%)}
+.learnIntro{position:absolute;left:clamp(24px,6.5vw,120px);bottom:clamp(54px,9vh,116px);width:min(540px,85vw);text-shadow:0 3px 18px #06131c8a}
+#starter .learnIntro h1{font-size:clamp(46px,7.6vw,96px);font-weight:800;letter-spacing:-.04em;line-height:1.08}
+#starter .learnIntro p{font-size:clamp(16px,1.45vw,21px);color:#fff;margin-top:15px;max-width:28em}
+.learnIntro>div{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:25px 0 14px}
+#starter .learnIntro button{font-size:15px;min-height:48px;background-color:#112631dc}
+#starter .learnIntro .learnAction{padding:14px 24px;background:var(--lime);font-size:17px}
+#starter .learnIntro .learnAction:hover{background:#dcffaa}
+.learnIntro small{font-size:13px;color:#d8e5e9}
+@media(prefers-reduced-motion:no-preference){
+ #starter[data-step=intro]:after{content:"";position:absolute;inset:0;background:#091c27;animation:learnReveal 1.05s ease-out both}
+ #starter[data-step=intro]:not(:focus-within) .learnIntro,#starter[data-step=intro]:focus .learnIntro{animation:learnTitle .72s cubic-bezier(.2,.7,.1,1) 1.85s backwards}
+ @keyframes learnReveal{to{opacity:0}}
+ @keyframes learnTitle{from{opacity:0;transform:translateY(16px)}}
+}
+.learnTop{position:absolute;inset:var(--gap) var(--gap) auto;display:flex;align-items:flex-start;justify-content:space-between}
+#starter :is(.learnChapters,.learnExit,.learnLocation,.learnTwins>div,.learnDock,.learnTimebar,.learnFinish,.learnWaiting){border:1px solid #ceeaff2b;background:var(--paper);box-shadow:0 8px 28px #08192142}
+#starter .learnExit{font-size:13px;gap:6px}
+#starter[data-step=loading] .learnExit{position:absolute;right:var(--gap);top:var(--gap)}
+#starter .learnChapters{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;min-width:222px;text-align:left;font-size:14px}
+.learnChapters>svg:first-child{color:var(--sea)}
+.learnChapters>svg:nth-child(3){width:16px}
+.learnTrack{display:flex;gap:5px;grid-column:1/-1}
+.learnTrack i{height:3px;background:linear-gradient(to right,var(--lime) var(--done),#ffffff33 var(--done));border-radius:2px;flex:1}
+.learnLocation,.learnWaiting{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;font-size:13px;line-height:1.32;padding:12px 15px;border-radius:12px;max-width:calc(100% - 32px);width:max-content}
+.learnLocation{top:var(--gap)}
+.learnWaiting{bottom:var(--floor)}
+.learnLocation svg,.learnWaiting svg{width:18px;height:18px;color:var(--sea);flex-shrink:0}
+.learnDock,.learnTimebar,.learnFinish{position:absolute;bottom:var(--floor);left:50%;transform:translateX(-50%);width:var(--span);border-radius:17px}
+.learnLesson{display:flex;align-items:center;gap:19px;padding:18px 21px;min-height:123px}
+.learnCopy{flex:1}
+.learnAck{color:var(--sea);display:flex;align-items:center;gap:6px;font-size:12.5px;line-height:1.35;margin-bottom:6px;font-weight:750}
+.learnAck svg{width:16px;height:16px;stroke-width:2.8}
+.learnActions{display:flex;gap:8px}
+#starter .learnActions button{min-height:47px;font-size:15px}
+#starter .learnActions button:not(.learnAction){background:#203942;border:1px solid #81c6cc56;color:#eafff6}
+#starter .learnActions button:not(.learnAction):hover{background:#34544c}
+#starter .learnTarget{position:absolute;left:0;top:0;border-radius:10px;background:#102631;color:#edffcd;border:1px solid var(--lime);box-shadow:0 5px 12px #0d1d2980;font-size:15px;margin-top:-24px;gap:8px}
+.learnTarget svg{color:var(--lime)}
+.learnTarget:before,.learnTarget:after{position:absolute;left:50%;transform:translateX(-50%);content:"";background:var(--lime)}
+.learnTarget:before{top:100%;height:24px;width:2px}
+.learnTarget:after{top:calc(100% + 16px);width:12px;height:12px;border:2px solid #162b32;border-radius:50%;box-shadow:0 0 0 7px #c2f77c57}
+#learnRoad{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#112732;stroke-linecap:round;stroke-width:4;stroke-dasharray:7 9}
+#learnRoad polyline+polyline{stroke:white;stroke-width:2}
+#starter:is([data-step=play],[data-step=running],[data-step=scrub]) .learnDock{bottom:calc(var(--floor) + 94px)}
+.learnTimebar{display:flex;align-items:center;gap:17px;padding:14px 18px;min-height:82px}
+#starter .learnTimebar button{width:46px;height:46px;border-radius:50%;background-color:#233b47}
+#starter .learnTimebar button.primary{background:var(--lime)}
+#learnHour{font:500 20px Plex;min-width:88px}
+.learnChart{position:relative;flex:1;min-width:0;height:48px}
+.learnChart>div{position:absolute;inset:5px 8px 7px;display:flex;gap:2px;align-items:end}
+.learnChart i{background:var(--rain);flex:1;opacity:.73;border-radius:3px 3px 1px 1px}
+.learnChart .beyond{opacity:.38}
+#learnTime{width:100%;height:48px;position:absolute;inset:0;margin:0;background:transparent;appearance:none;cursor:ew-resize;touch-action:pan-y}
+#learnTime::-webkit-slider-runnable-track{height:4px;background:#bbdfed77;border-radius:5px}
+#learnTime::-webkit-slider-thumb{appearance:none;width:18px;height:18px;border-radius:50%;margin-top:-7px;background:var(--lime);border:2px solid #183b36;box-shadow:0 0 0 4px #c2f77c44}
+#learnTime::-moz-range-thumb{background:var(--lime);border:2px solid #183b36;border-radius:50%;width:16px;height:16px}
+.learnChart span{position:absolute;top:-9px;transform:translateX(-50%);font:500 12px Plex;color:var(--lime);pointer-events:none}
+.learnChart span:after{content:"";height:37px;position:absolute;top:100%;left:50%;border-left:2px dashed var(--lime)}
+body.inGame.learning #divider{top:0;bottom:0;z-index:6}
+body.inGame.learning #grip{top:46%}
+.learnTwins{position:absolute;left:50%;transform:translateX(-50%);top:var(--gap);display:flex;gap:14px}
+.learnTwins>div{min-width:121px;padding:11px 16px;border-radius:11px;white-space:nowrap;text-align:center;color:var(--pale);font-size:12px}
+.learnTwins b{font-size:16px;display:block;color:#ffcf90}
+.learnTwins>div+div b{color:var(--lime)}
+#starter[data-step=dispatch] .learnActions{flex-direction:column}
+#starter .learnRide{min-width:174px;text-align:left;justify-content:flex-start}
+.learnRide small{font-size:12px;line-height:1.5}
+.learnRide svg{color:var(--lime)}
+.learnFinish{width:min(560px,100% - 2 * var(--gap));padding:clamp(19px,3vw,29px);max-height:calc(100dvh - 115px);overflow:auto}
+#starter .learnFinish h1{font-size:clamp(26px,3vw,34px);letter-spacing:-.035em;line-height:1.2}
+#starter .learnFinish p{font-size:16px}
+#starter .learnRetry{color:var(--sea);padding:10px 0;font-size:14px;margin:6px 0 9px}
+.learnNext,.learnMore{display:flex;gap:10px;flex-wrap:wrap}
+#starter :is(.learnNext,.learnMore) button{flex:1 1 auto;font-size:14px}
+#starter .learnNext button:not(.learnAction){background:#29444f}
+.learnMore{margin-top:4px}
+#starter .learnMore button{font-size:13px;color:#c0d1dc}
+#starter .learnMenu{padding:20px;width:min(390px,100vw - 32px);border-radius:18px;border:1px solid #b1ebf938;color:#f4f9fb;background:#0f222b}
+.learnMenu::backdrop{background:#05141ccc}
+.learnMenu>div{display:flex;align-items:center;justify-content:space-between}
+#starter .learnMenu>button{width:100%;margin-top:8px;border-radius:9px;min-height:46px;background:#ffffff0e;justify-content:start}
+.learnMenu button span{flex:1;text-align:left}
+#starter .learnMenu p{font-size:13px;margin:14px 0}
+@media(max-width:985px){
+ .learnLocation,.learnTwins{top:calc(var(--gap) + 73px)}
+}
+@media(max-width:670px){
+ #starter{--gap:12px;--floor:max(21px,env(safe-area-inset-bottom))}
+ #starter .learnChapters{gap:7px;font-size:13px;min-width:200px;padding:10px 12px}
+ #starter .learnExit{padding:9px 11px}
+ .learnExit span{display:none}
+ #starter .learnLocation{top:77px;font-size:12px;padding:9px 12px}
+ .learnLesson{flex-wrap:wrap;padding:15px;gap:12px;min-height:0}
+ .learnCopy{min-width:calc(100% - 98px)}
+ #starter h2{font-size:18px}
+ #starter p{font-size:13px}
+ .learnAck{font-size:11.5px;margin-bottom:4px}
+ .learnActions{width:100%;flex:1 1 100%}
+ #starter .learnActions button{flex:1;font-size:14px;min-height:43px}
+ #starter[data-step=dispatch] .learnActions{flex-direction:row}
+ #starter .learnRide{min-width:0;gap:6px;padding:9px 6px;text-align:center;justify-content:center}
+ #starter .learnRide svg{display:none}
+ .learnRide small{font-size:11px}
+ .learnTwins{top:78px;gap:9px}
+ .learnTwins>div{padding:9px 11px}
+ .learnTwins b{font-size:14px}
+ #starter .learnMore button{padding:9px 4px;font-size:12px}
+ #starter .learnMore button svg{display:none}
+ #starter .learnTarget{font-size:14px}
+ .learnTimebar{gap:10px;padding:10px;min-height:70px}
+ #learnHour{font-size:15px;min-width:65px}
+ #starter:is([data-step=play],[data-step=running],[data-step=scrub]) .learnDock{bottom:calc(var(--floor) + 78px)}
+ #starter .learnIntro p{font-size:16px}
+ #starter .learnIntro button{padding:11px;font-size:14px}
+ .learnIntro>div{margin:18px 0 12px;gap:6px}
+ #starter .learnIntro .learnAction{font-size:16px;padding:12px 17px}
+ #starter .learnFinish p{font-size:14px}
+}
+@media(max-width:370px){
+ #starter .learnIntro button{min-height:42px}
+ .learnIntro small{font-size:12px}
+ #starter .learnRide{font-size:12px}
+ #starter .learnCopy{min-width:calc(100% - 83px)}
+ #starter .lessonFilm{width:70px}
+ .learnLesson{padding:12px;gap:10px}
+}
+@media(max-height:535px){
+ #starter{--gap:10px;--floor:14px}
+ .learnIntro{bottom:29px;left:5vw}
+ #starter .learnIntro h1{font-size:48px}
+ #starter .learnIntro p{font-size:15px}
+ .learnIntro>div{margin:12px 0}
+ #starter .learnLesson{padding:11px 13px;gap:12px;min-height:0;flex-wrap:nowrap}
+ .learnLesson .lessonFilm{width:79px}
+ #starter .learnCopy{min-width:0}
+ #starter .learnActions{width:auto;flex:0;flex-direction:column}
+ #starter .learnActions button{font-size:12px;min-height:36px;padding:7px 10px}
+ #starter h2{font-size:17px}
+ #starter p{font-size:12px}
+ .learnTop .learnChapters{min-width:0}
+ .learnExit span,.learnLocation{display:none}
+ #starter .learnTwins{top:var(--gap);left:auto;right:70px;transform:none;gap:5px}
+ .learnTwins>div{padding:7px 10px;min-width:85px}
+ .learnTwins b{font-size:12px}
+ body.inGame.learning #grip{top:42%}
+ #starter .learnFinish{max-height:calc(100dvh - 90px)}
+}

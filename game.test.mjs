@@ -17,7 +17,7 @@ const wait=ms=>page.waitForTimeout(ms)
 const shot=async n=>{await wait(220);await page.screenshot({path:dir+'/'+n+'.png'}); console.log(n,await get('elapsed'),await get('prior'),await get('later'))}
 const hour=async n=>page.locator('#scrub').evaluate((e,n)=>{e.value=n;e.dispatchEvent(new Event('input'))},n)
 const ready=()=>page.waitForSelector('#loading',{state:'hidden',timeout:17000})
-const load=async()=>{await page.goto('file://'+resolve('dist/Tideway.html'));await ready();await wait(1200)}
+const load=async()=>{await page.goto('file://'+resolve('dist/Tideway.html')+'#savannah');await ready();await wait(1200)}
 const play=k=>page.locator('[data-game="'+k+'"]').first().click()
 const phase=k=>page.waitForSelector('#game[data-phase="'+k+'"]',{timeout:28000})
 const start=async k=>{await play('start-'+k);await phase('plan');await wait(1010)}

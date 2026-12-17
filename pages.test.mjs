@@ -143,8 +143,13 @@ try{
  await page.locator('a.action').first().click()
  const ready=async()=>{await page.waitForSelector('#world canvas');await page.waitForSelector('#loading',{state:'hidden'})}
  await ready();await shot('play')
- await page.goto(base);await page.locator('a.secondary').first().click()
- await ready();await page.waitForSelector('#years[data-phase="menu"]');await shot('start')
+ await page.goto(base);await page.locator('.actions a.primary').click()
+ await ready();await page.waitForSelector('#starter[data-step="intro"]')
+ await page.locator('[data-learn=exit]').click()
+ await page.goto(base);await page.locator('.actions a.secondary').click()
+ await ready();await page.locator('#build').waitFor()
+ await page.locator('#campaign').click()
+ await page.waitForSelector('#years[data-phase="menu"]');await shot('start')
  await page.locator('[data-year="start"]').click();await page.waitForSelector('#years[data-phase="plan"]')
  await page.locator('[data-year="exit"]').click()
  for(const [name,,,route,selector] of tours){

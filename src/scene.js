@@ -306,6 +306,7 @@ export function createScene(el,g,geo,images,cb){
  function stop(){anim=null;if(flight!==null){flight=null;cb.endFlight()}}
  function fly(end,span=1){
    stop();const dest=end.slice()
+   if(span===0){pose=dest;position();return}
    dest[3]=pose[3]+(((end[3]-pose[3])%360+540)%360-180)
    anim={from:pose.slice(),end:dest,t:start(),span:matchMedia('(prefers-reduced-motion: reduce)').matches?.02:span}
  }

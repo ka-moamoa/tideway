@@ -19,7 +19,7 @@ try{
   }))
   console.log(name,stats)
  }
- const start=async url=>{await page.goto('file://'+resolve(url));await page.waitForSelector('#loading',{state:'hidden'});await page.waitForTimeout(1500)}
+ const start=async url=>{await page.goto('file://'+resolve(url)+'#savannah');await page.waitForSelector('#loading',{state:'hidden'});await page.waitForTimeout(1500)}
  const quality=async choice=>{await act('graphics');await page.selectOption('#quality',choice);await act('close')}
  if(process.argv[2]){await start(process.argv[2]);await sample('prior river')}
  await start('dist/Tideway.html')

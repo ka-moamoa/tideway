@@ -17,7 +17,12 @@ const wait=ms=>page.waitForTimeout(ms)
 const shot=async n=>{await wait(220);await page.screenshot({path:dir+'/'+n+'.png'}); console.log(n,await get('elapsed'),await get('prior'),await get('later'))}
 const hour=async n=>page.locator('#scrub').evaluate((e,n)=>{e.value=n;e.dispatchEvent(new Event('input'))},n)
 const ready=()=>page.waitForSelector('#loading',{state:'hidden',timeout:17000})
-const load=async()=>{await page.goto('file://'+resolve('dist/Tideway.html'));await ready();await wait(1200)}
+const load=async()=>{
+ // Force a fresh document on the second (phone) pass even with a hash route.
+ await page.goto('about:blank')
+ await page.goto('file://'+resolve('dist/Tideway.html')+'#savannah')
+ await ready();await wait(1200)
+}
 const split=async n=>{
   const b=await page.locator('#grip').boundingBox()
   await page.mouse.move(b.x+b.width/2,b.y+b.height/2)

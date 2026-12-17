@@ -1,0 +1,77 @@
+/* Short, synchronized control demonstrations. The unanimated poses are the
+   instructions for reduced motion, print and devices without animation. */
+.lessonFilm{display:block;flex:none;width:110px;height:auto;background:#0a1a23;border-radius:10px;overflow:hidden;pointer-events:none}
+@media(max-width:730px){.lessonFilm{width:82px}}
+.lessonFilm .lf-wave{opacity:0}
+.lessonFilm .lf-clock{transform:translateX(24px)}
+.lessonFilm .lf-scrub{transform:translateX(31px)}
+.lessonFilm .lf-divider{transform:translateX(38px)}
+.lessonFilm .lf-wet{clip-path:inset(0 82px 0 0)}
+.lessonFilm .lf-bus{transform:translateX(65px)}
+.lessonFilm .lf-out{opacity:0}
+@media(prefers-reduced-motion:no-preference){
+ .lessonFilm :is(.lf-clock,.lf-scrub,.lf-divider,.lf-wet,.lf-bus,.lf-out,.lf-after,.lf-wave,.lf-hand,.lf-tools){animation:3.5s cubic-bezier(.36,0,.21,1) infinite}
+ .lessonFilm .lf-wave{animation-name:lf-wave}
+ .lessonFilm .lf-hand{animation-name:lf-hand}
+ .lessonFilm .lf-drag .lf-hand{animation-name:lf-hold}
+ .lessonFilm .lf-clock{animation-name:lf-clock;animation-timing-function:linear}
+ .lessonFilm .lf-scrub{animation-name:lf-scrub}
+ .lessonFilm .lf-divider{animation-name:lf-divider}
+ .lessonFilm .lf-wet{animation-name:lf-wet}
+ .lessonFilm .lf-bus{animation-name:lf-bus}
+ .lessonFilm .lf-out{animation-name:lf-out}
+ .lessonFilm .lf-after{animation-name:lf-after}
+ .lessonFilm .lf-tools{animation-name:lf-tools}
+ .lessonFilm .lf-tools :is(.lf-wave,.lf-hand){animation-duration:1.75s;animation-delay:.42s}
+}
+@keyframes lf-wave{
+ 0%,24%{transform:scale(.65);opacity:0}
+ 26%{opacity:.95}
+ 45%,100%{transform:scale(3.35);opacity:0}
+}
+@keyframes lf-hand{
+ 0%,5%{transform:translate(11px,10px);opacity:0}
+ 16%,38%{transform:none;opacity:1}
+ 25%{transform:scale(.8)}
+ 55%,100%{transform:translate(8px,8px);opacity:0}
+}
+@keyframes lf-hold{
+ 0%,6%{transform:translate(10px,8px);opacity:0}
+ 17%,73%{transform:none;opacity:1}
+ 25%,64%{transform:scale(.85)}
+ 84%,100%{transform:translate(7px,7px);opacity:0}
+}
+@keyframes lf-clock{
+ 0%,25%,100%{transform:none}
+ 78%,93%{transform:translateX(60px)}
+}
+@keyframes lf-scrub{
+ 0%,29%,100%{transform:none}
+ 68%,89%{transform:translateX(63px)}
+}
+@keyframes lf-divider{
+ 0%,29%,100%{transform:translateX(90px)}
+ 68%,89%{transform:translateX(26px)}
+}
+@keyframes lf-wet{
+ 0%,29%,100%{clip-path:inset(0 30px 0 0)}
+ 68%,89%{clip-path:inset(0 94px 0 0)}
+}
+@keyframes lf-bus{
+ 0%,29%,100%{transform:translateX(19px)}
+ 77%,84%{transform:translateX(101px);opacity:1}
+ 90%{transform:translateX(101px);opacity:0}
+ 91%{transform:translateX(19px);opacity:0}
+}
+@keyframes lf-out{
+ 0%,11%,100%{opacity:1}
+ 16%,94%{opacity:0}
+}
+@keyframes lf-after{
+ 0%,25%,100%{opacity:0}
+ 37%,91%{opacity:1}
+}
+@keyframes lf-tools{
+ 0%,33%,100%{transform:none}
+ 59%,91%{transform:translateX(64px)}
+}

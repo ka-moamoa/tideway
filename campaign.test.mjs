@@ -31,7 +31,7 @@ try{
    console.log(await see('#years table'))
  }
  await probeGrid(page)
- await page.goto(url);await ready()
+ await page.goto(url+'#savannah');await ready()
  await shot('river')
  await act('history');assert.equal(await page.locator('.history-story').count(),7)
  await shot('history');await act('historyDebby');assert.match(await see('#drawer'),/Debby/)

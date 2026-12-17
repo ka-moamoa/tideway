@@ -8,7 +8,7 @@ import {tools,sum} from './model.js'
 import {moments,rewind,responseAt,paths,chapters,unlocked,service,year,event,begin,due,cost,cash,toggle,advance,saveYears,restore,districts,additions,projects,portfolio,yearRun,evaluate} from './years.js'
 const $=id=>document.getElementById(id),two=n=>String(n).padStart(2,'0')
 const hints={ditch:'Clear local drains',garden:'Unlock a rain park',road:'Unlock a shuttle stop',pump:'Needs grid power or backup',homes:'Keep water below the door',backup:'Run pumps during a blackout',swarm:'Pump for six hours with power',float:'Lift entrances with the tide',plaza:'Store rain in a public square',vault:'Powered storage under streets',basin:'Slowly release stored water'}
-export function createYears({scene,grid,centers,site,ic,covers,send,changeMap,leave,cue,audio,showRain,moveSplit,saveJSON,historical}){
+export function createYears({scene,grid,centers,site,ic,covers,send,changeMap,leave,cue,audio,showRain,moveSplit,saveJSON,historical,startHere}){
  const root=$('years'),location=site==='pin'?'Pin Point':'Savannah',key='tideway-years-1-'+site
  const d=districts(grid,centers,site)
  let s=null,phase='',path=1,lastPose,base,built,report,focus=0,ticket=0,pending,cut=false,paused=false,now=0,stamp=-1,local=true,previous=null
@@ -57,6 +57,7 @@ export function createYears({scene,grid,centers,site,ic,covers,send,changeMap,le
      <h1>Thirty years in ${location}</h1><p>Meet three fictional neighbors. See how a decision in 2030 changes their streets in 2060.</p>
    </div>
    <div class="yChoices">
+    ${btn('tutorial','play','Start Here · Four guided lessons in Savannah '+ic('right'),'hcPortal')}
     ${btn('historical','book','Historical campaign · 2014–2025 '+ic('right'),'hcPortal')}
     ${s?btn('resume','play',`${s.turn===6?'Review 2060':'Continue '+year(s.turn)} · ${paths[s.path].name}`,'primary yResume'):''}
     <p>Start with five credits. Protect buildings and streets, send a bus and decide what grows between storms. Retry for free. Unspent credits carry over.</p>
@@ -478,6 +479,7 @@ export function createYears({scene,grid,centers,site,ic,covers,send,changeMap,le
    if(a==='audio'){audio(true).then(()=>{const b=root.querySelector('[data-year=audio]');if(b){b.innerHTML=ic(audio()?'loud':'silent');b.setAttribute('aria-pressed',audio())}});return}
    if(a==='save'){saveJSON(saveYears(s),'Tideway-'+site+'-'+year(s.turn)+'.json');return}
    if(phase==='menu'){
+     if(a==='tutorial'){exit();startHere();return}
      if(a==='historical'){exit();historical();return}
      if(a==='preview'){preview();return}
      if(a==='path'){path=+k;root.querySelectorAll('.yPaths button').forEach((b,i)=>b.setAttribute('aria-pressed',path===i))}

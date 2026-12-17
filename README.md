@@ -1,6 +1,8 @@
 # Tideway for Savannah and Pin Point
 
-[Play now](https://ka-moamoa.github.io/tideway/play/) · [Start a campaign](https://ka-moamoa.github.io/tideway/play/#savannah/campaign) · [Preview 2060](https://ka-moamoa.github.io/tideway/play/#savannah/2060) · [Watch the teaser](https://ka-moamoa.github.io/tideway/#watch/teaser) · [Gameplay tour](https://ka-moamoa.github.io/tideway/#watch/walkthrough) · [Field guide](https://ka-moamoa.github.io/tideway/guide/)
+[Start Here](https://ka-moamoa.github.io/tideway/play/#savannah/start) · [Sandbox](https://ka-moamoa.github.io/tideway/play/#savannah) · [Start a campaign](https://ka-moamoa.github.io/tideway/play/#savannah/campaign) · [Preview 2060](https://ka-moamoa.github.io/tideway/play/#savannah/2060) · [Watch the teaser](https://ka-moamoa.github.io/tideway/#watch/teaser) · [Gameplay tour](https://ka-moamoa.github.io/tideway/#watch/walkthrough) · [Field guide](https://ka-moamoa.github.io/tideway/guide/)
+
+New players who open the game without a map link begin with **Start Here**. Follow the river to West Gaston Street, play a storm, plant a rain garden, compare access and schedule a pickup during a simulated Helene outage. The nine silent animated illustrations work offline. Reduced motion gives still instructions. Choose the chapter name to repeat unlocked lessons, or exit to Sandbox at any point. Reopen the tutorial through **Campaign** or **Help**. Progress is saved locally, separately from game saves and project budgets. Direct mode links bypass onboarding.
 
 ![Savannah riverfront in Tideway](docs/media/poster.jpg)
 
@@ -109,6 +111,7 @@ The build writes `dist/Tideway.html`, `dist/Field-guide.html` and `dist/Playthro
 
 - `missions.test.mjs` checks project assignments at every mission site, credits and shuttle costs. It exercises scoring under sample plans on both maps. The test file contains possible strategies.
 - `streets.test.mjs` and `traffic.test.mjs` check road coverage, lane direction, motion, zoom limits and flood and tree closures in both places.
+- `lessonModel.test.mjs` checks the garden and road example against the solver. After building, `npm run test:start` plays through both bus options, mobile touch, reduced motion, progress and Sandbox return.
 - `gridLight.test.mjs` checks outage timing, restoration and resets. After building, `npm run test:power` checks the rendered grid, backup lights, pickup capacity, mobile layout and replay controls on both maps.
 - `daylight.test.mjs` and `lamps.test.mjs` check local time, daylight transitions and streetlight placement. Run `npm run test:daylight` after building to check time previews, vehicle lighting, reduced motion, visual layers and mobile controls in a browser.
 - `trafficVolume.test.mjs`, `walkers.test.mjs` and `canopy.test.mjs` cover station matching, the walking routes and tree placement.
