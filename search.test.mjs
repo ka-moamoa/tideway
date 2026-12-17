@@ -8,7 +8,8 @@ assert.ok(index.count>8000)
 for(const [q,expected] of [
  ['2 East Bay Street, Savannah GA 31401','2 E Bay St'],['222 E Harris St','222 E Harris St'],
  ['chatham sq','Chatham Square'],['city hall','Savannah City Hall'],['Drayton','Drayton Street'],
- ['123 west gordon street, savannah, georgia','123 W Gordon St'],['Forsyth','Forsyth Park']
+ ['123 west gordon street, savannah, georgia','123 W Gordon St'],['Forsyth','Forsyth Park'],
+ ['Forsyth fountain','Forsyth Park Fountain']
 ])assert.equal(index.find(q)[0].name,expected)
 assert.equal(index.find('9999999 Bull St').length,0)
 for(const [name,x,z] of addresses){

@@ -39,12 +39,27 @@ const areas=pin?places.slice(0,7).map(([n,,x,z,d])=>[n,x,z,14,d]):[
  ['Forsyth Park',-494,1350,20,900],['Cathedral Basilica',-4,563,70,490],['Eastern Wharf',1154,138,18,990],
  ['Savannah River',74,-539,3,870]]
 const names={...Object.fromEntries(Object.entries(presets).map(([k,v])=>[k,v.name])),...Object.fromEntries(rainYears.map(n=>['freq'+n,n+'-year rainfall'])),debby:'Storm Debby',...archiveNames,import:'Imported rain'}
-const streetStart=/^#(savannah|pin-point)\/streets$/.test(location.hash)
-let state={...defaultSettings,site},clock=streetStart?0:14,playing=false,speed=1,mode=0,base,plan,baseline=false
+// Scenic links open on a dry hour without changing the normal start view.
+const tours={
+ '#savannah/streets':[68,244,163,19,54],
+ '#pin-point/streets':[40,189,183,34,54],
+ '#savannah/colonial':[126,356,286,16,60],
+ '#savannah/forsyth':[-415,1027,169,192,44],
+ '#savannah/lafayette':[-38,594,188,-111,28],
+ '#pin-point/park':[-186,219,141,23,54]
+}
+const scenic=tours[location.hash]
+const landmarkViews={
+ 'Forsyth Park Fountain':tours['#savannah/forsyth'],
+ 'Colonial Park Cemetery':tours['#savannah/colonial'],
+ 'Lafayette Square':tours['#savannah/lafayette'],
+ 'Pin Point Neighborhood Park':tours['#pin-point/park']
+}
+let state={...defaultSettings,site},clock=scenic?0:14,playing=false,speed=1,mode=0,base,plan,baseline=false
 let grid,geo,centers,scene,worker,job=0,busy=false,panel='',toast,activeTool='',angle=0,actions=[],undo=[],inspect=null
 const journal=newJournal()
 let chronicle,forecast,years,game,coaching,stressBase=null,oddsFactor=2,oddsSeed=1
-let custom=null,activeWeather=0,showLabels=true,showRain=true,showTraffic=true,currentFrame=-1,previousRun,previousMode,flyover=false
+let custom=null,activeWeather=0,showLabels=true,showRain=true,showTraffic=true,showWalkers=true,trafficYear=0,currentFrame=-1,previousRun,previousMode,flyover=false
 const budget=()=>12-sum(actions.map(a=>tools[a.type].cost)), current=()=>baseline?base:plan
 const tip=(s,ms=2850)=>{clearTimeout(toast);$('notice').textContent=s;$('notice').hidden=!s;if(s)toast=setTimeout(()=>$('notice').hidden=true,ms)}
 const $drawer=$('drawer')
@@ -339,7 +354,10 @@ function displayPanel(){
  <select id="quality">${[['auto','Automatic'],['high','Detailed'],['lite','Lightweight']].map(([k,v])=>`<option value="${k}" ${graphics===k?'selected':''}>${v}</option>`).join('')}</select>
  <div id="renderHealth"></div>
  <label>Street traffic<input id="trafficToggle" type="checkbox" ${quietMotion.matches?'disabled':showTraffic?'checked':''}></label>
- <p>${quietMotion.matches?'Reduced motion hides passing cars.':'Zoom in to see passing cars. They don’t affect evacuation results.'}</p>
+ <label>People walking<input id="walkToggle" type="checkbox" ${quietMotion.matches?'disabled':showWalkers?'checked':''}></label>
+ <label for="trafficYear">Traffic reference year</label>
+ <select id="trafficYear">${[0,2023,2022,2017,2016,2014].map(v=>`<option value="${v}" ${trafficYear===v?'selected':''}>${v||'Auto · storm year or 2023'}</option>`).join('')}</select>
+ <p>${quietMotion.matches?'Reduced motion hides cars and walkers.':'Zoom in for passing cars and walkers.'} Georgia DOT annual averages guide traffic on covered roads. Missing years use 2023. Tap a street to see the reference. These visuals don’t affect evacuations.</p>
  <p>Automatic adjusts to your screen and frame rate. It starts with lighter effects on phones.</p>
  <p>Detailed adds moving clouds, reflected buildings, rain ripples and finer brickwork. Two views can make slower devices work harder.</p>
  <p>Lightweight reduces pixel density and skips the reflection pass. All modes use the same water depths and building counts.</p>
@@ -397,7 +415,8 @@ function locate(hit){
  selected=hit
  const {name,x,z,d,kind}=hit
  $('location').firstElementChild.textContent=name+(kind==='Address'?' · Approx.':'')
- scene.fly([x,z,d,mode===0?scene.getPose()[3]:0,kind==='Neighborhood'?64:mode===0?49:68],1.25)
+ const view=mode===0&&landmarkViews[name]
+ scene.fly(view||[x,z,d,mode===0?scene.getPose()[3]:0,kind==='Neighborhood'?64:mode===0?49:68],1.25)
 }
 
 let autoJob=0
@@ -456,7 +475,7 @@ function redraw(force=false){
  currentFrame=i;previousRun=r;previousMode=mode;legend(mode)
  compareNumbers()
  scene.area(comparing&&local&&mode!==2?nearby:null)
- scene.display(frame,r,mode,showRain,base,comparing?base.frames[i]:null)
+ scene.display(frame,r,mode,showRain,base,comparing?base.frames[i]:null,trafficYear||Number(record?.year))
  $('rain').textContent=inch(sum(forcing(state).mm.slice(0,peak?24:i)))
  $('tide').textContent=feet(peak?Math.max(...r.frames.map(a=>a.tide)):frame.tide)
  $('rCaption').textContent=peak?'Rain total':'Rain so far'
@@ -510,7 +529,7 @@ function receive({id,baseline:b,plan:p,test,stressResult,testBase,...data}){
  if(found&&$('loading').hidden)tip('Discovery · '+found+'  —  See Discover',4300)
  $('loading').hidden=true
  plot();redraw(true);markers()
- if(id===1&&streetStart)scene.fly(pin?[40,189,183,34,54]:[68,244,163,19,54],1.75)
+ if(id===1&&scenic)scene.fly(scenic,1.75)
  if(id===autoJob){autoJob=0;speed=1;playing=true;player()}
  if(id===1&&/^#(?:savannah|pin-point)\/storms(?:\/[a-z]+)?$/.test(location.hash)){
     const storm=location.hash.split('/')[2]
@@ -741,6 +760,8 @@ $drawer.onchange=e=>{
  if(id==='power')draft.power=checked
  if(id==='labelsToggle')showLabels=checked
  if(id==='trafficToggle'){showTraffic=checked;scene.showTraffic(checked)}
+ if(id==='walkToggle'){showWalkers=checked;scene.showWalkers(checked)}
+ if(id==='trafficYear'){trafficYear=+value;redraw(true)}
  if(id==='rainToggle'){showRain=checked;redraw(true)}
  if(id==='member'){
    const i=+value;draft.member=i
@@ -773,7 +794,7 @@ function labels(project,pose){
    const node=nodes[i],a=actions[i-areas.length],p=a?[a.x,a.z,26]:areas[i].slice(1),v=project(...p)
    const {x,y}=v
    const hide=(panel==='places'&&x<450)||comparing&&(a?x<width*divider/100+20:!flyover||y<214||Math.abs(x-width*divider/100)<84)||!v.visible||!a&&(!showLabels||mode===2||pose[2]>2700||activeTool||inspect||bounds.length>=(mobile()?2:5))||x<67||x>width-65||y<(mobile()?169:137)||y>height-145||
-   !a&&(i===9&&mobile()||x<(mobile()?269:310)&&y<(mobile()?256:430)||bounds.some(([u,w])=>Math.abs(u-x)<143&&Math.abs(w-y)<65))
+   !a&&(i===9&&mobile()||x<(mobile()?310:330)&&y<(mobile()?344:430)||bounds.some(([u,w])=>Math.abs(u-x)<143&&Math.abs(w-y)<65))
    node.hidden=hide
    if(!hide){bounds.push([x,y]);node.style.transform=`translate3d(${x}px,${y}px,0) translate(-50%,-100%)`}
  }
@@ -830,11 +851,19 @@ function pairedReadout(i,near){
  <table><tbody><tr><td>${exposureTime(base,i)}</td><td>${exposureTime(plan,i)}</td></tr></tbody></table>
  <p>${peak?'Local peaks can occur at different hours.':'Road status uses the nearest modeled link.'}</p>`
 }
+function roadVolume(near){
+ if(near.distance>28||near.b)return ''
+ const match=scene.trafficReading(near.link)
+ if(!match)return ''
+ const {station,aadt,year}=match
+ const note=year===2023?' · '+station.type.toLowerCase():''
+ return `<p class="traffic-count">GDOT · ${year}${note}<br><b>${f(aadt)} vehicles/day</b><br>Annual average at ${escape(station.id)}</p>`
+}
 function readout(){
  const {x,z,near}=inspect,i=grid.cell(x,z),r=current(),a=r.frames[mode===1?r.peaktime[i]:Math.floor(clock)]
  $('readout').hidden=false
  $('readout').innerHTML=`<button data-act="dismiss" aria-label="Close location" class="close">${ic('x')}</button>${grid.wet[i]?'<h3>Water body</h3><p>Depth estimates cover land only.</p>':`<h3>${escape(near.n)}</h3><small>Nearest road · ${Math.round(near.distance)} m away</small>
- ${comparing?pairedReadout(i,near):`<p>${mode===1?'Depth at local peak':'Hourly ground depth'} <b>${feet(a.depth[i])}</b><br>Peak <b>${feet(r.peak[i])}</b> ${r.peak[i]>.002?'at hour '+r.peaktime[i]:''}<br>Baseline peak <b>${feet(base.peak[i])}</b></p><p>First exposure · total duration<br><b>${exposureTime(r,i)}</b><br>6 in over entry · 5 min steps</p><p>Road link at hour ${mode===1?r.peaktime[i]:Math.floor(clock)} · ${near.b?'Unassessed bridge':a.blocked[near.link]?'Cut in this scenario':'Below scenario cutoff'}</p>`}${wide('inspectZoom','target','Focus here')}<div class="set">${wide('watchHere','users','Study this block')}</div>`}`
+ ${comparing?pairedReadout(i,near):`<p>${mode===1?'Depth at local peak':'Hourly ground depth'} <b>${feet(a.depth[i])}</b><br>Peak <b>${feet(r.peak[i])}</b> ${r.peak[i]>.002?'at hour '+r.peaktime[i]:''}<br>Baseline peak <b>${feet(base.peak[i])}</b></p><p>First exposure · total duration<br><b>${exposureTime(r,i)}</b><br>6 in over entry · 5 min steps</p><p>Road link at hour ${mode===1?r.peaktime[i]:Math.floor(clock)} · ${near.b?'Unassessed bridge':a.blocked[near.link]?'Cut in this scenario':'Below scenario cutoff'}</p>${roadVolume(near)}`}${wide('inspectZoom','target','Focus here')}<div class="set">${wide('watchHere','users','Study this block')}</div>`}`
 }
 function saveJSON(data,name){
  const a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}))

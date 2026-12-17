@@ -129,7 +129,42 @@ export function details(g,geo){
     const ray=r=>front(-4.82,31.4+r*Math.cos(tau*j/12),r*Math.sin(tau*j/12))
     beam(ray(.45),ray(3.17),.14,.14,stone)
   }
-  flush('Cathedral · belfries and rose window')
+  // West front facing Abercorn. Model the stepped forecourt, three
+  // recessed portals and the tracery beneath the existing rose window.
+  const grade=g.height(-11,560)
+  box(front(-13,grade+.02,0),12.15,.19,28,0xaf7960,a)
+  for(let j=0;j<13;j++)box(front(-13+j*.46,grade+.18+j*.225,0),.53,.35,25.8,stone,a)
+  box(front(-5.84,grade+1.55,0),3.52,3.1,25.8,ivory,a)
+  for(const v of [-8.9,0,8.9]){
+    const span=v===0?2.72:2.22
+    box(front(-4.98,20.5,v),1.96,17.4,8.72,stone,a)
+    box(front(-5.94,grade+5.88,v),.28,5.68,span*2,iron,a)
+    for(const side of [-1,1]){
+      box(front(-6.12,grade+5.48,v+side*span*.47),.23,4.8,span*.86,0x793f2c,a)
+      box(front(-6.3,grade+5.5,v+side*.24),.17,.8,.08,brass,a)
+      for(const q of [.26,.91]){
+        const edge=side*(span+q)
+        column(front(-6.15,grade+6,v+edge),.28,5.8,ivory)
+        box(front(-6.16,grade+8.81,v+edge),.94,.47,.77,ivory,a)
+        const arch=t=>front(-6.29,grade+8.95+4.7*t,v+edge*(1-t*t))
+        for(let j=0;j<6;j++)beam(arch(j/6),arch((j+1)/6),.39,.33,ivory)
+      }
+      beam(front(-6.18,grade+10,v+side*4.28),front(-6.18,grade+15.2,v),.45,.48,ivory)
+    }
+    for(let j=0;j<15;j++){
+      const t=(j+.5)/15
+      box(front(-5.96,grade+8.69+t*4.82,v),.22,.36,2*span*(1-t*t),glass,a)
+    }
+  }
+  for(const v of [-12.79,-4.34,4.34,12.79]){
+    column(front(-6.07,21,v),.59,18.5,ivory,.43,8)
+    column(front(-6.07,31,v),.77,3.38,ivory,.064,8)
+  }
+  for(const sign of [-1,1]){
+    const v=sign*8.9
+    for(const j of [-1,1])box(front(-4.76,31.6,v+j*1.27),.38,4.92,1.46,glass,a)
+  }
+  flush('Cathedral · belfries, portals and rose window')
 
   const fountain=geo.water.find(w=>w.n==='Forsyth Park Fountain')
   if(fountain){

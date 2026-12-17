@@ -20,7 +20,7 @@ Choose **Search Savannah** or press **/**. Try **123 W Gordon St**, **Chatham Sq
 
 The Savannah index covers downtown and part of Hutchinson Island. It contains 8,589 approximate addresses from the [2025 SAGIS and Chatham County Board of Assessors parcel digest](https://pub.sagis.org/arcgis/rest/services/OpenData/Parcels/FeatureServer/27). Pins represent parcel centers. Entrances, units and some addresses can differ or be missing. Search a nearby street or square if a location is missing. Search text stays on the device.
 
-Browse 25 Savannah neighborhood and area views, 40 landmarks including The Harambee House, 22 squares and 12 parks. A neighborhood view centers the camera on the portion within the map. It does not select an official boundary for flood counts. [Savannah neighborhood data](https://pub.sagis.org/arcgis/rest/services/OpenData/Community/MapServer/10) comes from the City of Savannah and SAGIS.
+Browse 25 Savannah neighborhood and area views, 41 landmarks including The Harambee House, 22 squares and 12 parks. A neighborhood view centers the camera on the portion within the map. It does not select an official boundary for flood counts. [Savannah neighborhood data](https://pub.sagis.org/arcgis/rest/services/OpenData/Community/MapServer/10) comes from the City of Savannah and SAGIS.
 
 Save your project before changing maps. Choose **Switch to Pin Point** in Search or Community. The separate Pin Point map has 961 address labels and ten viewpoints. Try **Pin Point Heritage Museum**, **Sweetfield of Eden Baptist Church** or **Diamond Causeway**. An empty result may mean the location is on the other map.
 
@@ -28,11 +28,19 @@ Save your project before changing maps. Choose **Switch to Pin Point** in Search
 
 Zoom in on [East Oglethorpe Avenue](https://ka-moamoa.github.io/tideway/play/#savannah/streets) or [Diamond Causeway](https://ka-moamoa.github.io/tideway/play/#pin-point/streets). Both links open a new view at hour zero. Watch the streets as the storm builds. Switch to **Access** to check which links the model marks as closed.
 
-Street widths, curb lines and crossings are illustrations drawn along mapped roads. The little passing cars are scenery. They avoid modeled closures and fade away in wide views. Their presence or absence cannot tell you whether a road is safe or how much traffic it carries. They have no effect on evacuation timing or scores. When you follow an evacuation, the highlighted vehicles show the modeled trips.
+Select a street in the 3D view. Where a nearby station matches the road, the panel shows Georgia DOT’s annual average vehicles per day, the station ID and the year used. In **Graphics and effects → Traffic reference year**, try 2014 and then 2023 on East Oglethorpe Avenue. How much did the annual average change? What else would you need to estimate how long an evacuation would take?
+
+Auto uses the storm year when available. The [traffic data](https://github.com/ka-moamoa/tideway/blob/main/geo/TRAFFIC.md) cover 2014, 2016, 2017, 2022 and 2023. Missing years use the station’s 2023 figure. Roads without a match use a generic pattern. Some annual figures are estimates. Car density gives a visual impression of busier and quieter roads. It cannot tell you what happened at a particular hour or during a storm.
+
+## Walk through the parks
+
+Visit [Colonial Park Cemetery](https://ka-moamoa.github.io/tideway/play/#savannah/colonial), [Lafayette Square beside the cathedral](https://ka-moamoa.github.io/tideway/play/#savannah/lafayette), [Forsyth Park Fountain](https://ka-moamoa.github.io/tideway/play/#savannah/forsyth) or [Pin Point Neighborhood Park](https://ka-moamoa.github.io/tideway/play/#pin-point/park). To stay in your current session, press **/** and search for the place on your map. Zoom in to see people walking together. Then advance the storm and look for changes in access.
+
+The paths in Forsyth and Colonial Park follow mapped footways. Plantings, memorial markers and street details are illustrations. Cars and walkers fade at a distance and avoid modeled closures. They have no effect on evacuation times or scores. The highlighted evacuation vehicles show the modeled trips. Use local emergency guidance for real travel decisions.
 
 ## Choose a graphics setting
 
-Open **Graphics and effects** with the landscape icon above the compass. It shows the active setting, render resolution and approximate frame rate. Turn off **Street traffic** here for a quieter map. The game also respects your device’s reduced motion setting. Try the same scene with each setting before a public workshop.
+Open **Graphics and effects** with the landscape icon above the compass. It shows the active setting, render resolution and approximate frame rate. Turn off **Street traffic** or **People walking** here for a quieter map. The game also respects your device’s reduced motion setting. Try the same scene with each setting before a public workshop.
 
 | Setting | What changes | When to use it |
 |---|---|---|

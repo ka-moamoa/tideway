@@ -1,6 +1,6 @@
 # Finding places in Savannah
 
-`data/places.json` contains 98 camera destinations in the downtown map. The catalog covers 25 neighborhoods and areas, 39 landmarks, 22 historic squares and 12 parks. Each record stores a place name, category, east and south offsets in metres, a camera distance in metres and additional search terms. The app adds The Harambee House from the [community layer](COMMUNITY.md) at runtime, giving 99 downtown search destinations including 40 landmarks. [Map sources and limits](DATA.md) gives the origin, coordinate conversion and extent.
+`data/places.json` contains 99 camera destinations in the downtown map. The catalog covers 25 neighborhoods and areas, 40 landmarks, 22 historic squares and 12 parks. Each record stores a place name, category, east and south offsets in metres, a camera distance in metres and additional search terms. The app adds The Harambee House from the [community layer](COMMUNITY.md) at runtime, giving 100 downtown search destinations including 41 landmarks. [Map sources and limits](DATA.md) gives the origin, coordinate conversion and extent.
 
 ## How to read a destination
 
@@ -17,3 +17,13 @@ A neighborhood destination frames the part of the neighborhood visible on this m
 Query the [neighborhood layer in GeoJSON](https://pub.sagis.org/arcgis/rest/services/OpenData/Community/MapServer/10/query?where=1%3D1&geometry=-81.116622%2C32.056857%2C-81.065778%2C32.096536&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=NAME&returnGeometry=true&outSR=4326&f=geojson). Use the map conversion in [DATA.md](DATA.md), intersect with the local bounds and choose a point on each clipped surface. For named buildings and parks, the initial center is the mean of the vertices of the footprint in `city.json`. Check the camera position against the current scene and retain the matching aliases. The catalogue was checked for in-bounds positions and land coverage. The bridge and river viewpoints intentionally target water.
 
 Please retain the City and SAGIS credits with the data. The locations adapted from [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) carry the [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/) terms described in [DATA.md](DATA.md).
+
+## Park views
+
+The cemetery, Lafayette Square, Forsyth Park Fountain and Pin Point Neighborhood Park have closer camera views in 3D. The separate Forsyth Park search result keeps the wide view.
+
+The scene uses original procedural artwork. Real photographs provide visual references for the [Colonial Park Cemetery gate](https://www.loc.gov/item/2017880431/), [Lafayette Square](https://www.savannahga.gov/Gallery.aspx?PID=374) and [Forsyth fountain](https://www.loc.gov/item/2011634078/). The mapped footways in Colonial Park and Forsyth guide the surfaces and walking paths. Square templates, planting patterns, trees, furniture and memorials are illustrative. They do not document individual graves, tree locations or current park conditions.
+
+[Chatham County’s park directory](https://parks.chathamcountyga.gov/parks/park/neighborhood-parks) lists a basketball court at Pin Point. The game illustrates a half court beside the mapped building. Court size, paint, walks and seating are design approximations.
+
+The ground artwork uses the street texture tiles and the same flood surface as the rest of the map. Decorative trees and pedestrians are separate from the storm debris and evacuation models.

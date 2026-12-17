@@ -1,3 +1,7 @@
+import {grove} from './canopy.js'
+import {createParks} from './parks.js'
+import {createWalkers} from './walkers.js'
+import trafficArchive from '../data/traffic.json'
 import {createTraffic} from './traffic.js'
 import {streetAtlas} from './streets.js'
 import {fleet,districtMap,props} from './props.js'
@@ -7,7 +11,7 @@ import {details} from './details.js'
 import {optics,riverOptics,waveTile} from './water.js'
 import * as T from 'three'
 import earcut from 'earcut'
-import {bitmap,terrain,city,rooftopStories,landmarks,grove,common,rand,boxes} from './geometry.js'
+import {bitmap,terrain,city,rooftopStories,landmarks,common,rand,boxes} from './geometry.js'
 import {makeShip} from './ship.js'
 import {tools,clamp} from './model.js'
 const V=T.Vector3
@@ -174,7 +178,8 @@ export function createScene(el,g,geo,images,cb){
  }
  const right=field()
  let left=null,divide=null,quality='auto',automatic=!mobile
- const uniforms={streetData:{value:streetAtlas(g.network,g.pin)},waves:{value:waveTile()},motion:{value:right.motion},inland:{value:0},envMapWater:{value:target.texture},pixels:{value:new T.Vector2()},groundPlane:{value:0},bow:{value:new V(1e5,1e5,0)},streaks:{value:1},blendTime:{value:0},clock:{value:0},depths:{value:right.tex},reflected:{value:target.texture},
+ const parks=createParks(g,geo)
+ const uniforms={parkMap:{value:parks.map},parkBasis:{value:parks.basis},streetData:{value:streetAtlas(g.network,g.pin,parks)},waves:{value:waveTile()},motion:{value:right.motion},inland:{value:0},envMapWater:{value:target.texture},pixels:{value:new T.Vector2()},groundPlane:{value:0},bow:{value:new V(1e5,1e5,0)},streaks:{value:1},blendTime:{value:0},clock:{value:0},depths:{value:right.tex},reflected:{value:target.texture},
    mode:{value:0},storm:{value:.55},zone:{value:new V(0,0,-1)},detail:{value:+automatic},change:{value:0},haze:{value:new T.Color(.76,.83,.85)}}
  const sky=new T.Mesh(new T.SphereGeometry(9500,36,16),new T.ShaderMaterial({uniforms,vertexShader:vertex,fragmentShader:skyShader,side:T.BackSide,depthWrite:false}))
  sky.renderOrder=-100
@@ -191,7 +196,7 @@ export function createScene(el,g,geo,images,cb){
  renderer.shadowMap.type=T.PCFShadowMap
  renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true
  const {map,pixels}=bitmap(images,{...geo,pin:g.pin})
- const land=right.land=terrain(g,map,uniforms),water=river(geo,uniforms),roads=right.roads=streetMap(g),trees=grove(g,pixels,geo,uniforms)
+ const land=right.land=terrain(g,map,uniforms),water=river(geo,uniforms),roads=right.roads=streetMap(g),trees=grove(g,pixels,geo,uniforms,parks)
  function baselineField(){
    if(left)return left
    left=field()
@@ -204,10 +209,10 @@ export function createScene(el,g,geo,images,cb){
  const ship=g.pin?new T.Group():makeShip()
  const rain=rainSystem(),actions=new T.Group()
  const eaves=new Float32Array(geo.buildings.length).fill(NaN)
- scene.add(hemi,sun,sun.target,sky,sea,land,city(geo,g,uniforms,eaves),trees,g.pin?new T.Group():landmarks(g),details(g,geo),ship,water,roads.group,rain.rain,actions)
+ scene.add(hemi,sun,sun.target,sky,sea,land,city(geo,g,uniforms,eaves),trees,parks.group,g.pin?new T.Group():landmarks(g),details(g,geo),ship,water,roads.group,rain.rain,actions)
  const vehicles=fleet(scene,g),district=districtMap(scene,g)
- const traffic=createTraffic(scene,g)
- let trafficOn=true,hasTrips=false,overlay=false
+ const traffic=createTraffic(scene,g,trafficArchive),walkers=createWalkers(scene,g,geo,parks.walks)
+ let trafficOn=true,walking=true,hasTrips=false,overlay=false
  function layer(key,features){
    overlay=!!key
    district(key,features)
@@ -360,20 +365,22 @@ export function createScene(el,g,geo,images,cb){
  const gold=new T.Color(0xffdfae),overcast=new T.Color(0xd5edff)
  const fair=new T.Color(0xf5f5e9),rainy=new T.Color(0xd4eaff)
  const clearAir=new T.Color(.97,.844,.68),stormAir=new T.Color(.57,.68,.76)
- function display(frame,run,newMode,showRain,original,referenceFrame){
+ function display(frame,run,newMode,showRain,original,referenceFrame,year){
    mode=newMode;uniforms.mode.value=mode
    const weather=mode===0?Math.min(frame.rain/24,1):0
    uniforms.streaks.value=showRain?1:0
    raining=showRain?weather:0
    const ref=mode===1||!referenceFrame?original.peak:referenceFrame.depth
    prepare(right,frame,run,ref)
-   traffic.prepare(frame,run.frames[Math.min(24,frame.hour+1)])
+   const next=run.frames[Math.min(24,frame.hour+1)]
+   traffic.prepare(frame,next,year)
+   walkers.prepare(frame,next)
    if(referenceFrame)prepare(baselineField(),referenceFrame,original,ref)
    uniforms.change.value=referenceFrame?1:0
    tide=mode===1?Math.max(...run.frames.map(f=>f.tide)):frame.tide
    tideStart=tide;tideRise=mode===0?run.frames[Math.min(24,frame.hour+1)].tide-tide:0
    water.position.y=tide+.12
-   trees.visible=mode===0
+   trees.visible=parks.group.visible=mode===0
    if(stories)stories.visible=mode===0
    uniforms.storm.value=weather
    sun.color.copy(gold).lerp(overcast,weather);sun.intensity=mode===0?3.26-.9*weather:3.26
@@ -516,8 +523,9 @@ export function createScene(el,g,geo,images,cb){
    uniforms.inland.value=+inland;uniforms.groundPlane.value=plane
    // Ambient street life is cosmetic. Keep decision overlays and modeled
    // evacuation trips free of background cars, including paused trips.
-   traffic.draw(t-epoch,pose,!!uniforms.detail.value,
-     trafficOn&&mode===0&&!overlay&&divide===null&&!hasTrips&&vehicleTime<0&&!reducedMotion.matches)
+   const ambient=mode===0&&!overlay&&divide===null&&!hasTrips&&vehicleTime<0&&!reducedMotion.matches
+   traffic.draw(t-epoch,pose,!!uniforms.detail.value,ambient&&trafficOn)
+   walkers.draw(t-epoch,pose,!!uniforms.detail.value,ambient&&walking)
    if(uniforms.detail.value&&(dirty&&t-mirrorTime>.056||t-mirrorTime>.42)&&mode===0){
      show(right)
      mirror.copy(cam)
@@ -535,5 +543,5 @@ export function createScene(el,g,geo,images,cb){
    cb.labels(screen,pose)
  }
  requestAnimationFrame(render)
- return {display,area,growth,neighborhoods,incidents:state=>{neighborhoods.roadView(state?.trees);incidents(state)},followBus,graphics,layer,setTrips,showTraffic:on=>trafficOn=on,drive:t=>vehicleTime=t,blend:q=>uniforms.blendTime.value=q,detail:()=>!!uniforms.detail.value,split:value=>{divide=value},projects,fly,tour,zoom,stop,pan,home:()=>fly(home),orbit:(degrees,tilt=0)=>fly([pose[0],pose[1],pose[2],pose[3]+degrees,clamp(pose[4]+tilt,9,87)],.45),top:()=>fly([pose[0],pose[1],Math.max(1150,pose[2]),0,pose[4]<70?83:32]),focus:(x,z,d=650)=>fly([x,z,d,pose[3],48]),getPose:()=>pose,renderer,hold}
+ return {display,area,growth,neighborhoods,incidents:state=>{neighborhoods.roadView(state?.trees);incidents(state)},followBus,graphics,layer,setTrips,trafficReading:traffic.reading,showTraffic:on=>trafficOn=on,showWalkers:on=>walking=on,drive:t=>vehicleTime=t,blend:q=>uniforms.blendTime.value=q,detail:()=>!!uniforms.detail.value,split:value=>{divide=value},projects,fly,tour,zoom,stop,pan,home:()=>fly(home),orbit:(degrees,tilt=0)=>fly([pose[0],pose[1],pose[2],pose[3]+degrees,clamp(pose[4]+tilt,9,87)],.45),top:()=>fly([pose[0],pose[1],Math.max(1150,pose[2]),0,pose[4]<70?83:32]),focus:(x,z,d=650)=>fly([x,z,d,pose[3],48]),getPose:()=>pose,renderer,hold}
 }

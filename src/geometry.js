@@ -114,6 +114,8 @@ export function patch(s){return s.replace('#include <common>','#include <common>
 // Aggregate facades and roof triangles. Each wall has local coordinates in
 // metres for doors, window bays, parapets and stonework at any viewing angle.
 export function city(data,g,uniforms,eaves){
+ // Preserve existing facade and roof variations independently of tree density.
+ seed=g.pin?4245429247:2342978086
  const pos=[],idx=[],attr=[],col=[],xy=[],anchor=[],color=new T.Color()
  const roofColors=[0x796b60,0x93806d,0xa26347,0xa8a7a5,0x85817a,0xbdb7aa,0x868583,0xaf9f90,0x697479,0xbaa998,0xa29584]
  const brick=[0x955942,0xa9644c,0xb47250,0xc4916d,0xa45542,0xab6d4b,0x965343,0xc69571,0xb8835e]
@@ -340,67 +342,6 @@ export function boxes(items){
  })
  inst.castShadow=inst.receiveShadow=true
  return inst
-}
-export function grove(g,pixels,geoData,uniforms){
- const trees=[],trunks=[]
- for(let i=0;i<145000;i++){
-   let x=(rand()-.5)*4700,z=rand()*4300-1950
-   const core=i<36000
-   if(core){x=(rand()-.5)*1820;z=rand()*1840-660}
-   if(Math.hypot(x,z)>1700&&rand()<.52)continue
-   let ix=Math.floor((x+2400)*4096/4800),iz=Math.floor((z+2000)*3755/4400)
-   let off=4*(iz*4096+ix),r=pixels[off],v=pixels[off+1],b=pixels[off+2]
-   if(g.pin&&g.height(x,z)<1.6)continue
-   if(g.wet[g.cell(x,z)]||v<25||v>144||v<r*(core?.96:1.04)||v<b*(core?1.065:1.16)||v-r<(core?-2:5))continue
-   if(v>112&&rand()>.19)continue
-   if(core&&rand()>.42)continue
-   let y=g.height(x,z),h=rand()*7+9
-   const tint=choice([0x44612d,0x456131,0x698238,0x496930,0x2b5333,0x597838,0x385a26,0x759141,0x3b5424,0x28553d])
-   let radius=rand()*3.3+5.3
-   trunks.push([x,y+h*.35,z,.64,h*.73,.64,0,0x5a4a31])
-   trees.push([x,y+h*.8,z,radius,h*.47,tint])
-   if(Math.hypot(x,z)<1400)trees.push([x+radius*.5,y+h*.7,z-2,radius*.77,h*.35,tint])
- }
- for(let {p,n} of geoData.parks){
-   if(!n||!(/Square|Park/.test(n)))continue
-   const [cx,cz]=centroid(p)
-   if(Math.hypot(cx,cz)>1850)continue
-   for(let i=0;i<p.length;i++){
-     let a=p[i],b=p[(i+1)%p.length],d=Math.hypot(a[0]-b[0],a[1]-b[1])
-     for(let j=0;j<d;j+=10+rand()*8){
-       let x=(a[0]+(b[0]-a[0])*j/d)*.87+cx*.13,z=(a[1]+(b[1]-a[1])*j/d)*.87+cz*.13
-       let y=g.height(x,z),h=rand()*6+11
-       if(g.wet[g.cell(x,z)]||rand()<.12)continue
-       trunks.push([x,y+h*.35,z,.74,h*.73,.74,0,0x52452e])
-       for(let k=0;k<3;k++)
-          trees.push([x+rand()*6-3,y+h*.78+rand()*3,z+rand()*6-3,5.1+rand()*3,h*.36,choice([0x698d38,0x518038,0x406227,0x4b6926])])
-     }
-   }
- }
- const geo=new T.IcosahedronGeometry(1,0)
- const mesh=new T.InstancedMesh(geo,new T.MeshLambertMaterial(),trees.length)
- const obj=new T.Object3D()
- trees.forEach(([x,y,z,r,h,tint],i)=>{
-   obj.position.set(x,y,z);obj.rotation.set(rand()*.52,rand()*6,rand()*.35)
-   obj.scale.set(r,h,r*.94);obj.updateMatrix()
-   mesh.setMatrixAt(i,obj.matrix);mesh.setColorAt(i,new T.Color(tint))
- })
- mesh.castShadow=mesh.receiveShadow=true
- // Cluster the foliage visually without multiplying the tree triangle count.
- mesh.material.onBeforeCompile=shader=>{
-   shader.uniforms.detail=uniforms.detail
-   shader.vertexShader=shader.vertexShader.replace('#include <common>',`#include <common>
-   varying vec3 leafPosition;`).replace('#include <begin_vertex>',`#include <begin_vertex>
-   leafPosition=(instanceMatrix*vec4(transformed,1.)).xyz;`)
-   shader.fragmentShader=patch(shader.fragmentShader).replace('#include <common>',`#include <common>
-   varying vec3 leafPosition;`).replace('#include <color_fragment>',`#include <color_fragment>
-   if(detail>.5){
-     vec2 p=leafPosition.xz+leafPosition.y*vec2(.34,.68);
-     float n=noise(p*.8)*.6+.4*noise(leafPosition.xy*1.8);
-     diffuseColor.rgb*=.62+n*n*1.75;
-   }`)
- }
- const group=new T.Group();group.add(mesh,boxes(trunks));return group
 }
 // Single merged mesh for the cable stayed bridge, City Hall cupola,
 // Plant Riverside chimneys and the cathedral spires.

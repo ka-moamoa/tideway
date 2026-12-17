@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {trafficProfile} from './trafficVolume.js'
 import {roadWidth} from './streets.js'
 
 // Street life only. These cars cannot create trips, change access or affect
@@ -153,14 +154,17 @@ function cars(){
  return mesh
 }
 
-export function createTraffic(scene,g){
+export function createTraffic(scene,g,archive){
  const group=new T.Group()
  group.name='Street traffic';group.visible=false;scene.add(group)
  const {links}=g.network,blocked=new Uint8Array(links.length)
  const pool=[],palette=[0xf6f4da,0xacd2de,0xba482e,0x379693,0xf4e5d1,0x416284,0xd0bca3,0xdbc076,0xe6edf1,0x627889].map(c=>new T.Color(c))
  const body=new T.Object3D()
- let frame,next,lanes,mesh,dirty=true
- function prepare(current,following){
+ let frame,next,lanes,mesh,profile,dirty=true
+ function prepare(current,following,year){
+   if(archive&&profile?.year!==(year||archive.year)){
+     profile=trafficProfile(g.network,archive,g.pin?'pin':'savannah',year||archive.year)
+   }
    frame=current;next=following||current;dirty=true
  }
  function update(){
@@ -174,6 +178,10 @@ export function createTraffic(scene,g){
    // graph link make a car disappear in the middle of a continuous street.
    for(const lane of lanes){
      const parts=lane.segments
+     // The station total influences spacing, never speed or access. Keep
+     // the same vehicles through bends and vary density only at link joins.
+     lane.frequency=profile?0:1
+     if(profile)for(const s of parts)lane.frequency=Math.max(lane.frequency,profile.weights[s.id])
      let cut=0
      for(const s of parts){
        if(blocked[s.id])cut=s.end
@@ -207,9 +215,9 @@ export function createTraffic(scene,g){
    const radius=Math.min(detail?525:355,d*1.25+40)
    let n=0
    for(const lane of lanes){
-     const {minX,maxX,minZ,maxZ,speed,spacing,segments,distance,phase,seed}=lane
+     const {minX,maxX,minZ,maxZ,speed,frequency,segments,distance,phase,seed}=lane
      if(minX>cx+radius||maxX<cx-radius||minZ>cz+radius||maxZ<cz-radius)continue
-     const head=(time+phase)*speed
+     const head=(time+phase)*speed,spacing=lane.spacing/frequency
      let seq=Math.floor(head/spacing),i=0
      for(let at=head-seq*spacing;at<distance;at+=spacing,seq--){
        while(segments[i].end<at)i++
@@ -221,6 +229,17 @@ export function createTraffic(scene,g){
        // Limit the radius on short bends so adjacent corners never overlap.
        const edge=Math.min(at-s.start,s.end-at),step=t<.5?-1:1
        const neighbor=segments[i+step]
+       let density=1
+       if(profile){
+         const cutoff=hash(seq+seed*541)*frequency
+         density=+(profile.weights[s.id]>cutoff)
+         if(edge<12&&neighbor){
+           const adjacent=+(profile.weights[neighbor.id]>cutoff)
+           const span=Math.min(12,(s.end-s.start)*.5,(neighbor.end-neighbor.start)*.5)
+           if(edge<span)density+=(adjacent-density)*.5*(1-edge/span)
+         }
+         if(!density)continue
+       }
        if(edge<4&&neighbor&&!blocked[neighbor.id]){
          const r=Math.min(4,(s.end-s.start)/2,(neighbor.end-neighbor.start)/2)
          if(edge<r){
@@ -233,7 +252,7 @@ export function createTraffic(scene,g){
        }
        const dist2=(px-cx)**2+(pz-cz)**2
        if(dist2>radius*radius||g.wet[g.cell(px,pz)])continue
-       const alpha=fade((Math.min(at-s.lo,s.hi-at)-3)/13)*fade((radius-Math.sqrt(dist2))/65)*fade((horizon-d)/170)
+       const alpha=density*fade((Math.min(at-s.lo,s.hi-at)-3)/13)*fade((radius-Math.sqrt(dist2))/65)*fade((horizon-d)/170)
        if(alpha<.04||sample(frame.depth,px,pz)>.06||sample(next.depth,px,pz)>.06)continue
        const item=pool[n]??={}
        item.x=px;item.z=pz;item.dx=dx;item.dz=dz
@@ -280,5 +299,5 @@ export function createTraffic(scene,g){
    if(count)finish.needsUpdate=mesh.instanceMatrix.needsUpdate=true
    return count
  }
- return {prepare,draw,get count(){return group.visible?mesh.count:0}}
+ return {prepare,draw,reading:id=>profile?.nearest(id),get count(){return group.visible?mesh.count:0}}
 }

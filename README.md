@@ -23,7 +23,9 @@ Each 40-second film follows one decision. The Play link beneath each video opens
 
 ### Street views
 
-Start at [East Oglethorpe Avenue in Savannah](https://ka-moamoa.github.io/tideway/play/#savannah/streets) or [Diamond Causeway near Pin Point](https://ka-moamoa.github.io/tideway/play/#pin-point/streets). Both links start at hour zero. Street paint and passing cars are illustrative. Use **Graphics and effects** to turn off street traffic. The highlighted evacuation trips still appear.
+Start at [East Oglethorpe Avenue in Savannah](https://ka-moamoa.github.io/tideway/play/#savannah/streets) or [Diamond Causeway near Pin Point](https://ka-moamoa.github.io/tideway/play/#pin-point/streets). Both links start at hour zero. Street paint and passing cars are illustrative. Use **Graphics and effects** to change the traffic reference year or turn off street traffic and pedestrians independently. Select a matched road for the year, station and annual average vehicles per day. [Georgia DOT data and coverage](geo/TRAFFIC.md) explain the visual weighting. The highlighted evacuation trips still appear.
+
+Jump to [Colonial Park Cemetery](https://ka-moamoa.github.io/tideway/play/#savannah/colonial), [Lafayette Square and the cathedral](https://ka-moamoa.github.io/tideway/play/#savannah/lafayette), [Forsyth Park Fountain](https://ka-moamoa.github.io/tideway/play/#savannah/forsyth) or [Pin Point Neighborhood Park](https://ka-moamoa.github.io/tideway/play/#pin-point/park). Search for those names to keep the current storm time. See [park references and limitations](geo/PLACES.md).
 
 ## Between storms · Historical campaign
 
@@ -101,6 +103,7 @@ The build writes `dist/Tideway.html`, `dist/Field-guide.html` and `dist/Playthro
 
 - `missions.test.mjs` checks project assignments at every mission site, credits and shuttle costs. It exercises scoring under sample plans on both maps. The test file contains possible strategies.
 - `streets.test.mjs` and `traffic.test.mjs` check road coverage, lane direction, motion, zoom limits and flood and tree closures in both places.
+- `trafficVolume.test.mjs`, `walkers.test.mjs` and `canopy.test.mjs` cover station matching, the walking routes and tree placement.
 - `coach.test.mjs` checks exposed-block selection, local feedback, power dependencies and changes to road closures.
 - `odds.test.mjs` checks annual probabilities, 30-year calculations, the cap and matched random rolls. `weather/check_frequency.py` compares all nine periods and their confidence limits to the saved NOAA responses offline.
 

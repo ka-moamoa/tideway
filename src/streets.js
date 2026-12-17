@@ -10,7 +10,8 @@ export const hasShoulder=(road,pin)=>pin||road.k==='motorway'||road.k.endsWith('
 // texture holds the cell index and two texels per candidate. Nothing to
 // rebuild on pan, zoom, storm playback or a change of comparison side.
 const step=16,cols=4800/step,rows=4400/step,stride=1024
-export function streetAtlas({links,nodes},pin){
+export function streetAtlas({links,nodes},pin,parks){
+ const tiles=parks?.tiles||[]
  const bins=new Array(cols*rows)
  const degree=new Uint16Array(nodes.length),radius=new Float32Array(nodes.length)
  for(const link of links){
@@ -56,7 +57,7 @@ export function streetAtlas({links,nodes},pin){
      }
    }
  }
- const height=Math.ceil((bins.length+2*records)/stride)
+ const height=Math.ceil((bins.length+2*records+tiles.length*2)/stride)
  const values=new Float32Array(height*stride*4)
  let tail=bins.length
  bins.forEach((bin,i)=>{
@@ -64,6 +65,21 @@ export function streetAtlas({links,nodes},pin){
    values[i*4+1]=bin.length
    for(const record of bin){values.set(record,tail*4);tail+=2}
  })
+ // The spare channel indexes a park patch, even on blocks without roads.
+ for(const {x0,z0,x1,z1,tx,ty,scale} of tiles){
+   const {x:c,y:s}=parks.basis
+   values.set([x0,z0,tx,ty,x1,z1,scale,0],tail*4)
+   const size=Math.hypot(x1-x0,z1-z0)*.5+step
+   const x=(c*(x0+x1)-s*(z0+z1))*.5+2400,z=(s*(x0+x1)+c*(z0+z1))*.5+2000
+   for(let j=Math.max(0,Math.floor((z-size)/step));j<rows&&j*step<=z+size;j++){
+     for(let k=Math.max(0,Math.floor((x-size)/step));k<cols&&k*step<=x+size;k++){
+       const a=(k+.5)*step-2400,b=(j+.5)*step-2000,u=a*c+b*s,v=b*c-a*s
+       const r=step*.71
+       if(u>=x0-r&&v>=z0-r&&u<=x1+r&&v<=z1+r)values[4*(j*cols+k)+2]=tail
+     }
+   }
+   tail+=2
+ }
  const atlas=new T.DataTexture(values,stride,height,T.RGBAFormat,T.FloatType)
  atlas.needsUpdate=true
  return atlas
@@ -74,6 +90,8 @@ export function streetAtlas({links,nodes},pin){
 // aerial layer. Smooth subpixel strokes before blending to the distant map.
 export const streetShader=`
 uniform highp sampler2D streetData;
+uniform sampler2D parkMap;
+uniform vec2 parkBasis;
 vec4 streetRead(int id){
   return texelFetch(streetData,ivec2(id%${stride},id/${stride}),0);
 }
@@ -84,11 +102,24 @@ vec3 streets(vec3 source,vec2 uv,float viewDistance){
   vec2 plan=vec2(uv.x,1.-uv.y)*vec2(4800.,4400.);
   float aa=clamp(.49*length(fwidth(plan)),.035,1.55);
   float opacity=1.-smoothstep(530.,1450.,viewDistance);
-  if(opacity<=0.)return source;
-  ivec2 cell=min(ivec2(plan/${step}.),ivec2(${cols-1},${rows-1}));
-  ivec2 bin=ivec2(streetRead(cell.x+cell.y*${cols}).xy);
-  if(bin.y==0)return source;
   vec2 p=plan-vec2(2400.,2000.);
+  vec2 q=vec2(dot(parkBasis,p),parkBasis.x*p.y-parkBasis.y*p.x);
+  vec2 gradX=dFdx(q),gradY=dFdy(q);
+  if(viewDistance>2350.)return source;
+  ivec2 cell=min(ivec2(plan/${step}.),ivec2(${cols-1},${rows-1}));
+  ivec3 bin=ivec3(streetRead(cell.x+cell.y*${cols}).xyz);
+  if(bin.z>0){
+    vec4 lo=streetRead(bin.z),hi=streetRead(bin.z+1);
+    if(all(greaterThanEqual(q,lo.xy))&&all(lessThanEqual(q,hi.xy))){
+      vec2 inv=1./vec2(textureSize(parkMap,0));
+      vec2 at=((q-lo.xy)*hi.z+lo.zw)*inv;
+      vec4 park=textureGrad(parkMap,at,gradX*hi.z*inv,gradY*hi.z*inv);
+      float grain=(noise(p*2.7)-.5)*(1.-smoothstep(.17,.5,aa));
+      float patina=.88+.16*noise(p*.131)+.1*noise(p*.039)+.29*grain;
+      source=mix(source,park.rgb*patina,park.a*(1.-smoothstep(1040.,2350.,viewDistance)));
+    }
+  }
+  if(bin.y==0||opacity<=0.)return source;
   float edge=6.,second=6.,along=0.,center=0.;
   vec2 heading=vec2(0.),other=vec2(0.);
   vec4 style=vec4(0.);

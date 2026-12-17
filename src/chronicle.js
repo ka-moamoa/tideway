@@ -165,7 +165,7 @@ export function createChronicle({scene,grid,centers,site,ic,covers,send,changeMa
  const repairSites=(remaining,total)=>d.map(({i,x,z})=>({x,z,i,remaining:remaining[i],total:total[i]})).filter(a=>a.total>0)
  function quiet(){
    scene.setTrips([]);scene.drive(-1);scene.blend(0);scene.area(null)
-   scene.display(calm.frames[0],calm,0,false,calm)
+   scene.display(calm.frames[0],calm,0,false,calm,null,Number(r?.year))
  }
  function plan(){
    ride=report=call=trial=built=initial=null;crew='none';frame=-1;quiet()
@@ -206,7 +206,7 @@ export function createChronicle({scene,grid,centers,site,ic,covers,send,changeMa
    const h=Math.floor(now),f=built.frames[h]
    scene.blend(now-h);scene.drive(ride?now:-1)
    if(frame!==h||force){
-     frame=h;scene.display(f,built,0,showRain(),baseline)
+     frame=h;scene.display(f,built,0,showRain(),baseline,null,Number(r.year))
      const i=f.outageDistrict
      const outages=f.outage?[{...d[i].road,i,backup:trial.backup.includes(i)}]:[]
      scene.incidents({trees:f.trees||[],outages,focus})

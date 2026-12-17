@@ -88,7 +88,8 @@
   ["Whitefield Square","Square",69,918,420,"Whitfield Square"],
   ["Wright Square","Square",-114,59,440,""],
 
-  ["Forsyth Park","Park",-494,1350,900,"Forsyth fountain"],
+  ["Forsyth Park","Park",-494,1350,900,""],
+  ["Forsyth Park Fountain","Landmark",-415,1027,169,"Forsyth fountain"],
   ["Mother Matilda Beasley Park","Park",385,1137,710,""],
   ["Emmet Park","Park",473,-160,500,""],
   ["Morrell Park","Park",768,-127,480,"Waving Girl"],

@@ -35,6 +35,22 @@ const east=[{k:'residential',n:'City',p:[[-540,0],[0,0]],o:true},
  {k:'residential',n:'City',p:[[0,0],[540,0]],o:true}]
 const g=streets(east)
 const {flow,cars,dry}=setup(g)
+// A change of reference year should affect actual instances on the same dry
+// road, even though the simulation frame and the camera stay fixed.
+const illustration=createTraffic(new T.Scene(),g,{year:2023,savannah:[
+ {id:'a',x:-12,z:0,name:'City',link:0,aadt:20000,history:{2014:400}}
+]})
+function samples(year){
+ illustration.prepare(dry,dry,year)
+ let count=0
+ for(let i=0;i<100;i++)count+=illustration.draw(i*.5,[0,0,400,0,60],true,true)
+ return count
+}
+const high=samples(2023)
+assert.ok(high>samples(2014)*2)
+assert.equal(illustration.reading(0).year,2014)
+assert.equal(samples(2000),high)
+assert.equal(illustration.reading(0).year,2023)
 const before=cars()
 assert.ok(before.length>=6)
 assert.ok(before.every(c=>c.east&&c.z>0))
