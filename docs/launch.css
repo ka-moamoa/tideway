@@ -97,7 +97,7 @@ a.secondary:hover{background:#263b43;color:white;border-color:var(--pale)}
 }
 .error{padding:22px;text-align:center}
 .error a{color:var(--lime);text-decoration:underline}
-.comparison,.modes{display:grid;grid-template-columns:minmax(0,.78fr) minmax(0,1.34fr);gap:clamp(36px,6vw,90px);align-items:center;padding-block:clamp(64px,7vw,108px);scroll-margin-top:14px}
+.comparison{display:grid;grid-template-columns:minmax(0,.78fr) minmax(0,1.34fr);gap:clamp(36px,6vw,90px);align-items:center;padding-block:clamp(64px,7vw,108px);scroll-margin-top:14px}
 h2{font-size:clamp(33px,3.25vw,50px);letter-spacing:-.035em;line-height:1.12;font-weight:800}
 .question p,.local p{color:var(--pale);font-size:clamp(16px,1.25vw,18px);line-height:1.62;margin-top:19px}
 .question p.finding{margin-top:14px}
@@ -120,16 +120,39 @@ h2{font-size:clamp(33px,3.25vw,50px);letter-spacing:-.035em;line-height:1.12;fon
 .counts span:last-child b{color:var(--lime)}
 figcaption{margin-top:13px;font-size:13px;color:var(--pale);max-width:74ch;line-height:1.56}
 .key{display:inline-block;width:10px;height:10px;border-radius:2px;background:#ff8636;margin-right:7px}
-.modes{grid-template-columns:minmax(0,1.14fr) minmax(0,1fr);border-top:1px solid var(--line)}
-.scenes{position:relative;align-self:stretch;overflow:hidden;border-radius:15px;background:#223d45}
-.scenes img{position:absolute;inset:0;width:100%;height:100%}
-.choices h2{margin:0 0 15px}
-.choices a{display:flex;justify-content:space-between;gap:24px;align-items:center;color:var(--pale);padding:18px 0;border-bottom:1px solid var(--line);font-size:15px;line-height:1.58}
-.choices a:last-child{border-bottom:0;padding-bottom:0}
-.choices strong{display:block;color:var(--text);font-size:20px;letter-spacing:-.02em;margin-bottom:4px}
-.choices a:hover,.choices a:focus-visible{color:#e4eeef}
-.choices a:is(:hover,:focus-visible) strong{color:var(--lime)}
-.choices svg{width:24px;height:24px;color:var(--lime)}
+.modes{padding-block:clamp(48px,5vw,76px)}
+.mode-heading{display:flex;align-items:baseline;justify-content:space-between;gap:10px 36px;flex-wrap:wrap;margin-bottom:32px}
+.mode-heading p,.mode p{color:var(--pale)}
+.mode-films{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:36px clamp(20px,2vw,32px)}
+.mode{min-width:0;display:flex;flex-direction:column;align-items:flex-start}
+.mode .clip{width:100%}
+.mode h3{margin:16px 0 8px;display:flex;justify-content:space-between;align-items:center;gap:7px;font-size:clamp(18px,1.46vw,22px);line-height:1.3;letter-spacing:-.025em;font-weight:800}
+.mode time{letter-spacing:0}
+.mode p{font-size:15px;line-height:1.55;flex:1;margin:0 0 10px}
+.mode .play-mode,.mode .alternate{display:inline-flex;align-items:center;min-height:44px}
+.mode .play-mode{color:var(--lime);font-weight:800;letter-spacing:-.015em;gap:8px}
+.mode .alternate{color:var(--pale);font-size:14px;font-weight:650}
+.mode :is(.play-mode,.alternate):hover{color:white;text-decoration:underline;text-underline-offset:5px}
+.mode .clip[aria-current] h3,.mode .clip:focus-visible h3{color:var(--lime)}
+@media(max-width:1070px){
+  .mode-films{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px}
+  .mode h3{font-size:22px}
+}
+@media(max-width:660px){
+  .mode-films{grid-template-columns:1fr}
+  .mode{display:grid;grid-template-columns:auto 1fr;column-gap:18px;align-items:center}
+  .mode .clip,.mode p{grid-column:1/-1}
+  .mode h3{margin-top:13px;font-size:21px}
+  .mode p{margin-bottom:4px}
+  .mode .alternate{justify-self:end}
+  .mode-heading{margin-bottom:24px}
+}
+@media(max-width:385px){
+  .mode{column-gap:9px}
+  .mode .play-mode{font-size:14px;gap:4px}
+  .mode .alternate{font-size:13px}
+  .mode .play-mode svg{display:none}
+}
 .local{padding-block:clamp(45px,5.2vw,78px);background:#183039}
 .local .wrap{display:grid;grid-template-columns:1fr 1.35fr;column-gap:clamp(28px,6vw,92px);align-items:start}
 .local p{margin:0;grid-column:2;grid-row:1/span 2;align-self:center;color:#dae7e8}
@@ -162,10 +185,8 @@ details p{margin-top:12px}
   :root{--gutter:4.5vw}
   .foreground{gap:22px}
   .actions a{padding-inline:19px;font-size:15px}
-  .comparison,.modes{grid-template-columns:minmax(0,1fr) minmax(0,1.16fr);gap:34px}
-  .modes{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .comparison{grid-template-columns:minmax(0,1fr) minmax(0,1.16fr);gap:34px}
   .comparison figure .split{aspect-ratio:1.1}
-  .choices a{padding:14px 0;font-size:14px;gap:14px}
   .local .wrap{grid-template-columns:1fr 1.3fr}
   .chapters .clip{font-size:14px;grid-template-columns:108px 1fr auto}
   .chapters .clip strong{font-size:17px}
@@ -182,11 +203,10 @@ details p{margin-top:12px}
   .launch p{margin:18px 0 22px}
   .clip{width:min(190px,42vw)}
   .reels{width:100%;gap:4%}
-  .comparison,.modes{grid-template-columns:minmax(0,1fr);gap:30px;padding-block:56px}
+  .comparison{grid-template-columns:minmax(0,1fr);gap:30px;padding-block:56px}
   .comparison figure .split{aspect-ratio:16/10}
-  .question h2,.choices h2{max-width:18ch}
+  .question h2{max-width:18ch}
   .question p,.local p{font-size:16px;margin-top:14px}
-  .scenes{aspect-ratio:16/8}
   .local .wrap{display:block}
   .local p{max-width:60ch}
   .chapters ol{margin-top:14px}
@@ -196,6 +216,7 @@ details p{margin-top:12px}
 }
 @media(max-width:510px){
   .mast nav a[href="#compare"]{display:none}
+  .maker>span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
   .mast nav{gap:16px}
   .maker{gap:8px}
   .maker svg{width:27px}
@@ -223,11 +244,11 @@ details p{margin-top:12px}
   .counts b{font-size:16px}
   .rail span{width:38px;height:38px}
   .comparison figure .split{aspect-ratio:1.22}
-  .choices a{min-height:110px}
   .colophon nav{gap:16px;flex-wrap:wrap}
 }
 @media(max-width:420px){
-  .mast nav a[href="#modes"]{display:none}
+  .mast nav a[href="#chapters"]{display:none}
+  .mast nav{gap:13px}
 }
 @media(max-width:960px) and (orientation:portrait){
   .hero:has(.player:not([hidden])){min-height:0}
@@ -258,8 +279,8 @@ details p{margin-top:12px}
 @media(prefers-reduced-motion:no-preference){
   .skyline img{animation:settle 4.4s var(--ease)}
   @keyframes settle{from{transform:scale(1.045);filter:saturate(.87)}to{transform:none;filter:none}}
-  .actions svg,.link svg,.choices svg,.still img{transition:transform .4s var(--ease)}
-  .actions a:hover svg,.link:hover svg,.choices a:hover svg{transform:translateX(4px)}
+  .actions svg,.link svg,.play-mode svg,.still img{transition:transform .4s var(--ease)}
+  .actions a:hover svg,.link:hover svg,.play-mode:hover svg{transform:translateX(4px)}
   .clip:hover .still img{transform:scale(1.07)}
 }
 @media(forced-colors:active){

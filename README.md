@@ -8,6 +8,17 @@ Open the game online or open a built copy of Tideway.html in a desktop browser w
 
 Tideway is a workshop game. The flood model is uncalibrated. For real flooding and evacuation decisions follow [Chatham Emergency Management Agency](https://www.chathamemergency.org/) and local officials.
 
+## [Game mode tours](https://ka-moamoa.github.io/tideway/#modes)
+
+Each 40-second film follows one decision. The Play link beneath each video opens its starting map and mode. Use Copy link to share a film or download its MP4 and English captions.
+
+| Watch | Play | Try it yourself |
+| --- | --- | --- |
+| [Forecast Challenge](https://ka-moamoa.github.io/tideway/#watch/forecast) | [East Park](https://ka-moamoa.github.io/tideway/play/#savannah/forecast) | Compare departure times and the effect of raising the road. The film follows Storm A. A new game draws a storm at random. |
+| [Sandbox](https://ka-moamoa.github.io/tideway/#watch/sandbox) | [Savannah](https://ka-moamoa.github.io/tideway/play/#savannah) | Open **Compare** and try the Chatham Square pump with and without power. |
+| [30-year campaign](https://ka-moamoa.github.io/tideway/#watch/campaign) | [Begin in 2030](https://ka-moamoa.github.io/tideway/play/#savannah/campaign) | Follow Zora Bell, grow a garden into a rain park and open a market. |
+| [Missions](https://ka-moamoa.github.io/tideway/#watch/missions) | [The Last Shuttle](https://ka-moamoa.github.io/tideway/play/#pin-point/mission-2) | Change only the departure hour and compare arrivals in Pin Point. |
+
 ## Between storms · Historical campaign
 
 Play [Debby and Helene in Savannah](https://ka-moamoa.github.io/tideway/play/#savannah/history/pair) or [Pin Point](https://ka-moamoa.github.io/tideway/play/#pin-point/history/pair), or try [all twelve storms](https://ka-moamoa.github.io/tideway/play/#savannah/history/all). Choose **Campaign → Historical campaign** in the game. Send a crew to a blocked road or local power failure, choose a bus and watch neighborhoods rebuild. Read the [historical game rules, evidence and workshop exercise](HISTORICAL.md). Observed station records drive the water. Incidents, trips and recovery times are illustrative.
@@ -118,7 +129,7 @@ npm run test:storms
 - Run `node futures.mjs` before building if the campaign rules or solver change. It replays two example cities into `src/futures.json`. The links `#savannah/2060` and `#pin-point/2060` open those albums without using or changing local saves.
 - `src/blocks.js` models civic grants and downtime. `src/evacuation.js` tests fictional pickups on the flood model’s road graph. `src/communityView.js` presents the neighborhood album, with original artwork in `src/portraits.js` and `src/neighborhoods.js`.
 - `src/years.js` models campaign decisions. `src/campaign.js` drives the six rounds. `src/discovery.js` evaluates experiments and `src/journal.js` stores results on the device.
-- The 30-second cinematic teaser, two-minute gameplay tour and three 40-second chapters in `docs/media/` follow Debby and Helene in the historical campaign. Each MP4 has a matching English WebVTT file. The films use game footage, original music and synthesized effects. The tour and chapters use a synthetic Kokoro voice. The historical layer carries the noncommercial terms below.
+- The 30-second cinematic teaser, two-minute gameplay tour and three 40-second chapters in `docs/media/` follow Debby and Helene in the historical campaign. Each MP4 has a matching English WebVTT file. The films use game footage, original music and synthesized effects. The tour, chapters and four additional mode films use a synthetic Kokoro voice, original scores and annotated game footage. The historical layer carries the noncommercial terms below.
 
 - `src/missions.js` defines scenarios, site assignments, budgets and star goals. `src/coach.js` supplies free-build feedback. `src/odds.js` draws paired 30-year samples and computes their theoretical probabilities.
 - `src/model.js`, `network.js` and `worker.js` compute the flood grid, interventions and directed road access. See [the current model](MODEL.md), [network](network.md), [model decisions](REVIEW.md) and [earlier numerical audit](HYDROLOGY.md). The audit describes the archived downtown model.

@@ -16,17 +16,6 @@ window.addEventListener('resize', compare)
 document.fonts?.ready.then(compare)
 compare()
 
-// The launch links stay ordinary links, even if the site is opened offline.
-// The preview only changes for hover and keyboard users.
-const scenes = [...document.querySelectorAll('.scenes img')]
-for (const link of document.querySelectorAll('[data-scene]')) {
-  function preview() {
-    scenes.forEach((image, index) => { image.hidden = index !== Number(link.dataset.scene) })
-  }
-  link.addEventListener('mouseenter', preview)
-  link.addEventListener('focus', preview)
-}
-
 // Keep ordinary MP4 links as a fallback. Shared #watch/... links open a
 // paused player. Only an explicit click starts sound or downloads a film.
 const hero = document.querySelector('.hero')
@@ -39,6 +28,9 @@ const copyLabel = copy.querySelector('span')
 const copyField = player.querySelector('#film-link')
 const error = player.querySelector('.error')
 const landing = [...hero.querySelectorAll('.mast, .foreground')]
+const playStory = player.querySelector('.play-story')
+const storyPath = playStory.getAttribute('href')
+const storyLabel = playStory.querySelector('span').textContent
 const films = new Map()
 let source, openedHere, resetCopy
 function closeFilm() {
@@ -60,7 +52,7 @@ function goBack() {
   if (player.hidden) return
   if (openedHere) return history.back()
   // A shared URL may be the visitor's first page in this tab.
-  history.replaceState(null, '', source.closest('#chapters') ? '#chapters' : '#home')
+  history.replaceState(null, '', '#' + source.closest('section[id]').id)
   closeFilm()
 }
 function showError() {
@@ -75,6 +67,12 @@ function showFilm(link, play) {
   copyLabel.textContent = 'Copy link'
   copyField.hidden = true
   title.textContent = link.dataset.film
+  // The thumbnail and the player always take you to the same game and map.
+  const mode = link.closest('.mode')?.querySelector('.play-mode')
+  playStory.setAttribute('href', mode?.getAttribute('href') ?? storyPath)
+  const suffix = mode ? mode.textContent.trim().slice('Play'.length) : storyLabel
+  playStory.querySelector('span').textContent = suffix
+  playStory.setAttribute('aria-label', 'Play' + suffix)
   error.hidden = true
   error.querySelector('a').href = link.href
   const film = link.pathname.split('/').pop().replace(/\.mp4$/, '')

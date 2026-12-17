@@ -16,12 +16,19 @@ try{
  await shot('landing')
  assert.equal(await page.locator('.archiveLinks a[href*="/storms"]').count(),2)
  assert.equal(await page.locator('.chapters [data-film]').count(),3)
- assert.equal(await page.locator('[data-film]').count(),5)
+ assert.equal(await page.locator('.mode [data-film]').count(),4)
+ assert.equal(await page.locator('[data-film]').count(),9)
  await page.locator('a[href="#chapters"]').click()
- for(let width of [1440,1100,800,390,320]){
+ for(let width of [1440,1100,800,660,511,510,390,320]){
    await page.setViewportSize({width,height:width<450?844:820})
    const over=await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)
    assert.ok(over<=1,'Overflow of '+over+' at '+width)
+   assert.ok(await page.locator('a[href="#modes"]').isVisible())
+   assert.ok(await page.locator('.mode .alternate').evaluateAll(links=>links.every(link=>link.offsetHeight<=45)), 'Mode links wrap at '+width)
+   if([1440,1100,800,390,320].includes(width)){
+     await page.locator('#modes').evaluate(el=>el.scrollIntoView())
+     await shot('modes'+width)
+   }
    if(width===390||width===1440){
      await page.locator('#chapters').evaluate(el=>el.scrollIntoView())
      await shot('chapters'+width)
@@ -36,13 +43,21 @@ try{
  assert.equal(await slider.inputValue(),'50')
  await shot('compare')
  await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}))
- const films=[['teaser',30,'storm'],['walkthrough',120,'tour'],['dispatch',40],['rebuild',40],['helene',40]]
+ const tours=[
+  ['forecast',40,'forecast-mode','savannah/forecast','#forecast[data-phase=plan] [data-fc=lock]:enabled'],
+  ['sandbox',40,'sandbox','savannah','[data-act=compare]'],
+  ['campaign',40,'campaign','savannah/campaign','#years[data-phase=menu] [data-year=start]'],
+  ['missions',40,'missions','pin-point/mission-2','#game[data-phase=plan] #mBuses']
+ ]
+ const films=[['teaser',30,'storm'],['walkthrough',120,'tour'],...tours,['dispatch',40],['rebuild',40],['helene',40]]
  const canPlay=await page.evaluate(()=>!!document.querySelector('video').canPlayType('video/mp4; codecs="avc1.4d401f"'))
  if(!canPlay)console.log('This test engine does not advertise H.264. Validate the MP4 files with ffprobe.')
- for(const [i,[name,seconds,poster=name]] of films.entries()){
-   if(i===2)await page.setViewportSize({width:390,height:844})
+ for(const [i,[name,seconds,poster=name,route]] of films.entries()){
+   if(i===2||i===6)await page.setViewportSize({width:390,height:844})
+   if(i===4)await page.setViewportSize({width:1366,height:768})
    const a=page.locator('[data-film]').nth(i)
-   const asset=path=>'./media/'+path+'?v=between2024'
+   const asset=path=>'./media/'+path+'?v='+(route?'modes1':'between2024')
+   if(route)assert.equal(await a.locator('..').locator('.play-mode').getAttribute('href'),'./play/#'+route)
    assert.equal(await a.getAttribute('href'),asset(name+'.mp4'))
    assert.equal(await a.getAttribute('data-captions'),asset(name+'.vtt'))
    assert.equal(await a.locator('img').getAttribute('src'),asset(poster+'.jpg'))
@@ -64,7 +79,7 @@ try{
      assert.equal(await dl.getAttribute('download'),'Tideway-'+name+'.'+ext)
      assert.equal(await dl.evaluate(link=>link.href),new URL(asset(name+'.'+ext),base).href)
    }
-   assert.equal(await page.locator('.play-story').getAttribute('href'),'./play/#savannah/history/pair')
+   assert.equal(await page.locator('.play-story').getAttribute('href'),'./play/#'+(route||'savannah/history/pair'))
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1))
    assert.ok(await a.locator('img').evaluate(img=>img.naturalWidth>0),'Missing poster for '+name)
    await page.waitForFunction(()=>document.querySelector('video').currentTime>.15)
@@ -131,12 +146,25 @@ try{
  await ready();await page.waitForSelector('#years[data-phase="menu"]');await shot('start')
  await page.locator('[data-year="start"]').click();await page.waitForSelector('#years[data-phase="plan"]')
  await page.locator('[data-year="exit"]').click()
- await page.goto(base);await page.locator('[data-scene="3"]').click()
- await ready();await page.waitForSelector('#forecast[data-phase="plan"] [data-fc=lock]:enabled')
- await page.locator('[data-fc=exit]').click()
- await page.goto(base);await page.locator('[data-scene="1"]').click()
+ for(const [name,,,route,selector] of tours){
+   await page.goto(new URL('#watch/'+name,base).href)
+   const play=page.locator('.play-story')
+   await play.waitFor({state:'visible'})
+   assert.equal(await play.getAttribute('href'),'./play/#'+route)
+   assert.ok(await page.locator('video').evaluate(v=>v.paused && !v.currentTime))
+   await play.click()
+   await ready()
+   await page.waitForSelector(selector)
+   if(name==='missions')assert.match(await page.locator('#game').innerText(),/The last shuttle/i)
+   if(name==='sandbox'){
+     await page.locator(selector+':visible').first().click()
+     await page.waitForSelector('[data-act=demo]')
+   }
+   console.log('Launch from shared film passed:',name)
+ }
+ await page.goto(base);await page.locator('.alternate[href="./play/#savannah/mission-0"]').click()
  await ready();await page.waitForSelector('#game[data-phase="plan"]')
- await page.goto(base);await page.locator('[data-scene="0"]').click()
+ await page.goto(base);await page.locator('.alternate[href="./play/#pin-point"]').click()
  await ready();assert.match(await page.title(),/Pin Point/)
  await page.goto(base)
  await page.locator('#chapters a[href="./play/#savannah/history/pair"]').click()

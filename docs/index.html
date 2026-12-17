@@ -15,8 +15,8 @@
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="preload" href="./media/poster.jpg" as="image" fetchpriority="high">
   <link rel="preload" href="./fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./launch.css?v=between2024">
-  <script src="./launch.js?v=between2024" defer></script>
+  <link rel="stylesheet" href="./launch.css?v=modes1">
+  <script src="./launch.js?v=modes1" defer></script>
 </head>
 <body>
   <a class="skip" href="#start">Skip to game</a>
@@ -35,9 +35,9 @@
       <header class="wrap mast">
         <div class="maker"><svg aria-hidden="true"><use href="#waves"/></svg><span><span>A </span>Ka Moamoa<span> project</span></span></div>
         <nav aria-label="Main navigation">
+          <a href="#modes">Game modes</a>
           <a href="#chapters">Chapters</a>
           <a href="#compare">Compare</a>
-          <a href="#modes">Game modes</a>
           <a href="./guide/">Field guide <svg aria-hidden="true"><use href="#out"/></svg></a>
         </nav>
       </header>
@@ -76,6 +76,51 @@
         </div>
         <p class="error" role="status" hidden>The video couldn’t play here. <a href="./media/teaser.mp4?v=between2024">Open the MP4</a></p>
       </section>
+    </section>
+
+    <section id="modes" class="wrap modes" aria-labelledby="mode-title">
+      <div class="mode-heading">
+        <h2 id="mode-title">Choose a game mode</h2>
+        <p>Watch a 40-second tour or jump straight into play.</p>
+      </div>
+      <div class="mode-films">
+        <article class="mode">
+          <a class="clip" href="./media/forecast.mp4?v=modes1" data-film="Forecast Challenge" data-captions="./media/forecast.vtt?v=modes1" aria-label="Watch the Forecast Challenge tour, 40 seconds">
+            <span class="still"><img src="./media/forecast-mode.jpg?v=modes1" width="1280" height="720" alt="" loading="lazy"><span><svg aria-hidden="true"><use href="#triangle"/></svg></span></span>
+            <h3>Forecast Challenge <time datetime="PT40S">0:40</time></h3>
+          </a>
+          <p>Read four rain forecasts. Should East Park send the early shuttle or wait for a bigger coach?</p>
+          <a class="play-mode" href="./play/#savannah/forecast">Play Forecast Challenge <svg aria-hidden="true"><use href="#next"/></svg></a>
+          <a class="alternate" href="./play/#pin-point/forecast">Try Sweetfield</a>
+        </article>
+        <article class="mode">
+          <a class="clip" href="./media/sandbox.mp4?v=modes1" data-film="Sandbox" data-captions="./media/sandbox.vtt?v=modes1" aria-label="Watch the Sandbox tour, 40 seconds">
+            <span class="still"><img src="./media/sandbox.jpg?v=modes1" width="1280" height="720" alt="" loading="lazy"><span><svg aria-hidden="true"><use href="#triangle"/></svg></span></span>
+            <h3>Sandbox <time datetime="PT40S">0:40</time></h3>
+          </a>
+          <p>Test a pump in Chatham Square. Cut its power, add a microgrid and compare the flood maps.</p>
+          <a class="play-mode" href="./play/#savannah">Play Sandbox <svg aria-hidden="true"><use href="#next"/></svg></a>
+          <a class="alternate" href="./play/#pin-point">Try Pin Point</a>
+        </article>
+        <article class="mode">
+          <a class="clip" href="./media/campaign.mp4?v=modes1" data-film="30-year campaign" data-captions="./media/campaign.vtt?v=modes1" aria-label="Watch the 30-year campaign tour, 40 seconds">
+            <span class="still"><img src="./media/campaign.jpg?v=modes1" width="1280" height="720" alt="" loading="lazy"><span><svg aria-hidden="true"><use href="#triangle"/></svg></span></span>
+            <h3>30-year campaign <time datetime="PT40S">0:40</time></h3>
+          </a>
+          <p>Follow Zora from 2030 to 2060. Grow a rain garden into a park and open a Saturday market.</p>
+          <a class="play-mode" href="./play/#savannah/campaign">Play the campaign <svg aria-hidden="true"><use href="#next"/></svg></a>
+          <a class="alternate" href="./play/#savannah/2060">Preview 2060</a>
+        </article>
+        <article class="mode">
+          <a class="clip" href="./media/missions.mp4?v=modes1" data-film="Missions" data-captions="./media/missions.vtt?v=modes1" aria-label="Watch the Missions tour, 40 seconds">
+            <span class="still"><img src="./media/missions.jpg?v=modes1" width="1280" height="720" alt="" loading="lazy"><span><svg aria-hidden="true"><use href="#triangle"/></svg></span></span>
+            <h3>Missions <time datetime="PT40S">0:40</time></h3>
+          </a>
+          <p>In Pin Point, change one departure time. Can all 120 travelers reach the map edge?</p>
+          <a class="play-mode" href="./play/#pin-point/mission-2">Play The Last Shuttle <svg aria-hidden="true"><use href="#next"/></svg></a>
+          <a class="alternate" href="./play/#savannah/mission-0">Start mission 1</a>
+        </article>
+      </div>
     </section>
 
     <section id="chapters" class="local chapters" aria-labelledby="stories">
@@ -133,34 +178,6 @@
         </div>
         <figcaption id="legend"><span class="key"></span>Orange roofs mark simulated exposure. Within 145 m of the pump, 16 buildings reach 15 cm of water without it and 4 with it.</figcaption>
       </figure>
-    </section>
-
-    <section id="modes" class="wrap modes" aria-labelledby="mode-title">
-      <div class="scenes">
-        <img src="./media/marsh.jpg" width="760" height="435" alt="Rain falls over Pin Point and the surrounding marsh in the game." loading="lazy">
-        <img src="./media/square.jpg" width="760" height="435" alt="" loading="lazy" hidden>
-        <img src="./media/district.jpg" width="760" height="435" alt="" loading="lazy" hidden>
-        <img src="./media/forecast.jpg" width="760" height="435" alt="" loading="lazy" hidden>
-      </div>
-      <div class="choices">
-        <h2 id="mode-title">Where will you start?</h2>
-        <a href="./play/#pin-point" data-scene="0">
-          <span><strong>Free build</strong>Fly to Pin Point. Spend 12 credits on rain gardens, raised roads or even a fleet of drain drones.</span>
-          <svg aria-hidden="true"><use href="#next"/></svg>
-        </a>
-        <a href="./play/#savannah/forecast" data-scene="3">
-          <span><strong>Forecast Challenge</strong>Four possible storms. One bus. Choose what to protect, read the morning rain gauge and decide when to leave.</span>
-          <svg aria-hidden="true"><use href="#next"/></svg>
-        </a>
-        <a href="./play/#savannah/mission-0" data-scene="1">
-          <span><strong>Four missions</strong>Start with two blocks in Savannah. Take on a blackout, a shuttle challenge and a higher tide.</span>
-          <svg aria-hidden="true"><use href="#next"/></svg>
-        </a>
-        <a href="./play/#savannah/campaign" data-scene="2">
-          <span><strong>Campaign</strong>Follow three neighbors through six storms. Send the last shuttle, grow a rain park and visit your city in 2060.</span>
-          <svg aria-hidden="true"><use href="#next"/></svg>
-        </a>
-      </div>
     </section>
 
     <aside class="local" aria-labelledby="library">
