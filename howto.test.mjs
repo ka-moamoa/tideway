@@ -11,7 +11,7 @@ try{
  const page=await browser.newPage({viewport:{width:1440,height:900}})
  page.setDefaultTimeout(24000)
  const errors=[],checked=new Set()
- let requested
+ const requested=new Set()
  page.on('pageerror',e=>errors.push(e.message))
  page.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
  page.on('response',r=>{if(r.status()>=400)errors.push(r.status()+' '+r.url())})
@@ -22,7 +22,7 @@ try{
  })
  page.on('request',r=>{
    const path=new URL(r.url()).pathname
-   if(/\.(mp4|vtt)$/i.test(path)&&!path.endsWith('/'+requested+'.mp4')&&!path.endsWith('/'+requested+'.vtt'))
+   if(/\.(mp4|vtt)$/i.test(path)&&!requested.has(path.split('/').pop().split('.')[0]))
      errors.push('Unrequested film or captions: '+r.url())
  })
  const canPlay=await page.evaluate(()=>!!document.createElement('video').canPlayType('video/mp4; codecs="avc1.4d401f"'))
@@ -61,7 +61,7 @@ try{
    assert.deepEqual(errors,[])
    assert.ok(!await panel.isVisible())
    const url=page.url()
-   requested=name
+   requested.add(name)
    if(keyboard){await button.focus();await page.keyboard.press('Enter')}
    else await button.click()
    await panel.waitFor({state:'visible'})
@@ -70,7 +70,7 @@ try{
    await layout(name+' player')
    const track=video.locator('track[srclang="en"]')
    await track.waitFor({state:'attached'})
-   const media=ext=>new URL('../media/'+name+'.'+ext+'?v='+(name==='walkthrough'?'between2024':'modes1'),base).href
+   const media=(ext,id=name)=>new URL('../media/'+id+'.'+ext+'?v=neighbors1',base).href
    assert.equal(await video.evaluate(el=>el.src),media('mp4'))
    assert.equal(await track.evaluate(el=>el.src),media('vtt'))
    if(canPlay&&!checked.has(name)){
@@ -92,13 +92,36 @@ try{
      assert.ok(await transcript.isVisible())
      assert.ok((await transcript.innerText()).length>160)
      assert.doesNotMatch(await transcript.innerText(),/WEBVTT|-->/)
+     const topic={forecast:/Nine still need rides/i,campaign:/Zora Bell/i,missions:/Gullah Geechee/i,sandbox:/Five are still exposed/i,walkthrough:/The neighbors are fictional/i}
+     assert.match(await transcript.innerText(),topic[name])
      assert.ok(await video.evaluate(v=>v.paused))
      await layout(name+' transcript')
      await page.locator('#howToRead').click()
      if(name==='walkthrough'&&canPlay){
        await page.locator('[data-seconds="80"]').click()
-       await page.waitForFunction(()=>document.querySelector('#howToPlay video').currentTime>=80)
+       await page.waitForFunction(()=>{
+         const v=document.querySelector('#howToPlay video')
+         return v?.currentTime>=80&&!v.seeking&&v.readyState>1
+       })
        assert.equal(await page.locator('[data-seconds="80"]').getAttribute('aria-current'),'true')
+       // The previous chapter can still request its last byte range during the switch.
+       requested.add('teaser')
+       await page.locator('#howToSwitch').click()
+       await page.waitForFunction(()=>document.querySelector('#howToPlay video')?.currentTime>.15)
+       assert.equal(await video.evaluate(el=>el.src),media('mp4','teaser'))
+       assert.equal(await track.evaluate(el=>el.src),media('vtt','teaser'))
+       assert.ok(await page.locator('#howToChapters').isHidden())
+       await page.locator('#howToRead').click()
+       assert.match(await transcript.innerText(),/Human-caused warming raises sea levels/)
+       await layout('teaser')
+       await shot('watch-teaser')
+       await page.locator('#howToSwitch').click()
+       await page.waitForFunction(()=>{
+         const v=document.querySelector('#howToPlay video')
+         return v?.currentTime>=80&&!v.seeking&&v.readyState>1
+       })
+       assert.equal(await video.evaluate(el=>el.src),media('mp4'))
+       assert.ok(await transcript.isHidden())
      }
      if(name==='sandbox'&&canPlay){
        await video.evaluate(v=>{v.currentTime=v.duration-.18;return v.play()})
@@ -110,10 +133,10 @@ try{
    if(escape)await page.keyboard.press('Escape')
    else await page.locator('#howToClose').click()
    await panel.waitFor({state:'hidden'})
-   requested=null
    assert.equal(page.url(),url)
    // The native close event may run a frame after the dialog disappears.
    await page.waitForFunction(()=>!document.querySelector('#howToPlay video')||document.querySelector('#howToPlay video').paused)
+   requested.clear()
    assert.ok(await button.evaluate(el=>el===document.activeElement),name+' must return focus to its opener')
    assert.deepEqual(errors,[])
    checked.add(name)

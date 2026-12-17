@@ -39,7 +39,7 @@ Open the game in a desktop browser with WebGL 2. It opens over Savannah’s rive
 
 Open **Campaign** for the [historical campaign](HISTORICAL.md) or manage the city for 30 years. Select [**Forecast**](FORECAST.md) to send a bus before you know which storm will hit. Choose **Missions** for four short challenges. **Discover** and **History** on the impact panel open clue cards and local stories. Use the **?** button to revisit this guide while playing. For an open-ended plan, start here.
 
-In any mode, choose **How to Play** (the play symbol inside a circle) for a short video. The game waits while you watch. You can turn on English captions or read the transcript. Choose **Back to game** or press **Escape** to continue where you left off.
+In any mode, choose **How to Play** (the play symbol inside a circle) for a short video. The game waits while you watch. You can turn on English captions or read the transcript. In the historical campaign, **Teaser** opens a 30-second introduction. **Back to tour** returns to the same moment. Choose **Back to game** or press **Escape** to continue playing.
 
 1. **Inspect a block.** Choose **Impacts** to see the peak water reached at each location. Click a block to see the hour it peaked. A peak map combines different moments.
 2. **Spend 12 credits.** Choose **Build plan**, use **Find exposed block** to locate a cluster, select an action and tap land. Try **Find cut road** to test road access. Select **Raise road** and tap a flooded segment. Undo and placement guidance are at the top of the panel. Switch between **My plan** and **Baseline**. Under **View breakdown**, look for both newly exposed buildings and buildings spared.

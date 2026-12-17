@@ -56,7 +56,7 @@ try{
    if(i===2||i===6)await page.setViewportSize({width:390,height:844})
    if(i===4)await page.setViewportSize({width:1366,height:768})
    const a=page.locator('[data-film]').nth(i)
-   const asset=path=>'./media/'+path+'?v='+(route?'modes1':'between2024')
+   const asset=path=>'./media/'+path+'?v=neighbors1'
    if(route)assert.equal(await a.locator('..').locator('.play-mode').getAttribute('href'),'./play/#'+route)
    assert.equal(await a.getAttribute('href'),asset(name+'.mp4'))
    assert.equal(await a.getAttribute('data-captions'),asset(name+'.vtt'))
@@ -76,7 +76,8 @@ try{
    assert.equal(await page.locator('video track').getAttribute('src'),asset(name+'.vtt'))
    for(const [id,ext] of [['film','mp4'],['cc','vtt']]){
      const dl=page.locator('#download-'+id)
-     assert.equal(await dl.getAttribute('download'),'Tideway-'+name+'.'+ext)
+     const download=['Teaser','Gameplay','Forecast-Challenge','Sandbox','30-Year-Campaign','Missions','01-Dispatch','02-Recovery','03-Helene'][i]
+     assert.equal(await dl.getAttribute('download'),'Tideway-'+download+'.'+ext)
      assert.equal(await dl.evaluate(link=>link.href),new URL(asset(name+'.'+ext),base).href)
    }
    assert.equal(await page.locator('.play-story').getAttribute('href'),'./play/#'+(route||'savannah/history/pair'))

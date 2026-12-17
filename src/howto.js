@@ -1,6 +1,7 @@
 import {CirclePlay,createElement} from 'lucide'
 
 const films={
+ teaser:{title:'Between storms',file:'Teaser',poster:'storm',question:'Which route would your neighbors want to keep open?'},
  sandbox:{title:'Sandbox',file:'Sandbox',question:'If the pump loses power, which streets can still drain?'},
  forecast:{title:'Forecast Challenge',file:'Forecast-Challenge',poster:'forecast-mode',question:'The coach has more seats. Who can’t wait for it?'},
  missions:{title:'Missions',file:'Missions',question:'What if someone can’t get to the stop an hour earlier?'},
@@ -31,9 +32,10 @@ export function setupTutorials(captions,hold){
  const el=id=>document.getElementById('howTo'+id)
  const dialog=el('Play'),screen=el('Screen'),chapters=el('Chapters'),error=el('Error')
  const script=el('Script'),read=el('Read'),retry=el('Retry'),prompt=el('Prompt')
+ const swap=el('Switch')
  const local=location.protocol==='file:'
  const media=local?'https://ka-moamoa.github.io/tideway/media/':'../media/'
- let opener,key,video,trackUrl
+ let opener,key,video,trackUrl,tourTime
  function reading(on){
    read.setAttribute('aria-expanded',String(on))
    script.hidden=!on
@@ -67,7 +69,7 @@ export function setupTutorials(captions,hold){
  }
  function load(fromDisk){
    unload()
-   const film=films[key],history=key==='walkthrough',version=history?'?v=between2024':'?v=modes1'
+   const film=films[key],history=key==='walkthrough',version='?v=neighbors1'
    error.hidden=true
    chapters.hidden=!history
    video=document.createElement('video')
@@ -109,20 +111,31 @@ export function setupTutorials(captions,hold){
      video.poster=media+(film.poster||key)+'.jpg'+version
      video.src=media+key+'.mp4'+version
    }
+   if(history&&tourTime>0)video.currentTime=tourTime
    play()
+ }
+ function choose(name){
+   key=name
+   el('Title').textContent=films[key].title
+   script.textContent=transcript(captions[key])
+   reading(false)
+   swap.hidden=key!=='walkthrough'&&key!=='teaser'
+   swap.textContent=key==='teaser'?'Back to tour':'Teaser · 0:30'
+   dialog.scrollTop=0
+   load(local)
+ }
+ swap.onclick=()=>{
+   if(key==='walkthrough')tourTime=video&&!video.ended?video.currentTime:0
+   choose(key==='teaser'?'walkthrough':'teaser')
  }
  document.addEventListener('click',e=>{
    const button=e.target.closest('button[data-howto]')
    if(!button||dialog.open)return
    opener=button
-   key=button.dataset.howto
-   el('Title').textContent=films[key].title
-   script.textContent=transcript(captions[key])
-   reading(false)
-   dialog.showModal()
+   tourTime=0
    hold(true)
-   dialog.scrollTop=0
-   load(local)
+   choose(button.dataset.howto)
+   dialog.showModal()
  })
  read.onclick=()=>reading(script.hidden)
  chapters.onclick=e=>{
@@ -140,7 +153,7 @@ export function setupTutorials(captions,hold){
    unload()
    hold(false)
    // A pending model run can replace the toolbar while the tutorial is open.
-   const button=opener.isConnected?opener:document.querySelector(`button[data-howto="${key}"]`)
+   const button=opener.isConnected?opener:document.querySelector(`button[data-howto="${opener.dataset.howto}"]`)
    button?.focus({preventScroll:true})
  }
 }

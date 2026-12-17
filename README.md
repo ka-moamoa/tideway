@@ -10,7 +10,7 @@ Tideway is an educational game for community workshops and individual play. Read
 
 ## [Game mode tours](https://ka-moamoa.github.io/tideway/#modes)
 
-In the game, **How to Play** opens the current mode’s video with English captions and a transcript. Storms and camera motion pause. Use **Back to game** or Escape to return. The historical campaign has a two-minute tour with three chapter shortcuts. Video files load only on request. For offline playback, keep the five matching MP4s alongside Tideway.html. The transcripts work with the HTML alone.
+In the game, **How to Play** opens the current mode’s video with English captions and a transcript. Storms and camera motion pause. Use **Back to game** or Escape to return. The historical campaign has a two-minute tour with three chapter shortcuts. Select **Teaser** to watch the 30-second introduction, then **Back to tour** to resume. Video files load only on request. For offline playback, keep the five mode MP4s and the teaser beside Tideway.html using the filenames from the website’s Download MP4 button. The transcripts work with the HTML alone.
 
 Each 40-second film follows one decision. The Play link beneath each video opens its starting map and mode. Use Copy link to share a film or download its MP4 and English captions.
 
@@ -27,9 +27,9 @@ Play [Debby and Helene in Savannah](https://ka-moamoa.github.io/tideway/play/#sa
 
 Watch the [two-minute gameplay tour](https://ka-moamoa.github.io/tideway/#watch/walkthrough) or share one 40-second chapter at a time. Use **Copy link** in the player to open the same chapter for your group.
 
-1. [Who gets the bus?](https://ka-moamoa.github.io/tideway/#watch/dispatch) A tree blocks the pickup road in Yamacraw. East Park loses power. Which riders can leave early?
-2. [Rewind Debby](https://ka-moamoa.github.io/tideway/#watch/rebuild) Test a rain garden and tree care. Compare the early shuttle with a larger coach, then choose where to send volunteers.
-3. [Helene arrives](https://ka-moamoa.github.io/tideway/#watch/helene) See how unfinished repairs change demand for rides. Try a different decision or switch to Pin Point.
+1. [Who needs an early ride?](https://ka-moamoa.github.io/tideway/#watch/dispatch) A tree blocks the pickup road in Yamacraw. East Park loses power. Which riders can leave early?
+2. [Neighbors plan for recovery](https://ka-moamoa.github.io/tideway/#watch/rebuild) Test a rain garden and tree care. Compare the early shuttle with a larger coach, then choose where to send volunteers.
+3. [When Helene arrives](https://ka-moamoa.github.io/tideway/#watch/helene) See how unfinished repairs change demand for rides. Try a different decision or switch to Pin Point.
 
 ## Historical storm library
 
@@ -131,7 +131,7 @@ npm run test:storms
 - Run `node futures.mjs` before building if the campaign rules or solver change. It replays two example cities into `src/futures.json`. The links `#savannah/2060` and `#pin-point/2060` open those albums without using or changing local saves.
 - `src/blocks.js` models civic grants and downtime. `src/evacuation.js` tests fictional pickups on the flood model’s road graph. `src/communityView.js` presents the neighborhood album, with original artwork in `src/portraits.js` and `src/neighborhoods.js`.
 - `src/years.js` models campaign decisions. `src/campaign.js` drives the six rounds. `src/discovery.js` evaluates experiments and `src/journal.js` stores results on the device.
-- The 30-second cinematic teaser, two-minute gameplay tour and three 40-second chapters in `docs/media/` follow Debby and Helene in the historical campaign. Each MP4 has a matching English WebVTT file. The films use game footage, original music and synthesized effects. The tour, chapters and four additional mode films use a synthetic Kokoro voice, original scores and annotated game footage. The historical layer carries the noncommercial terms below.
+- The 30-second cinematic teaser, two-minute gameplay tour and three 40-second chapters in `docs/media/` follow Debby and Helene in the historical campaign. Each MP4 has a matching English WebVTT file. All nine films use original music, synthesized effects, synthetic Kokoro narration and footage from Tideway. The four mode tours explore the trade-offs between capacity and timing, pump power, access to a market, and shift work during an evacuation drill. The historical layer carries the noncommercial terms below.
 
 - `src/missions.js` defines scenarios, site assignments, budgets and star goals. `src/coach.js` supplies free-build feedback. `src/odds.js` draws paired 30-year samples and computes their theoretical probabilities.
 - `src/model.js`, `network.js` and `worker.js` compute the flood grid, interventions and directed road access. See [the current model](MODEL.md), [network](network.md), [model decisions](REVIEW.md) and [earlier numerical audit](HYDROLOGY.md). The audit describes the archived downtown model.

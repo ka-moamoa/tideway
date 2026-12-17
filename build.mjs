@@ -19,7 +19,7 @@ const inApp=guide.replace(/<a href="Tideway.html[^"]*"[^>]*>[^<]+<\/a>/g,'')
  .replace(/<a [^>]*href="Playthroughs.html"[^>]*>[^<]+<\/a>/g,'')
 const handbook=Buffer.from(deflateSync(Buffer.from(inApp))).toString('base64')
 // Keep transcripts and local-file captions available without embedding any movies.
-const captions=Object.fromEntries(['sandbox','campaign','forecast','missions','walkthrough'].map(key=>[key,txt('docs/media/'+key+'.vtt')]))
+const captions=Object.fromEntries(['sandbox','campaign','forecast','missions','walkthrough','teaser'].map(key=>[key,txt('docs/media/'+key+'.vtt')]))
 const page=txt('src/index.html').replace('/*css*/',()=>css).replace('/*js*/',()=>`window.payload=${JSON.stringify({imgs,city,worker,addresses,pin,covers,handbook,captions})};\n${js}`.replace(/<\/script/ig,'<\\/script'))
 const out=process.argv[2]||'dist'
 mkdirSync(out,{recursive:true})

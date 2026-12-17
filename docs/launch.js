@@ -80,8 +80,12 @@ function showFilm(link, play) {
   const captions = player.querySelector('#download-cc')
   save.href = link.href
   captions.href = link.dataset.captions
-  save.download = 'Tideway-' + film + '.mp4'
-  captions.download = 'Tideway-' + film + '.vtt'
+  // Keep the download names compatible with the local How to Play player.
+  const filename = {teaser:'Teaser',walkthrough:'Gameplay',forecast:'Forecast-Challenge',
+    campaign:'30-Year-Campaign',missions:'Missions',sandbox:'Sandbox',
+    dispatch:'01-Dispatch',rebuild:'02-Recovery',helene:'03-Helene'}[film] || film
+  save.download = 'Tideway-' + filename + '.mp4'
+  captions.download = 'Tideway-' + filename + '.vtt'
   landing.forEach(el => { el.inert = true })
   player.hidden = false
   hero.scrollIntoView({block:'start'})

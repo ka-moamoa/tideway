@@ -95,7 +95,7 @@
 <dialog id="stormLibrary" aria-labelledby="libraryTitle"></dialog>
 <dialog id="howToPlay" aria-labelledby="howToTitle" aria-describedby="howToStatus">
   <div class="howToHead">
-    <h2 id="howToTitle"></h2>
+    <h2 id="howToTitle" aria-live="polite"></h2>
     <button id="howToClose" type="button" autofocus>Back to game<em data-i="x"></em></button>
   </div>
   <div id="howToScreen"></div>
@@ -111,6 +111,7 @@
   <p id="howToPrompt" role="status" hidden></p>
   <div class="howToFoot">
     <span id="howToStatus"><em data-i="pause"></em>Game paused</span>
+    <button id="howToSwitch" type="button" hidden></button>
     <button id="howToRead" type="button" aria-expanded="false" aria-controls="howToScript"><em data-i="book"></em>Transcript</button>
   </div>
   <div id="howToScript" role="region" aria-label="Video transcript" tabindex="0" hidden></div>
