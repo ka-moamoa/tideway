@@ -1,3 +1,5 @@
+import {createTraffic} from './traffic.js'
+import {streetAtlas} from './streets.js'
 import {fleet,districtMap,props} from './props.js'
 import {neighborhoodLayer} from './neighborhoods.js'
 import {incidentLayer} from './incidentView.js'
@@ -172,7 +174,7 @@ export function createScene(el,g,geo,images,cb){
  }
  const right=field()
  let left=null,divide=null,quality='auto',automatic=!mobile
- const uniforms={waves:{value:waveTile()},motion:{value:right.motion},inland:{value:0},envMapWater:{value:target.texture},pixels:{value:new T.Vector2()},groundPlane:{value:0},bow:{value:new V(1e5,1e5,0)},streaks:{value:1},blendTime:{value:0},clock:{value:0},depths:{value:right.tex},reflected:{value:target.texture},
+ const uniforms={streetData:{value:streetAtlas(g.network,g.pin)},waves:{value:waveTile()},motion:{value:right.motion},inland:{value:0},envMapWater:{value:target.texture},pixels:{value:new T.Vector2()},groundPlane:{value:0},bow:{value:new V(1e5,1e5,0)},streaks:{value:1},blendTime:{value:0},clock:{value:0},depths:{value:right.tex},reflected:{value:target.texture},
    mode:{value:0},storm:{value:.55},zone:{value:new V(0,0,-1)},detail:{value:+automatic},change:{value:0},haze:{value:new T.Color(.76,.83,.85)}}
  const sky=new T.Mesh(new T.SphereGeometry(9500,36,16),new T.ShaderMaterial({uniforms,vertexShader:vertex,fragmentShader:skyShader,side:T.BackSide,depthWrite:false}))
  sky.renderOrder=-100
@@ -203,7 +205,17 @@ export function createScene(el,g,geo,images,cb){
  const rain=rainSystem(),actions=new T.Group()
  const eaves=new Float32Array(geo.buildings.length).fill(NaN)
  scene.add(hemi,sun,sun.target,sky,sea,land,city(geo,g,uniforms,eaves),trees,g.pin?new T.Group():landmarks(g),details(g,geo),ship,water,roads.group,rain.rain,actions)
- const vehicles=fleet(scene,g),layer=districtMap(scene,g)
+ const vehicles=fleet(scene,g),district=districtMap(scene,g)
+ const traffic=createTraffic(scene,g)
+ let trafficOn=true,hasTrips=false,overlay=false
+ function layer(key,features){
+   overlay=!!key
+   district(key,features)
+ }
+ function setTrips(trips){
+   hasTrips=trips.length>0
+   vehicles.set(trips)
+ }
  const incidents=incidentLayer(scene,g,geo,eaves)
  let vehicleTime=-1
  const qualityDetail=()=>quality==='auto'?automatic:quality==='high'
@@ -355,6 +367,7 @@ export function createScene(el,g,geo,images,cb){
    raining=showRain?weather:0
    const ref=mode===1||!referenceFrame?original.peak:referenceFrame.depth
    prepare(right,frame,run,ref)
+   traffic.prepare(frame,run.frames[Math.min(24,frame.hour+1)])
    if(referenceFrame)prepare(baselineField(),referenceFrame,original,ref)
    uniforms.change.value=referenceFrame?1:0
    tide=mode===1?Math.max(...run.frames.map(f=>f.tide)):frame.tide
@@ -501,6 +514,10 @@ export function createScene(el,g,geo,images,cb){
    const plane=g.height(pose[0],pose[1])
    const inland=(!g.pin&&pose[1]>10&&pose[4]>22||g.pin&&plane>2.5&&pose[2]<640)&&pose[2]<1150
    uniforms.inland.value=+inland;uniforms.groundPlane.value=plane
+   // Ambient street life is cosmetic. Keep decision overlays and modeled
+   // evacuation trips free of background cars, including paused trips.
+   traffic.draw(t-epoch,pose,!!uniforms.detail.value,
+     trafficOn&&mode===0&&!overlay&&divide===null&&!hasTrips&&vehicleTime<0&&!reducedMotion.matches)
    if(uniforms.detail.value&&(dirty&&t-mirrorTime>.056||t-mirrorTime>.42)&&mode===0){
      show(right)
      mirror.copy(cam)
@@ -518,5 +535,5 @@ export function createScene(el,g,geo,images,cb){
    cb.labels(screen,pose)
  }
  requestAnimationFrame(render)
- return {display,area,growth,neighborhoods,incidents:state=>{neighborhoods.roadView(state?.trees);incidents(state)},followBus,graphics,layer,setTrips:vehicles.set,drive:t=>vehicleTime=t,blend:q=>uniforms.blendTime.value=q,detail:()=>!!uniforms.detail.value,split:value=>{divide=value},projects,fly,tour,zoom,stop,pan,home:()=>fly(home),orbit:(degrees,tilt=0)=>fly([pose[0],pose[1],pose[2],pose[3]+degrees,clamp(pose[4]+tilt,9,87)],.45),top:()=>fly([pose[0],pose[1],Math.max(1150,pose[2]),0,pose[4]<70?83:32]),focus:(x,z,d=650)=>fly([x,z,d,pose[3],48]),getPose:()=>pose,renderer,hold}
+ return {display,area,growth,neighborhoods,incidents:state=>{neighborhoods.roadView(state?.trees);incidents(state)},followBus,graphics,layer,setTrips,showTraffic:on=>trafficOn=on,drive:t=>vehicleTime=t,blend:q=>uniforms.blendTime.value=q,detail:()=>!!uniforms.detail.value,split:value=>{divide=value},projects,fly,tour,zoom,stop,pan,home:()=>fly(home),orbit:(degrees,tilt=0)=>fly([pose[0],pose[1],pose[2],pose[3]+degrees,clamp(pose[4]+tilt,9,87)],.45),top:()=>fly([pose[0],pose[1],Math.max(1150,pose[2]),0,pose[4]<70?83:32]),focus:(x,z,d=650)=>fly([x,z,d,pose[3],48]),getPose:()=>pose,renderer,hold}
 }

@@ -24,9 +24,15 @@ Browse 25 Savannah neighborhood and area views, 40 landmarks including The Haram
 
 Save your project before changing maps. Choose **Switch to Pin Point** in Search or Community. The separate Pin Point map has 961 address labels and ten viewpoints. Try **Pin Point Heritage Museum**, **Sweetfield of Eden Baptist Church** or **Diamond Causeway**. An empty result may mean the location is on the other map.
 
+## See streets up close
+
+Zoom in on [East Oglethorpe Avenue](https://ka-moamoa.github.io/tideway/play/#savannah/streets) or [Diamond Causeway](https://ka-moamoa.github.io/tideway/play/#pin-point/streets). Both links open a new view at hour zero. Watch the streets as the storm builds. Switch to **Access** to check which links the model marks as closed.
+
+Street widths, curb lines and crossings are illustrations drawn along mapped roads. The little passing cars are scenery. They avoid modeled closures and fade away in wide views. Their presence or absence cannot tell you whether a road is safe or how much traffic it carries. They have no effect on evacuation timing or scores. When you follow an evacuation, the highlighted vehicles show the modeled trips.
+
 ## Choose a graphics setting
 
-Open **Graphics and effects** with the landscape icon above the compass. It shows the active setting, render resolution and approximate frame rate. Try the same scene with each setting before a public workshop.
+Open **Graphics and effects** with the landscape icon above the compass. It shows the active setting, render resolution and approximate frame rate. Turn off **Street traffic** here for a quieter map. The game also respects your device’s reduced motion setting. Try the same scene with each setting before a public workshop.
 
 | Setting | What changes | When to use it |
 |---|---|---|

@@ -1,3 +1,4 @@
+import {roadWidth,hasShoulder,streetShader} from './streets.js'
 import {optics,floodOptics} from './water.js'
 import * as T from 'three'
 import earcut from 'earcut'
@@ -26,12 +27,12 @@ export function bitmap(images,geo){
  ctx.lineCap=ctx.lineJoin='round'
  for(let pass=0;pass<3;pass++)for(let road of geo.roads){
     if(road.b)continue
-    const broad=['motorway','primary','secondary','trunk'].includes(road.k)
-    const w=broad?13:road.k==='service'?4.6:7
-    if(pass===2&&w<9)continue
+    const w=roadWidth(road)
+    if(pass===2&&(w<9||road.o))continue
     path(road.p)
-    ctx.lineWidth=pass===0?w+3.7:pass===1?w:.67
-    ctx.strokeStyle=['#cfc2ab98','#45494fc8','#f9dc8ccd'][pass]
+    const gravel=hasShoulder(road,geo.pin)
+    ctx.lineWidth=pass===0?w+(gravel?2.2:3.7):pass===1?w:.67
+    ctx.strokeStyle=pass===0?(gravel?'#9d917c77':'#cfc2ab98'):pass===1?'#45494fc8':'#f9dc8ccd'
     ctx.stroke()
  }
  for(let b of geo.buildings){
@@ -57,11 +58,14 @@ export function terrain(g,map,uniforms){
    uniform vec2 pixels; uniform float groundPlane,inland,blendTime;
    uniform sampler2D envMapWater,motion;
    float hash(vec2 p);
-   ${optics}`).replace('#include <map_fragment>',`
+   ${optics}`).replace('#include <map_pars_fragment>',`#include <map_pars_fragment>
+   ${streetShader}`).replace('#include <map_fragment>',`
       #include <map_fragment>
       vec3 source=diffuseColor.rgb;
       float grey=dot(source,vec3(.212,.715,.073));
       source=max(vec3(0.),mix(vec3(grey),source,1.36)*1.03-.031);
+      source=streets(source,vMapUv,length(vViewPosition));
+      grey=dot(source,vec3(.212,.715,.073));
       vec4 d=readGrid(vMapUv);
       float water=d.r;
       if(mode<.5 && blendTime>0.)water=mix(water,texture2D(motion,(vec2(vMapUv.x,1.-vMapUv.y)*vec2(240.,220.)+.5)/vec2(241.,221.)).b,blendTime);

@@ -39,11 +39,12 @@ const areas=pin?places.slice(0,7).map(([n,,x,z,d])=>[n,x,z,14,d]):[
  ['Forsyth Park',-494,1350,20,900],['Cathedral Basilica',-4,563,70,490],['Eastern Wharf',1154,138,18,990],
  ['Savannah River',74,-539,3,870]]
 const names={...Object.fromEntries(Object.entries(presets).map(([k,v])=>[k,v.name])),...Object.fromEntries(rainYears.map(n=>['freq'+n,n+'-year rainfall'])),debby:'Storm Debby',...archiveNames,import:'Imported rain'}
-let state={...defaultSettings,site},clock=14,playing=false,speed=1,mode=0,base,plan,baseline=false
+const streetStart=/^#(savannah|pin-point)\/streets$/.test(location.hash)
+let state={...defaultSettings,site},clock=streetStart?0:14,playing=false,speed=1,mode=0,base,plan,baseline=false
 let grid,geo,centers,scene,worker,job=0,busy=false,panel='',toast,activeTool='',angle=0,actions=[],undo=[],inspect=null
 const journal=newJournal()
 let chronicle,forecast,years,game,coaching,stressBase=null,oddsFactor=2,oddsSeed=1
-let custom=null,activeWeather=0,showLabels=true,showRain=true,currentFrame=-1,previousRun,previousMode,flyover=false
+let custom=null,activeWeather=0,showLabels=true,showRain=true,showTraffic=true,currentFrame=-1,previousRun,previousMode,flyover=false
 const budget=()=>12-sum(actions.map(a=>tools[a.type].cost)), current=()=>baseline?base:plan
 const tip=(s,ms=2850)=>{clearTimeout(toast);$('notice').textContent=s;$('notice').hidden=!s;if(s)toast=setTimeout(()=>$('notice').hidden=true,ms)}
 const $drawer=$('drawer')
@@ -150,7 +151,7 @@ function drillPanel(){
 }
 function endDrill(){
  if(!driving)return
- driving=false;scene.setTrips([]);$('journey').hidden=true;speed=priorSpeed;stopPlay()
+ driving=false;scene.setTrips([]);scene.drive(-1);$('journey').hidden=true;speed=priorSpeed;stopPlay()
 }
 function dispatch(){
  const planDrill=drillData()[1]
@@ -331,10 +332,14 @@ $('grip').onkeydown=e=>{
  const position={ArrowLeft:divider-delta,ArrowRight:divider+delta,Home:4,End:96,PageUp:divider+10,PageDown:divider-10}[e.key]
  if(position!==undefined){e.stopPropagation();e.preventDefault();splitPosition(position)}
 }
+const quietMotion=matchMedia('(prefers-reduced-motion: reduce)')
+quietMotion.addEventListener('change',()=>{if(panel==='graphics')open(panel,true)})
 function displayPanel(){
  return `<label for="quality">Rendering quality</label>
  <select id="quality">${[['auto','Automatic'],['high','Detailed'],['lite','Lightweight']].map(([k,v])=>`<option value="${k}" ${graphics===k?'selected':''}>${v}</option>`).join('')}</select>
  <div id="renderHealth"></div>
+ <label>Street traffic<input id="trafficToggle" type="checkbox" ${quietMotion.matches?'disabled':showTraffic?'checked':''}></label>
+ <p>${quietMotion.matches?'Reduced motion hides passing cars.':'Zoom in to see passing cars. They don’t affect evacuation results.'}</p>
  <p>Automatic adjusts to your screen and frame rate. It starts with lighter effects on phones.</p>
  <p>Detailed adds moving clouds, reflected buildings, rain ripples and finer brickwork. Two views can make slower devices work harder.</p>
  <p>Lightweight reduces pixel density and skips the reflection pass. All modes use the same water depths and building counts.</p>
@@ -505,6 +510,7 @@ function receive({id,baseline:b,plan:p,test,stressResult,testBase,...data}){
  if(found&&$('loading').hidden)tip('Discovery · '+found+'  —  See Discover',4300)
  $('loading').hidden=true
  plot();redraw(true);markers()
+ if(id===1&&streetStart)scene.fly(pin?[40,189,183,34,54]:[68,244,163,19,54],1.75)
  if(id===autoJob){autoJob=0;speed=1;playing=true;player()}
  if(id===1&&/^#(?:savannah|pin-point)\/storms(?:\/[a-z]+)?$/.test(location.hash)){
     const storm=location.hash.split('/')[2]
@@ -734,6 +740,7 @@ $drawer.onchange=e=>{
  if(id==='waterSource'&&stormFor(draft.preset))draft=archivedWeather(stormFor(draft.preset),site,{...draft,waterSource:value})
  if(id==='power')draft.power=checked
  if(id==='labelsToggle')showLabels=checked
+ if(id==='trafficToggle'){showTraffic=checked;scene.showTraffic(checked)}
  if(id==='rainToggle'){showRain=checked;redraw(true)}
  if(id==='member'){
    const i=+value;draft.member=i

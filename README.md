@@ -21,6 +21,10 @@ Each 40-second film follows one decision. The Play link beneath each video opens
 | [30-year campaign](https://ka-moamoa.github.io/tideway/#watch/campaign) | [Begin in 2030](https://ka-moamoa.github.io/tideway/play/#savannah/campaign) | Follow Zora Bell, grow a garden into a rain park and open a market. |
 | [Missions](https://ka-moamoa.github.io/tideway/#watch/missions) | [The Last Shuttle](https://ka-moamoa.github.io/tideway/play/#pin-point/mission-2) | Change only the departure hour and compare arrivals in Pin Point. |
 
+### Street views
+
+Start at [East Oglethorpe Avenue in Savannah](https://ka-moamoa.github.io/tideway/play/#savannah/streets) or [Diamond Causeway near Pin Point](https://ka-moamoa.github.io/tideway/play/#pin-point/streets). Both links start at hour zero. Street paint and passing cars are illustrative. Use **Graphics and effects** to turn off street traffic. The highlighted evacuation trips still appear.
+
 ## Between storms · Historical campaign
 
 Play [Debby and Helene in Savannah](https://ka-moamoa.github.io/tideway/play/#savannah/history/pair) or [Pin Point](https://ka-moamoa.github.io/tideway/play/#pin-point/history/pair), or try [all twelve storms](https://ka-moamoa.github.io/tideway/play/#savannah/history/all). Choose **Campaign → Historical campaign** in the game. Send a crew to a blocked road or local power failure, choose a bus and watch neighborhoods rebuild. Read the [historical game rules, evidence and workshop exercise](HISTORICAL.md). Observed station records drive the water. Incidents, trips and recovery times are illustrative.
@@ -96,6 +100,7 @@ The built dist/Playthroughs.html lets a facilitator reveal each result after the
 The build writes `dist/Tideway.html`, `dist/Field-guide.html` and `dist/Playthroughs.html`. Keep these together for local navigation. The field guide inside Help also works with the game alone. The focused checks can also run separately.
 
 - `missions.test.mjs` checks project assignments at every mission site, credits and shuttle costs. It exercises scoring under sample plans on both maps. The test file contains possible strategies.
+- `streets.test.mjs` and `traffic.test.mjs` check road coverage, lane direction, motion, zoom limits and flood and tree closures in both places.
 - `coach.test.mjs` checks exposed-block selection, local feedback, power dependencies and changes to road closures.
 - `odds.test.mjs` checks annual probabilities, 30-year calculations, the cap and matched random rolls. `weather/check_frequency.py` compares all nine periods and their confidence limits to the saved NOAA responses offline.
 
@@ -109,7 +114,7 @@ The benchmark counts browser animation callbacks with a stationary camera. Run i
 
 The public page is served from the main branch’s `docs/` directory. Edit the homepage in `docs/index.html`, `docs/launch.css` and `docs/launch.js`. Media, typefaces and credits live alongside them. Edit the game in `src/` and the guide chapters in Markdown. Run `npm run pages` before committing changes to regenerate the three self-contained experiences. The direct URL is [ka-moamoa.github.io/tideway/play/](https://ka-moamoa.github.io/tideway/play/).
 
-Use `python3 -m http.server 8000 --bind 127.0.0.1 --directory docs` to preview. In another terminal, run `npm run test:pages` to exercise the slider, media controls, field guide and deep links. Run `npm run test:howto` against the same server to verify the in-game tutorials and progress retention. `npm test` runs without a browser. The campaign tests verify a legal 18-star path under every climate on both maps. A separate response test checks mobile pump timing, independent power and water balance. The campaign tests cover both maps, six rounds, deadlines, power loss, saved decisions and validation. The browser campaign check tests retries, desktop and phone layouts, file reload, guide navigation and sandbox isolation.
+Use `python3 -m http.server 8000 --bind 127.0.0.1 --directory docs` to preview. In another terminal, run `npm run test:pages` to exercise the slider, media controls, field guide and deep links. Run `npm run test:howto` against the same server to verify the in-game tutorials and progress retention. `npm run test:streets` checks the built game’s graphics controls and traffic on both maps in Chromium. `npm test` runs without a browser. The campaign tests verify a legal 18-star path under every climate on both maps. A separate response test checks mobile pump timing, independent power and water balance. The campaign tests cover both maps, six rounds, deadlines, power loss, saved decisions and validation. The browser campaign check tests retries, desktop and phone layouts, file reload, guide navigation and sandbox isolation.
 
 For every simulated historical event on both maps, use `node incidents.test.mjs --all`. To play both full stories, including campaign reloads, use `node historical.test.mjs "" checks/historical --full`. The faster `npm run test:historical` plays Debby and Helene, then opens the long campaign on each map.
 
