@@ -128,7 +128,8 @@ function makeGraph(ctx){
 export function soundscape(){
  let ctx=null,graph=null,level=.54,requested=false,timer
  let weather={rain:0,tide:0,flow:0,pump:0},bolt=false,nextThunder=0,last=-1
- const audible=()=>requested&&!document.hidden
+ let held=false
+ const audible=()=>requested&&!document.hidden&&!held
  function quiet(){
    clearTimeout(timer)
    if(!ctx)return
@@ -164,6 +165,11 @@ export function soundscape(){
      try{await wake()}catch(error){requested=false;quiet();throw error}
    },
    disable(){requested=false;quiet()},
+   hold(value){
+     held=value
+     if(held)quiet()
+     else if(requested)wake().catch(()=>{})
+   },
    cue(notes){if(audible()&&ctx?.state==="running")graph.cue(notes)},
    volume(v){level=limit(v);if(graph&&audible())graph.output(level)},
    update({rain,tide,flow,pump,thunder}){

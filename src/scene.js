@@ -145,8 +145,17 @@ function rainSystem(){
 const downtown=[-98,-350,810,52,14.55]
 const tourCity=[downtown,[-52,-399,545,67,11.75],[34,-302,406,119,17],[-337,345,712,203,28],[-551,730,490,192,54],[-119,793,1120,79,31],[95,-182,695,2,23]]
 const tween=(a,b,f)=>a.map((v,i)=>v+(b[i]-v)*f)
-const start=()=>performance.now()/1000
 export function createScene(el,g,geo,images,cb){
+ // Keep flights, shader time and the simulation clock on the same timeline.
+ let heldAt=null,excluded=0
+ const start=()=>((heldAt??performance.now())-excluded)/1000
+ function hold(paused){
+   if(paused&&heldAt===null)heldAt=performance.now()
+   if(!paused&&heldAt!==null){
+     excluded+=performance.now()-heldAt
+     heldAt=null
+   }
+ }
  const home=g.pin?[-272,381,1170,32,24]:downtown
  const shots=g.pin?[home,[-430,355,875,62,28],[8,440,405,111,26],[68,849,630,162,16],[606,452,1020,228,29],[-680,303,1310,303,48]]:tourCity
  const renderer=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'})
@@ -450,8 +459,9 @@ export function createScene(el,g,geo,images,cb){
  const epoch=start()
  function render(now){
    requestAnimationFrame(render)
-   let t=now*.001
-   if(document.hidden||t-last<.014)return
+   if(heldAt!==null||document.hidden)return
+   const t=(now-excluded)*.001
+   if(t-last<.014)return
    const delta=Math.min(.15,t-last);last=t
    cb.tick(delta)
    if(anim){
@@ -508,5 +518,5 @@ export function createScene(el,g,geo,images,cb){
    cb.labels(screen,pose)
  }
  requestAnimationFrame(render)
- return {display,area,growth,neighborhoods,incidents:state=>{neighborhoods.roadView(state?.trees);incidents(state)},followBus,graphics,layer,setTrips:vehicles.set,drive:t=>vehicleTime=t,blend:q=>uniforms.blendTime.value=q,detail:()=>!!uniforms.detail.value,split:value=>{divide=value},projects,fly,tour,zoom,stop,pan,home:()=>fly(home),orbit:(degrees,tilt=0)=>fly([pose[0],pose[1],pose[2],pose[3]+degrees,clamp(pose[4]+tilt,9,87)],.45),top:()=>fly([pose[0],pose[1],Math.max(1150,pose[2]),0,pose[4]<70?83:32]),focus:(x,z,d=650)=>fly([x,z,d,pose[3],48]),getPose:()=>pose,renderer}
+ return {display,area,growth,neighborhoods,incidents:state=>{neighborhoods.roadView(state?.trees);incidents(state)},followBus,graphics,layer,setTrips:vehicles.set,drive:t=>vehicleTime=t,blend:q=>uniforms.blendTime.value=q,detail:()=>!!uniforms.detail.value,split:value=>{divide=value},projects,fly,tour,zoom,stop,pan,home:()=>fly(home),orbit:(degrees,tilt=0)=>fly([pose[0],pose[1],pose[2],pose[3]+degrees,clamp(pose[4]+tilt,9,87)],.45),top:()=>fly([pose[0],pose[1],Math.max(1150,pose[2]),0,pose[4]<70?83:32]),focus:(x,z,d=650)=>fly([x,z,d,pose[3],48]),getPose:()=>pose,renderer,hold}
 }

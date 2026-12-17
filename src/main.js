@@ -14,6 +14,7 @@ import pinPlaces from '../pin/places.json'
 import {communityData,localReport,shifts} from './community.js'
 import {drill} from './drill.js'
 import {soundscape} from './ambience.js'
+import {howToButton,setupTutorials} from './howto.js'
 import {design,rainYears} from './model.js'
 const pin=location.hash.split('/')[0]==='#pin-point',site=pin?'pin':'savannah'
 const places=pin?pinPlaces:urbanPlaces
@@ -77,7 +78,7 @@ function communityPanel(){
  <h3>Community context</h3>
  ${tabs([['off','3D view'],...pin?[]:[['holc','Redlining']],['income','Income']],layer||'off','layer')}
  ${areaContext(anchor)}
- <p class="hint">These are historical lending areas and HUD block group estimates. They never determine water depth or identify household income.</p>
+ <p class="hint">${pin?'Pin Point is a Gullah Geechee community. Residents have organized tree care ahead of hurricanes. Which routes would they prioritize here?':'Savannah’s 1936 lending map reflects racial discrimination against Black neighborhoods. Which streets need investment today? Ask residents what the map misses.'} These layers describe areas. They cannot tell you a family’s income or how deep the water gets.</p>
  <h3>Who benefits across this map?</h3>
  <table><thead><tr><th>Area</th><th>Before</th><th>Spared</th><th>New</th></tr></thead><tbody>${rows}</tbody></table>
  <small>Exposed building footprints at any five-minute step. HUD rows include areas with at least 51% low- or moderate-income residents. Areas may overlap.</small>
@@ -141,7 +142,7 @@ function drillPanel(){
  ${range('leave','Start hour',0,20,1,drillHour,n=>n+' h')}
  ${range('bus','Shuttles · 12 seats each',0,4,1,shuttles,String)}
  <div id="drillStats"><table><thead><tr><th>Exercise</th><th>Base</th><th>Plan</th></tr></thead><tbody>
- ${line('Reach map edge','departed')}${line('No seat','waiting')}${line('Road cutoff','stranded')}${line('Displacement proxy','displaced')}</tbody></table></div>
+ ${line('Reach map edge','departed')}${line('No seat','waiting')}${line('Road cutoff','stranded')}${line('Exposed at origin','displaced')}</tbody></table></div>
  <button class="primary" data-act="dispatch" ${busy||!p.people?'disabled':''}>${ic('bus')} Watch plan departures</button>
  <p class="hint">The last row overlaps the others. It counts fictional participants whose starting building reaches about 6 inches of water above its entry in any sampled hour. It cannot establish actual displacement.</p>
  <p class="hint">Both columns use the selected hour and shuttles. Blue cars and yellow shuttles follow modeled roads. Timing is illustrative. The map edge is not a shelter. No traffic queues, return paths, verified safe routes or mortality estimates.</p>
@@ -562,6 +563,7 @@ function weatherContent(){
    ${range('rain','Rainfall scale',0,200,1,d.rain,formats.rain)}
    ${m||rec?'':range('surge','Peak storm surge',0,5,.05,d.surge,feet)+range('phase','High tide shift',-6,6,1,d.phase,formats.phase)}
    ${range('slr','Sea level increase',0,1.5,.01,d.slr,feet)}
+   <small>Human-caused warming raises sea levels. Keep the rain fixed and raise the water level. Which streets take longer to drain?</small>
    ${range('upkeep','Drainage condition',0,100,5,d.upkeep,formats.upkeep)}
    <small>0% represents clogged drains. At 100%, normal capacity is available.</small>
    <label>Pump power available<input type="checkbox" id="power" ${d.power?'checked':''}></label>
@@ -636,7 +638,7 @@ function openGuide(chapter){
 }
 $('fieldGuide').querySelector('button').onclick=()=>$('fieldGuide').close()
 function guide(){
- return `<button class="primary" data-act="guide">${ic('book')} Open field guide</button><p><b>Can you keep the neighborhood connected?</b> Try the same storm with and without improvements. Changes take effect for the entire 24-hour run.</p>
+ return `<button class="primary" data-act="guide">${ic('book')} Open field guide</button><p><b>Which trip would you want to protect?</b> In Tideway, you can replay a flood, change one decision and compare who can still get through. Neighbors in the game are fictional. Local history comes from the sources in the field guide.</p>
  ${wide('chronicle','book','Historical campaign')}
  ${wide('forecast','rain','Forecast Challenge')}
  <div class="set">${wide('campaign','campaign','Campaign')}${wide('missions','gamepad','Missions')}</div>
@@ -916,6 +918,7 @@ function findRoad(){
 function action(k,shortcut){
  if(chronicle?.active()||game?.active()||years?.active()||forecast?.active())return
  if(k==='guide'){openGuide();return}
+ if(k==='contextGuide'){openGuide('place');return}
  if(k==='archive'||stormFor(k)){showLibrary(stormFor(k)?.id);return}
  if(k==='historyDebby'){prepare('debby');$drawer.scrollTop=0;return}
  if(k==='journal'||k==='history'){open(k);return}
@@ -1033,7 +1036,7 @@ document.onclick=e=>{
  if(b.dataset.act)action(b.dataset.act)
 }
 document.onkeydown=e=>{
- if($('fieldGuide').open||$('stormLibrary').open)return
+ if($('howToPlay').open||$('fieldGuide').open||$('stormLibrary').open)return
  if(chronicle?.active()){chronicle.key(e);return}
  if(forecast?.active()){forecast.key(e);return}
  if(years?.active()){if(e.key==="Escape")years.escape();return}
@@ -1105,6 +1108,8 @@ async function boot(){
  compute(true)
  delete window.payload
  scene=createScene($('world'),grid,geo,images,{click,tick,labels,endFlight:()=>flying(false),move:p=>{if(activeTool)scene.projects(actions,placement(p))}})
+ document.querySelector('.commands [data-act=help]').insertAdjacentHTML('beforebegin',howToButton('sandbox','surface'))
+ setupTutorials(payload.captions,held=>{scene.hold(held);voices.hold(held)})
  const shared={scene,grid,centers,site,ic,covers:payload.covers,changeMap:switchSite,moveSplit:splitPosition,
    leave:()=>{scene.projects(baseline?[]:actions);markers();redraw(true);player()},
    cue:notes=>voices.cue(notes),showRain:()=>showRain,audio:change=>change?hear():sound,

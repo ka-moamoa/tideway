@@ -113,7 +113,8 @@ export function newJournal(){
     load()
     return `<div class="journal-history">
       <button class="wide" type="button" data-act="journal">${book}Discoveries · ${count()} of ${lessons.length}</button>
-      <p>Seven stories from Savannah and the coast. Open a year to read the account and its sources.</p>
+      <p>These seven accounts describe real places and events. See how neighbors responded, then ask whose experience is missing from the simulation.</p>
+      <button class="wide" type="button" data-act="contextGuide">${book}Climate and community</button>
       ${historyPanel()}
     </div>`
   }

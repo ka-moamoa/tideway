@@ -25,7 +25,7 @@ const markdown=(path,until)=>txt(path).split(until)[0].trim()
 const section=(k,title,body,after='')=>'<section id="'+k+'"><a class="back" href="#contents">Contents ↑</a><h2>'+title+'</h2>'+render(body.replace(/^# .+\n/,'').replace(/^(#{2,}) /gm,'#$1 '))+after+'</section>'
 const figure=(file,alt,caption)=>'<figure><img src="data:image/webp;base64,'+b64('handbook/'+file+'.webp')+'" alt="'+alt+'"><figcaption>'+caption+'</figcaption></figure>'
 const toc=[
- ['Play together',[['play','First round'],['historical','Historical campaign'],['campaign','30-year campaign'],['forecast','Forecast Challenge'],['missions','Four missions'],['workshop','Workshop controls'],['compare','Compare and navigate'],['trial','Try a pump'],['playbook','Two 12-credit plans']]],
+ ['Play together',[['play','First round'],['place','Climate and community'],['historical','Historical campaign'],['campaign','30-year campaign'],['forecast','Forecast Challenge'],['missions','Four missions'],['workshop','Workshop controls'],['compare','Compare and navigate'],['trial','Try a pump'],['playbook','Two 12-credit plans']]],
  ['Community choices',[['storms','Storm library'],['history','Local storm history'],['community','Redlining and income'],['drill','Evacuation drill'],['roads','How access works'],['review','Literature review']]],
  ['Storms and data',[['frequency','Nine rainfall scenarios'],['debby','Debby experiment'],['weather-file-format','Import weather'],['wn3','WeatherNext 3 converter']]],
  ['Under the map',[['model','Model and build rules'],['audit','Flood model decisions'],['pin','Pin Point data'],['downtown','Downtown data'],['addresses','Address pins'],['places','Places and parks']]]
@@ -33,9 +33,13 @@ const toc=[
 const contents=toc.map(([heading,items])=>'<div><b>'+heading+'</b>'+items.map(([id,title])=>'<a href="#'+id+'">'+title+'</a>').join('')+'</div>').join('')
 const demo=JSON.parse(txt('examples/first-plan.json'))
 const logo=txt('src/index.html').match(/<div class="logo">(.*?)<\/div>/)[1]
-const intro=`Open the game in a desktop browser with WebGL 2. It opens over Savannah’s riverfront at hour 14 of a synthetic coastal storm. Choose **Flyover** to see the waterfront. Rewind, press Play and watch which streets change first.
+const intro=`Choose a trip that matters to you. Maybe it’s the walk to school or a drive to check on a neighbor. Follow that route as the water rises. If it closes, what else becomes harder?
+
+Open the game in a desktop browser with WebGL 2. It opens over Savannah’s riverfront at hour 14 of a synthetic coastal storm. Choose **Flyover** to see the waterfront. Rewind, press Play and watch which streets change first.
 
 Open **Campaign** for the [historical campaign](HISTORICAL.md) or manage the city for 30 years. Select [**Forecast**](FORECAST.md) to send a bus before you know which storm will hit. Choose **Missions** for four short challenges. **Discover** and **History** on the impact panel open clue cards and local stories. Use the **?** button to revisit this guide while playing. For an open-ended plan, start here.
+
+In any mode, choose **How to Play** (the play symbol inside a circle) for a short video. The game waits while you watch. You can turn on English captions or read the transcript. Choose **Back to game** or press **Escape** to continue where you left off.
 
 1. **Inspect a block.** Choose **Impacts** to see the peak water reached at each location. Click a block to see the hour it peaked. A peak map combines different moments.
 2. **Spend 12 credits.** Choose **Build plan**, use **Find exposed block** to locate a cluster, select an action and tap land. Try **Find cut road** to test road access. Select **Raise road** and tap a flooded segment. Undo and placement guidance are at the top of the panel. Switch between **My plan** and **Baseline**. Under **View breakdown**, look for both newly exposed buildings and buildings spared.
@@ -101,11 +105,12 @@ header a:hover{color:#c2f77c}
 </style></head><body>
 <header id="top"><div class="wrap"><nav><b>${logo}</b><a href="#play">Play</a><a href="#campaign">Campaign</a><a href="#community">Community</a><a href="#frequency">Storms</a><a href="#review">Literature review</a><a href="#model">Model</a></nav>
 <div class="intro"><h1>Keeping Savannah and Pin Point connected during a flood</h1>
-<p>Which road would you want to keep open, and who could still get home if the pumps stopped? Compare plans with neighbors and test them against the same storm. Flood depths and road closures are hypothetical.</p>
+<p>Tideway is a game for learning together. Bring a question about a place you know, compare two plans and ask what the simulation leaves out. The storm records are real. Street flooding, closures and residents’ stories are fictional.</p>
 <a href="Tideway.html" class="action">Open Savannah</a><a href="Tideway.html#pin-point" class="secondary">Switch to Pin Point →</a></div></div></header>
 <main>
 <div id="contents" role="navigation" aria-label="Guide contents">${contents}</div>
 ${section('play','A first round at the riverfront',intro,river)}
+${section('place','What shapes flood risk here?',markdown('PLACE.md'))}
 ${section('historical','Between storms · Historical campaign',markdown('HISTORICAL.md').replace('### What actually happened',figure('repairs','A repaired rain park in Yamacraw while East Park still has work left','The day Helene arrives, a new rain park is ready in one block while another needs more rides. This is one simulated outcome.')+'### What actually happened'),'<a class="action" href="Tideway.html#savannah/history/pair">Debby and Helene</a> <a class="action" href="Tideway.html#pin-point/history">Pin Point campaigns</a>')}
 ${section('campaign','Thirty years in six storms',markdown('CAMPAIGN.md').replace('## Try this first',figure('campaign','East Park and new teal roofs during the first five-year turn','The first storm in the Savannah campaign. Select a block to inspect it before investing.')+'\n\n## Try this first').replace('## Follow a neighbor through time',figure('park','Zora previews an East Park rain park after the first storm','Toggle Repairs and the next year to see the block during construction and after reopening.')+'\n\n## Follow a neighbor through time').replace('## Where should the mobile pump go?',figure('bus','Shuttle and coach routes during the 2035 storm','The raised street restored a coach route. Choosing it would miss eight urgent requests in East Park.')+'\n\n## Where should the mobile pump go?').replace('## How to earn 18 stars',figure('dispatch','Dispatch choices in the 2040 storm','Send the pump to one block. In Results, move the pump to test a different destination.')+'\n\n## How to earn 18 stars').replace('## Discoveries and local history',figure('end','Zora in East Park after thirty years of decisions','Open the neighborhood album from a portrait. Pick a year or press play to see how the neighborhood changed.')+'\n\n## Discoveries and local history'),figure('journal','Discovery clues in the workshop sandbox','Discoveries appear after the model demonstrates an effect.'))}
 ${section('forecast','Forecast Challenge',markdown('FORECAST.md'),'<a class="action" href="Tideway.html#savannah/forecast">Play East Park</a> <a class="action" href="Tideway.html#pin-point/forecast">Play Sweetfield</a>')}

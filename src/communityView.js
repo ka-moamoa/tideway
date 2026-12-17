@@ -1,3 +1,4 @@
+import {howToButton} from './howto.js'
 import {advance,restore,saveYears,year,additions,projects} from './years.js'
 import {opportunities,gifts,has,localRows,recovery,places,parkVolume} from './blocks.js'
 import {neighbor,voice,milestone,memory} from './neighbors.js'
@@ -99,7 +100,7 @@ export function yearbook({scene,d,grid,btn,ic,show}){
       ${btn('clear','sun',String(year(t)),'',`aria-pressed="${!works}"`)}
       ${reading?changes:''}
     </div>`
-   const top=`<div class="gTop">${btn('return','left',example?'Campaign':reading?(s.turn===6?'Review':'Planning'):'Results','surface')}<span class="surface nTown">${d[i].place}</span>${btn('wide','expand','Zoom out','surface')}</div>`
+   const top=`<div class="gTop">${btn('return','left',example?'Campaign':reading?(s.turn===6?'Review':'Planning'):'Results','surface')}<span class="surface nTown">${d[i].place}</span>${howToButton('campaign','surface')}${btn('wide','expand','Zoom out','surface')}</div>`
    const album=()=>{
      const old=t?voice(curr,i):''
      return `<div class="nYears">${s.turn?btn('lapse',playing?'pause':'play','','',`aria-label="${playing?'Pause':'Play'} neighborhood through the years"`):''}${Array.from({length:s.turn+1},(_,u)=>btn('year-'+u,null,String(year(u)),'',`aria-pressed="${u===t}"`)).join('')}</div>

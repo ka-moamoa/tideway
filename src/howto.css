@@ -1,0 +1,128 @@
+/* Match each toolbar. Keep the play symbol distinct from storm playback. */
+button[data-howto]{color:var(--sea);flex-shrink:0}
+#game .gMenuTop [data-howto],#years .gMenuTop [data-howto]{margin-left:auto;padding:9px 12px;border-radius:9px;font-size:13px;background:#0b1a23dc}
+.gMenuTop [data-howto]+.gExit{margin-left:0}
+:is(#game,#years) .gTop .gTools [data-howto],#chronicle .hcTop div [data-howto],#forecast .fcControls [data-howto]{width:auto;font-size:13px;padding-inline:10px;gap:7px;white-space:nowrap}
+#years .gTop>[data-howto] svg{color:var(--sea)}
+#years .gMenuTop [data-howto]:hover,#game .gMenuTop [data-howto]:hover,.commands [data-howto]:hover{background:#28454d}
+@media(min-width:1121px) and (max-width:1520px){header nav{position:static;transform:none}}
+@media(min-width:731px) and (max-width:1280px),(max-width:565px){
+ .commands [data-howto] span{display:none}
+ .commands [data-howto]{width:42px;padding:0}
+}
+@media(min-width:1171px) and (max-width:1200px){
+ .commands .community{width:46px;padding:0}
+ .commands .community span{display:none}
+}
+@media(min-width:731px) and (max-width:980px){
+ .brand button:last-child span,.brand i{display:none}
+ .brand button:last-child{width:32px;padding:0}
+ .commands{gap:5px}
+}
+@media(min-width:731px) and (max-width:875px){
+ header{gap:6px}
+ .commands .primary em{display:none}
+ header nav button{padding-inline:7px}
+ .commands .primary{padding-inline:10px}
+ .brand .logo svg{display:none}
+ .brand{padding-inline:6px}
+ .commands .square,.commands .community,.commands [data-howto]{width:40px}
+}
+@media(max-width:760px){
+ .gTop [data-howto] span,.fcControls [data-howto] span,.hcTop [data-howto] span{display:none}
+ #years .gTop .gTools [data-howto],#game .gTop .gTools [data-howto],#chronicle .hcTop div [data-howto],#forecast .fcControls [data-howto],#years .gTop > [data-howto]{width:34px;padding:0}
+ #chronicle .hcTop div.surface{padding:3px}
+ #forecast .fcTitle b{line-height:1.15}
+}
+@media(max-width:495px){
+ .gMenuTop [data-howto] span,.hcCover [data-howto] span{display:none}
+ #years .gMenuTop [data-howto],#game .gMenuTop [data-howto],#chronicle .hcCover [data-howto]{padding:8px}
+ .gMenuTop,.hcCover .hcBar{gap:5px}
+ .commands [data-howto]{width:36px}
+}
+@media(max-width:480px){
+ .commands{gap:4px}
+ .commands .community,.commands [data-howto],.commands .square{width:32px;padding:0}
+ .commands .primary{padding-inline:8px}
+ header{gap:5px}
+ #forecast .fcTitle b{max-width:98px}
+ #forecast .fcTop .fcIcon,#forecast .fcControls [data-howto]{width:31px}
+ #chronicle .hcTop b.surface{font-size:11px;text-align:center;line-height:1.15}
+}
+@media(max-width:415px){
+ .commands .primary em{display:none}
+}
+@media(max-width:380px){
+ .brand .logo svg{display:none}
+ .brand .logo{padding-inline:2px}
+ .brand{padding-inline:4px;gap:1px}
+ .brand button:last-child{width:26px}
+ #forecast .fcTitle button{display:none}
+ #forecast .fcTitle b{border:0}
+ #game .gMenuTop b{padding:6px;gap:4px;white-space:nowrap}
+ #game .gMenuTop .gExit svg,#years .gMenuTop .gExit svg{display:none}
+ #chronicle .hcCover .hcBar button{font-size:11px;padding:8px;gap:4px}
+}
+@media(max-width:350px){
+ #count{padding-inline:4px}
+ .commands .primary{padding-inline:5px}
+ header{gap:3px}
+ .commands{gap:2px}
+ #chronicle .hcTop div button,#chronicle .hcTop div [data-howto]{width:28px}
+ #game .gTop .gLocation{display:none}
+}
+
+/* The movie stays in the top layer. No navigation or new game surface. */
+#howToPlay{
+ --chrome:128px;--extra:0px;
+ width:min(1040px,96vw,calc((100dvh - var(--chrome)) * 16 / 9));
+ min-width:min(96vw,480px);max-width:96vw;max-height:96dvh;
+ border:0;border-radius:15px;padding:0;overflow:auto;overscroll-behavior:contain;
+ background:#10232d;color:#f5f9f8;box-shadow:0 18px 68px #01080999;
+ scrollbar-width:thin;scrollbar-color:#587682 #10232d
+}
+#howToPlay:has(#howToChapters:not([hidden])){--chrome:178px}
+#howToPlay:has(#howToScript:not([hidden])){--extra:min(23dvh,160px)}
+#howToPlay::backdrop{background:#04141dc9}
+#howToPlay button{padding:10px 12px;gap:7px;border-radius:9px;outline-offset:1px;font-size:13px;color:var(--sea)}
+.howToHead,.howToFoot,#howToChapters{display:flex;align-items:center;justify-content:space-between;padding:6px 10px 6px 20px;gap:8px}
+.howToHead{min-height:58px}
+#howToTitle{margin:0;letter-spacing:-.025em;font-size:clamp(16px,2.1vw,21px);line-height:1.2;text-wrap:balance}
+#howToPlay #howToClose{color:var(--lime);background:#c2f77c12}
+#howToPlay #howToClose:hover{background:#c2f77c24}
+#howToScreen video{display:block;width:100%;aspect-ratio:16/9;max-height:max(120px,calc(100dvh - var(--chrome) - var(--extra)));background:#041017;outline-offset:-3px}
+#howToChapters{justify-content:center;border-bottom:1px solid var(--line);padding:5px 12px;gap:5px}
+#howToChapters button{flex:1;color:#e4f2f5}
+#howToChapters span{font:500 12px Plex,monospace;color:#b5cdd7}
+#howToChapters [aria-current=true],#howToRead[aria-expanded=true]{background:#76ebdc16;color:var(--sea)}
+#howToChapters [aria-current=true] span{color:inherit}
+#howToPrompt{margin:0;padding:12px 20px;background:#14373e;font-size:14px;line-height:1.4;text-wrap:balance}
+#howToPlay:has(#howToPrompt:not([hidden])) video{max-height:max(120px,calc(100dvh - var(--chrome) - 58px - var(--extra)))}
+.howToFoot{padding-block:4px}
+#howToStatus{display:flex;gap:7px;align-items:center;color:var(--pale);font-size:13px}
+#howToStatus svg{width:15px;height:15px}
+#howToScript{max-height:var(--extra);overflow:auto;background:#0b1c24;padding:14px max(16px,calc(50% - 32ch));white-space:pre-line;user-select:text;line-height:1.6;scrollbar-width:thin;scrollbar-color:#587682 transparent;outline-offset:-3px}
+#howToPlay :focus-visible{outline:2px solid var(--lime)}
+#howToError{padding:16px 20px;background:#07161d}
+#howToError p{margin:0 0 10px;max-width:60ch}
+#howToError button{background:#ffffff12}
+#howToPlay:has(#howToError:not([hidden])) #howToScript{max-height:46dvh}
+@media(max-width:540px),(max-height:500px){
+ .howToHead,.howToFoot{padding:4px 8px 4px 14px;min-height:0}
+ #howToTitle{font-size:16px}
+ #howToPlay button,#howToStatus{font-size:12px}
+ #howToPlay button{padding:9px 8px}
+ #howToChapters{gap:3px;padding-inline:8px}
+ #howToChapters button{padding-inline:5px}
+ #howToPlay{--chrome:110px}
+ #howToPlay:has(#howToChapters:not([hidden])){--chrome:160px}
+}
+@media(max-width:435px){
+ #howToChapters button{flex-direction:column;gap:2px}
+ #howToChapters span{font-size:11px}
+}
+@media(max-height:440px){
+ #howToPlay{min-width:min(92vw,410px)}
+ #howToPlay:has(#howToScript:not([hidden])) #howToScreen{display:none}
+ #howToPlay #howToScript{max-height:39dvh}
+}

@@ -1,3 +1,4 @@
+import {howToButton} from './howto.js'
 import {missions,price,project,playRun,grade} from './missions.js'
 import {tools,clamp} from './model.js'
 
@@ -27,7 +28,7 @@ export function createGame({scene,grid,centers,site,covers,ic,send,changeMap,lea
  }
  function header(){
    return `<div class="gTop">${button('list','left','Missions','surface')}<span class="gLocation surface">${m.place}</span>
-   <div class="surface gTools"><button data-game="audio" aria-label="Toggle weather sounds" aria-pressed="${audio()}">${ic(audio()?'loud':'silent')}</button><button data-game="focus" aria-label="Recenter mission">${ic('target')}</button>
+   <div class="surface gTools">${howToButton('missions')}<button data-game="audio" aria-label="Toggle weather sounds" aria-pressed="${audio()}">${ic(audio()?'loud':'silent')}</button><button data-game="focus" aria-label="Recenter mission">${ic('target')}</button>
    <button data-game="exit" aria-label="Return to free play" title="Return to free play">${ic('x')}</button></div></div>`
  }
  function intro(){
@@ -45,8 +46,8 @@ export function createGame({scene,grid,centers,site,covers,ic,send,changeMap,lea
    <div class="gBody"><div class="gMini">${two(i+1)} · ${item.place}</div><strong>${item.title}${ic('arrow')}</strong>
    <span>${item.story}</span><div class="gRating">${stars(best[i])}<small>${best[i]?'Best round':'Unplayed'}</small></div></div></button>`).join('')
    show('menu',`<div class="gShade"><article class="gPanel surface">
-     <div class="gMenuTop"><h1>${ic('gamepad')} Missions</h1><b>${ic('star')} ${total()} / 12</b>${button('exit','x','Free play','gExit')}</div>
-     <p>Choose a mission. Spend your credits, run the storm and earn a star for each goal. Your free-play plan stays separate.</p>
+     <div class="gMenuTop"><h1>${ic('gamepad')} Missions</h1><b>${ic('star')} ${total()} / 12</b>${howToButton('missions')}${button('exit','x','Free play','gExit')}</div>
+     <p>Try a plan, then change one decision. Each star marks a goal you met. Who still needs help? Your sandbox plan stays separate.</p>
      <div class="gCards">${cards}</div>
      <small>Fictional scenarios · No emergency guidance · Best scores stay on this browser when storage is available.</small>
    </article></div>`)
@@ -212,10 +213,10 @@ export function createGame({scene,grid,centers,site,covers,ic,send,changeMap,lea
    const rows=report.rows.map(([name,a,b],i)=>`<tr><td>${name}</td><td>${a}</td><td class="${a===b?'':(id===2&&i===0?b>a:b<a)?'better':'worse'}">${b}</td></tr>`).join('')
    show('result',header()+`<article class="gDock surface gScore">
     <div class="gScoreTop">${stars(score)}<small>${prev!==null?'Previous '+prev+' / 3':'Best '+best[id]+' / 3'}</small></div>
-    <h2>${['Try a new plan','A first star','One star to go','All three stars'][score]}</h2>
+    <h2>${score} of 3 goals met</h2>
     <div class="gGoals">${report.goals.map(([pass,text])=>`<div class="${pass?'passed':''}">${ic(pass?'check':'circle')}${text}</div>`).join('')}</div>
     <table><thead><tr><th>${id===2?'Same fleet':'Full storm'}</th><th>Unbuilt</th><th>Plan</th></tr></thead><tbody>${rows}</tbody></table>
-    <p>${report.note}</p><details><summary>What changed?</summary><p>${m.lesson} ${id===2?'This exercise includes no real passengers.':`Buildings counted within ${m.radius} m of ${m.place} at five-minute intervals. Road status sampled hourly.`}</p></details>
+    <p>${report.note}</p><details><summary>What changed?</summary><p>${m.lesson} ${id===2?'The riders are fictional. Reaching the map edge tells us nothing about shelter or a ride home.':`Buildings counted within ${m.radius} m of ${m.place} at five-minute intervals. Road status sampled hourly.`}</p></details>
     <div class="gSubmit"><div class="gRepeat">${button('retry','undo','Try again','primary')}${button('next','arrow',id===missions.length-1?'Missions':'Next mission')}</div>
     ${button('export','save','Save this plan','gExport')}</div>
    </article><div class="gSides surface">Unbuilt <span>↔</span> Your plan</div>`+track(button('split','compare','Split view')))

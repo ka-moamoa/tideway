@@ -16,6 +16,7 @@
     "pages": "npm run build && node pages.mjs",
     "test:forecast": "node forecast.test.mjs",
     "test:pages": "node pages.test.mjs",
+    "test:howto": "node howto.test.mjs",
     "test:preview": "node preview.test.mjs",
     "test:neighbors": "node neighbors.test.mjs",
     "test:rounds": "node rounds.test.mjs"

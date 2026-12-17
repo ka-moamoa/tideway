@@ -18,6 +18,15 @@ try{
  const button=id=>page.locator('[data-past="'+id+'"]:visible').first()
  const act=id=>button(id).click()
  const see=()=>root.innerText()
+ // Helene’s radio call arrives at hour one, less than half a second into
+ // playback. A busy test browser can already be showing the decision.
+ const reachCall=async()=>{
+   await act('run')
+   await page.waitForSelector('#chronicle:is([data-phase=watch],[data-phase=dispatch],[data-phase=bus])')
+   await root.evaluate(el=>{
+     if(el.dataset.phase==='watch')el.querySelector('[data-past=skip]').click()
+   })
+ }
  const shot=async(name,t=880)=>{
    await page.waitForTimeout(t)
    await page.screenshot({path:out+'/'+name+'.png'})
@@ -84,12 +93,13 @@ try{
    await act('home');await phase('menu')
    await act('start-pair');await phase('plan')
    assert.match(await see(),/Helene/)
-   await act('run');await phase('watch');await act('skip')
+   await reachCall()
    await phase('dispatch');await act('crew-power');await phase('bus')
    assert.match(await see(),pin?/\+2 riders/:/\+5 riders/)
    await act('ride-5');await phase('watch');await act('skip');await phase('result')
    await act('recover');await act('aid-0');await act('commit');await phase('end')
    await shot(map+'-end')
+   assert.match(await see(),/\d+ ride requests went unmet/)
    assert.match(await see(),/rain parks? opened/i)
    await act('home');await act('future');await page.waitForSelector('#years[data-phase=menu]')
    await page.click('[data-year=historical]');await phase('menu')
@@ -103,7 +113,7 @@ try{
          await act('focus-'+round)
          await act('buy-garden')
        }
-       await act('run');await phase('watch');await act('skip')
+       await reachCall()
        await page.waitForSelector('#chronicle:is([data-phase=dispatch],[data-phase=bus])')
        if(await button('crew-none').count())await act('crew-none')
        await phase('bus');await act('ride-0')

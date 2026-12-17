@@ -1,3 +1,4 @@
+import {howToButton} from './howto.js'
 import albums from './futures.json' with {type:'json'}
 import {busDialog,rideResults,yearbook,quote,face} from './communityView.js'
 import {evacuation,tripPosition} from './evacuation.js'
@@ -48,8 +49,8 @@ export function createYears({scene,grid,centers,site,ic,covers,send,changeMap,le
    if(s)path=s.path
    show('menu',`<div class="gShade"><article class="surface gPanel yMenu">
    <div class="yCover" style="background-image:linear-gradient(0deg,#0c202cff,transparent 98%),url(${covers[site==='pin'?3:1]})">
-     <div class="gMenuTop"><div class="gMini">${ic('campaign')} City campaign</div>${btn('exit','left','Sandbox','gExit')}</div>
-     <h1>Thirty years in ${location}</h1><p>Three neighbors. Six storms. Thirty years of choices.</p>
+     <div class="gMenuTop"><div class="gMini">${ic('campaign')} City campaign</div>${howToButton('campaign')}${btn('exit','left','Sandbox','gExit')}</div>
+     <h1>Thirty years in ${location}</h1><p>Meet three fictional neighbors. See how a decision in 2030 changes their streets in 2060.</p>
    </div>
    <div class="yChoices">
     ${btn('historical','book','Historical campaign · 2014–2025 '+ic('right'),'hcPortal')}
@@ -57,14 +58,14 @@ export function createYears({scene,grid,centers,site,ic,covers,send,changeMap,le
     <p>Start with five credits. Protect buildings and streets, send a bus and decide what grows between storms. Retry for free. Unspent credits carry over.</p>
     <div class="nCast">${d.map(({i,name})=>`<div>${face({site,turn:0},i)}<span>${neighbor({site},i).name}<small>${name}</small></span></div>`).join('')}</div>
     <div class="yPaths">${paths.map((p,i)=>btn('path-'+i,null,`${ic(['tide','waves','rain'][i])}<strong>${p.name}</strong><small>${p.story}</small>`,'',`aria-pressed="${i===path}"`)).join('')}</div>
-    <small>Fictional 2030–2060 experiments. Each round tests one 24-hour storm. The sequence has no assigned probability.</small>
+    <small>Human-caused warming raises sea levels and can intensify heavy rain. These six storms are experiments. Their dates and order are fictional.</small>
     <div class="gRepeat">${btn('start','arrow',s?'Start over':'Begin in 2030',s?'':'primary')}${btn('switch','map',site==='pin'?'Savannah':'Pin Point')}</div>
     <div class="yFiles">${btn('preview','sun','Preview 2060')}${btn('load','upload','Load campaign')}${s?btn('save','save','Save a copy'):''}<input type="file" hidden id="yearFile" accept=".json,application/json"></div>
     <small id="yStatus" role="status">${local?'Auto-save on this device · One campaign per map':'Use Save a copy to keep your progress.'}</small>
     </div></article></div>`)
  }
  function header(earned=0){
-   return `<div class="gTop">${btn('home','left','Campaign','surface')}<span class="gLocation surface">${location} · ${year(s.turn)}<span class="yEarned" title="Campaign score">${ic('star')} ${earned+sum(s.history.map(r=>sum(r.medals)))}/18</span></span><div class="surface gTools">
+   return `<div class="gTop">${btn('home','left','Campaign','surface')}<span class="gLocation surface">${location} · ${year(s.turn)}<span class="yEarned" title="Building and street goals met">${ic('star')} ${earned+sum(s.history.map(r=>sum(r.medals)))}/18</span></span><div class="surface gTools">${howToButton('campaign')}
    ${btn('audio',audio()?'loud':'silent','','',`aria-label="Weather sounds" aria-pressed="${audio()}"`)}
    ${btn('save','save','','','aria-label="Save campaign" title="Save campaign"')}
    ${btn('focus','target','','','aria-label="Recenter camera"')}
@@ -393,14 +394,14 @@ export function createYears({scene,grid,centers,site,ic,covers,send,changeMap,le
    const hint=`<div class="yHint">${ic('target')}<p>${report.advice}</p></div>`
    const back=previous&&score(previous)>count?btn('back','undo',`Restore ${score(previous)}-star build`,'yBack'):''
    const dispatch=crewTime()!=null?btn('dispatch','fan',crew==null?'Send a pump':'Move the pump','yBack'):''
-   const headerLine=count===3?'All three stars':count===2?'One star to go':count===1?'One star earned':'Try another plan'
+   const headerLine=count+' of 3 goals met'
    show('result',header(count)+pathOverlay()+`<article class="gDock surface gScore">
    <div class="yOutcome">${stars(count)}<h2>${headerLine}</h2></div>
    <div class="yBody">${goalList(report)}${hint}${summary()}${gardens}
    ${rideResults(s,call,ride,btn)}<div class="yRedo">${back}${dispatch}</div>
    <div id="yCompare"></div>
    <table><thead><tr><th>All blocks · 24 h</th><th>No projects</th><th>Plan</th></tr></thead><tbody>${rows}</tbody></table>
-   <details><summary>How did I score?</summary><p>Both sides include your growth. The map shows one hour. Full-storm totals count any exposure at a five-minute check, within three 220 m study areas.</p>
+   <details><summary>What do the stars measure?</summary><p>Stars track building and street goals. Check pickup requests separately. Both sides include your growth. The map shows one hour. Full-storm totals count any exposure at a five-minute check, within three 220 m study areas.</p>
    ${report.goals.map(g=>`<p><b>${g.label}</b> · ${g.detail}</p>`).join('')}</details></div>
    <div class="gSubmit"><div class="gRepeat">${btn('retry','undo','Try again')}${btn('next','arrow',s.turn===5?'Finish 2060':'Next round','primary')}</div>
    <small>${originalSave?'Rewound · Advance to replace the old ending':s.turn===5?'Finish and review 30 years of decisions':`Next · Choose one free neighborhood grant`}</small></div></article>
@@ -430,16 +431,16 @@ export function createYears({scene,grid,centers,site,ic,covers,send,changeMap,le
    const miss=s.history.findIndex(r=>sum(r.medals)<3)
    scene.growth(additions(d,s).map(o=>o.j))
    show('end',`<div class="gShade"><article class="surface gPanel yEnd gScore">
-   <div class="gMenuTop"><h1>${location} in 2060</h1>${btn('exit','x','Sandbox','gExit')}</div>
+   <div class="gMenuTop"><h1>${location} in 2060</h1>${howToButton('campaign')}${btn('exit','x','Sandbox','gExit')}</div>
    <p>${paths[s.path].name} · ${s.assets.length} projects built · 18 added floors</p>
    <div class="yFinal"><b>${ic('star')} ${count}/18</b><b>${tot(0)-tot(1)}<small>Net exposures avoided</small></b><b>${tot(2)-tot(3)}<small>Road hours regained</small></b></div>
    <div class="nLegacy">${d.map(a=>btn('story-'+a.i,null,face(s,a.i)+`<span>${neighbor(s,a.i).name.split(' ')[0]}<small>${a.name}</small></span>`)).join('')}</div>
-   <p>${funded} grants · ${sum(rides.map(r=>r.served))} pickups including ${sum(rides.map(r=>r.urgentServed))} urgent · ${sum(s.history.map(h=>h.bonus||0))} market credits${retained?' · '+retained.toLocaleString('en-US')+' m³ held by gardens across six storms':''}</p>
+   <p>${funded} grants · ${sum(rides.map(r=>r.served))} pickups including ${sum(rides.map(r=>r.urgentServed))} urgent${rides.length?' · '+sum(rides.map(r=>r.need-r.served))+' unmet ride requests':''} · ${sum(s.history.map(h=>h.bonus||0))} market credits${retained?' · '+retained.toLocaleString('en-US')+' m³ held by gardens across six storms':''}</p>
    ${btn('story-0','book','Explore 2060','nExplore')}
-   <table><thead><tr><th>Round</th><th>Growth</th><th>Wet</th><th>Cut h</th><th>Stars</th></tr></thead><tbody>
+   <table><thead><tr><th>Round</th><th>Growth</th><th>Wet</th><th>Cut h</th><th>Goals</th></tr></thead><tbody>
    ${s.history.map((r,i)=>`<tr><td>${year(i)} · ${chapters[i][1]}</td><td>${d[s.growth[i]].name}</td><td>${r.stats[0]}→${r.stats[1]}</td><td>${r.stats[2]}→${r.stats[3]}</td><td>${sum(r.medals)}/3</td></tr>`).join('')}</tbody></table>
    <small>No projects → Plan · Repeated exposures count across storms. Road closures use hourly checks. These are fictional outcomes.</small>
-   <p>${miss===-1?'A perfect run. Could you do it with fewer credits?':`Your first missed star was in ${year(miss)}. What would you change?`} Rewind to revisit the decisions you made that year.</p>
+   <p>${miss===-1?'You met every building and street goal. Which neighbors still needed a ride?':`Which block would you revisit in ${year(miss)}? What would you change?`} Rewind to revisit the decisions you made that year.</p>
    <div class="yRevisit"><select id="yRewind" aria-label="Rewind to year">${chapters.map(([title],i)=>`<option value="${i}" ${i===(miss<0?5:miss)?'selected':''}>${year(i)} · ${title}</option>`).join('')}</select>${btn('rewind','replay','Rewind','primary')}</div>
    <div class="gRepeat">${btn('home','campaign','Campaigns')}${btn('save','save','Save record')}</div></article></div>`)
    cue([330,440,554,660,880])

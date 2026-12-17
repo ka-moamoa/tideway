@@ -71,6 +71,7 @@ for(const [site,expected] of Object.entries(defaults)){
      assert.equal(cut,(choice==='road'?expected.raised:expected.cut)[i],label)
      assert.equal(exposed,(choice==='homes'?expected.entries:expected.exposed)[i],label)
      assert.equal(urgent,8)
+     assert.equal(row[choice].need,27+s.growth.concat(s.zone).filter(i=>i===0).length)
      assert.deepEqual(rides.map(r=>[r.start,r.served,r.urgentServed]),
        [[8,12,8],[11,(choice==='road'?expected.lifted:expected.coach)[i],0]],label)
      // Storm C restores a blocked coach on both maps. Cross-check the fast

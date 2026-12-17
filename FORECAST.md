@@ -11,7 +11,7 @@ Choose **Forecast** in the sandbox. Play in East Park in Savannah or Sweetfield 
 3. **Send one bus.** The 08:00 shuttle has 12 seats and takes the eight urgent riders first. The 11:00 coach has 20 seats and arrives after their deadline. Either bus needs a route to the map edge at departure and an hour later.
 4. **Replay the decision.** After the reveal, try the other bus in the same storm. Then change the project and drag the divider to compare with the park alone. Which choice helped riders? Which kept water below more doorsteps?
 
-Check every storm in the results. You can earn four badges across attempts in one session. Try earning **Full coach** and **Urgent first** on separate trips. Draw a new storm when you’re ready to face the uncertainty again.
+Each of the four badges records a result you explored. Compare **Seats vs. time** with **Urgent first**. A full coach can still leave eight people without the early ride they need. What extra service would you ask for? Draw another storm and see whether your plan holds up.
 
 ## Where does the rain come from?
 

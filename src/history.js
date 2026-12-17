@@ -37,9 +37,9 @@ const stories=[
   },
   {
     year:'1896',title:'Pin Point takes root',
-    text:'Formerly enslaved people from Ossabaw, Green and Skidaway islands settled Pin Point. Sweetfield of Eden Baptist Church opened the next year and doubled as the community school until 1926.',
+    text:'Formerly enslaved people from Ossabaw, Green and Skidaway islands helped establish Pin Point’s Gullah Geechee community. Sweetfield of Eden Baptist Church opened the next year and doubled as the community school until 1926.',
     question:'Which gathering places serve more than one purpose today? What happens when a trip there is interrupted?',
-    sources:[['Pin Point Betterment Association and Georgia Historical Society · Marker','https://www.georgiahistory.com/ghmi_marker_updated/pin-point-community/']]
+    sources:[['Pin Point Betterment Association and Georgia Historical Society · Marker','https://www.georgiahistory.com/ghmi_marker_updated/pin-point-community/'],['Pin Point Heritage Museum','https://chsgeorgia.org/pin-point-heritage-museum/']]
   },
   {
     year:'1893',title:'The Sea Islands hurricane',

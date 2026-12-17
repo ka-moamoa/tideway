@@ -93,6 +93,28 @@
 </footer>
 <div id="credits"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> · USGS · USDA · Overture · SAGIS</div>
 <dialog id="stormLibrary" aria-labelledby="libraryTitle"></dialog>
+<dialog id="howToPlay" aria-labelledby="howToTitle" aria-describedby="howToStatus">
+  <div class="howToHead">
+    <h2 id="howToTitle"></h2>
+    <button id="howToClose" type="button" autofocus>Back to game<em data-i="x"></em></button>
+  </div>
+  <div id="howToScreen"></div>
+  <div id="howToError" role="status" hidden>
+    <p>The video couldn’t load. You can read the transcript below or try again.</p>
+    <button id="howToRetry" type="button"><em data-i="replay"></em>Try again</button>
+  </div>
+  <div id="howToChapters" role="group" aria-label="Jump to a chapter" hidden>
+    <button data-seconds="0"><span>0:00</span>Evacuation</button>
+    <button data-seconds="40"><span>0:40</span>Recovery</button>
+    <button data-seconds="80"><span>1:20</span>Helene</button>
+  </div>
+  <p id="howToPrompt" role="status" hidden></p>
+  <div class="howToFoot">
+    <span id="howToStatus"><em data-i="pause"></em>Game paused</span>
+    <button id="howToRead" type="button" aria-expanded="false" aria-controls="howToScript"><em data-i="book"></em>Transcript</button>
+  </div>
+  <div id="howToScript" role="region" aria-label="Video transcript" tabindex="0" hidden></div>
+</dialog>
 <dialog id="fieldGuide" aria-label="Tideway field guide"><div><b>Field guide</b><button type="button" aria-label="Close field guide"><em data-i="x"></em>Back to game</button></div><iframe title="Illustrated Tideway field guide"></iframe></dialog>
 <input hidden type="file" id="upload" accept=".json,application/json">
 <script>/*js*/</script>

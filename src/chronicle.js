@@ -1,3 +1,4 @@
+import {howToButton} from './howto.js'
 import {sum} from './model.js'
 import {districts,yearRun} from './years.js'
 import {neighbor} from './neighbors.js'
@@ -44,7 +45,7 @@ function line(s,i){
  const n=s.days[i]
  if(n)return `We’re still fixing up after ${series(s)[s.history.length-1].name}. We have ${extra(n)} extra pickup request${extra(n)===1?'':'s'} this time.`
  if(s.parks[i]&&s.history.at(-1)?.orders.some(a=>a.i===i&&a.type==='garden'))return 'The garden reopened as a rain park. Now we have more room for water and a place to meet.'
- if(i===0&&s.history.length&&s.history.at(-1).remaining[i]===0&&s.history.at(-1).after[i].wet)return 'The work crews finished in time. The old damage is behind us. Can we keep the road open too?'
+ if(i===0&&s.history.length&&s.history.at(-1).remaining[i]===0&&s.history.at(-1).after[i].wet)return 'The crew finished the repairs on our block. Can we keep the road open this time?'
  if(i===1&&memories[current(s).id])return memories[current(s).id]
  return voices[i+(s.site==='pin'?3:0)]
 }
@@ -70,7 +71,7 @@ export function createChronicle({scene,grid,centers,site,ic,covers,send,changeMa
  const sub=()=>`<div class="hcTop">
    ${btn('home','left','<span>Historical campaign</span>','surface','aria-label="Historical campaign menu"')}
    <b class="surface">${city} · ${Math.min(s.history.length+1,series(s).length)}/${series(s).length}</b>
-   <div class="surface">${icon('sound',audio()?'loud':'silent','Weather sounds')}${icon('help','book','Field guide')}${icon('save','save','Save plan and completed rounds')}${icon('exit','x','Back to sandbox')}</div>
+   <div class="surface">${howToButton('walkthrough')}${icon('sound',audio()?'loud':'silent','Weather sounds')}${icon('help','book','Field guide')}${icon('save','save','Save plan and completed rounds')}${icon('exit','x','Back to sandbox')}</div>
  </div>`
  function show(next,body){
    phase=next;root.dataset.phase=phase;root.hidden=false
@@ -95,10 +96,10 @@ export function createChronicle({scene,grid,centers,site,ic,covers,send,changeMa
    if(Object.hasOwn(sequences,shortcut)){start(shortcut);return}
    show('menu',`<div class="hcShade"><article class="surface hcMenu">
      <div class="hcCover" style="background-image:linear-gradient(0deg,#0f202a 3%,#0d17251a 100%),url(${covers[site==='pin'?3:1]})">
-      <div class="hcBar">${btn('exit','left','Sandbox')}${btn('switch','map','Switch to '+region(site==='pin'?'savannah':'pin'))}</div>
+      <div class="hcBar">${btn('exit','left','Sandbox')}${howToButton('walkthrough')}${btn('switch','map','Switch to '+region(site==='pin'?'savannah':'pin'))}</div>
       <div class="hcKicker">${city} · Historical campaign</div>
       <h1>Between storms</h1>
-      <p>Keep three neighborhoods moving when the next storm arrives before repairs are done.</p>
+      <p>What happens when another storm arrives while neighbors are still repairing their homes?</p>
      </div>
      <div class="hcChoice">${['pair','all'].map(kind=>{
        const last=saved[kind],count=last?.history.length||0,done=count===sequences[kind].length
@@ -108,7 +109,7 @@ export function createChronicle({scene,grid,centers,site,ic,covers,send,changeMa
         ${btn('start-'+kind,done?'book':'play',last?(done?'Review results':'Continue · '+current(last).name):kind==='pair'?'Start with Debby':'Begin in 2014','primary')}
         ${last?btn('again-'+kind,'replay','Start over','hcText'):''}</section>`
      }).join('')}</div>
-     <div class="hcNote">Observed regional weather. Residents, damage locations, outages and bus requests are fictional. ${local?'Plans and completed storms save separately on this device.':'Local saving unavailable. Download your plan before leaving.'}</div>
+     <div class="hcNote">Weather comes from station records. We invented the neighbors, damage, outages and bus requests for this exercise. ${local?'Plans and completed storms save separately on this device.':'Local saving unavailable. Download your plan before leaving.'}</div>
      <div class="hcBar">${btn('future','campaign','2030 campaign')}${btn('load','upload','Load history')}${btn('help','book','Guide')}<input id="hcFile" type="file" accept=".json,application/json" hidden></div>
      <small id="hcStatus" role="status"></small></article></div>`)
  }
@@ -169,16 +170,16 @@ export function createChronicle({scene,grid,centers,site,ic,covers,send,changeMa
  function plan(){
    ride=report=call=trial=built=initial=null;crew='none';frame=-1;quiet()
    show('plan',`<div class="surface hcSide" id="hcPlan"></div><div id="hcMarker" hidden></div>
-     <div class="surface hcStory"><div class="hcKicker">From the region</div><p>${r.report}</p>${paper(r.sources[0][1],r.sources[0][0])}</div>`)
+     <div class="surface hcStory"><div class="hcKicker">Regional record</div><p>${r.report}</p>${paper(r.sources[0][1],r.sources[0][0])}</div>`)
    updatePlan();focusOn()
  }
  function updatePlan(){
    const before=measure(d,baseline)[focus],a=d[focus],n=neighbor(s,focus),all=assets(s)
    const alerts=[plain.trees[0]?'Tree risk · '+d[plain.trees[0].i].name:'',plain.outage?'Power risk · '+d[plain.outage.i].name:''].filter(Boolean)
    const el=$('hcPlan'),scroll=el.querySelector('.hcFlow')?.scrollTop||0
-   el.innerHTML=`<div class="hcFlow">${heading()}<p>${alerts.length?alerts.join(' &nbsp; / &nbsp; '):'Water only · No wind incidents in this round'}</p>
+   el.innerHTML=`<div class="hcFlow">${heading()}<small>Recorded weather · Simulated local impacts</small><p>${alerts.length?alerts.join(' &nbsp; / &nbsp; '):'Water only · No wind incidents in this round'}</p>
      ${tabs()}
-     <div class="hcVoice">${art(s,focus,!!s.days[focus])}<div><b>${n.name} · ${a.place}</b><p>${line(s,focus)}</p></div></div>
+     <div class="hcVoice">${art(s,focus,!!s.days[focus])}<div><b>${n.name} · ${a.place}</b><small>Fictional neighbor</small><p>${line(s,focus)}</p></div></div>
      <div class="hcMetrics">${value(before.wet,'Wet buildings')+value(before.cut+'h','Road cut')+value(day(s.days[focus]),'Repairs left')}</div>
      <small>Exposure without projects. Tap to add or undo. Unspent credits carry over.</small>
      <div class="hcStore">${Object.entries(works).map(([k,[name,price,icon,desc]])=>{
@@ -186,9 +187,9 @@ export function createChronicle({scene,grid,centers,site,ic,covers,send,changeMa
        return btn('buy-'+k,icon,`<span>${k==='garden'&&s.parks[focus]?'Rain park':name}</span><b>${owned?'Built':bought?'✓':price}</b>`,'',`title="${desc}" ${pressed(bought)} ${owned||(!bought&&price>cash(s))?'disabled':''}`)
      }).join('')}</div><small id="hcTip">${s.orders.length?'Queued · '+s.orders.map(b=>d[b.i].name+' '+works[b.type][0].toLowerCase()).join(', '):'Tree care prevents a scripted fall. Backup keeps a pickup stop powered.'}</small>
      <details class="hcContext"><summary>Regional account &amp; goals</summary><p>${r.report} ${paper(r.sources[0][1],r.sources[0][0])}</p>
-     <p>Earn a star for each goal. Reduce exposure, reduce local road and power loss, and serve the most urgent or total riders. Use the same storm with no improvements as a baseline.</p></details>
+     <p>Each star marks one goal. Compare exposure and service interruptions with the same storm before improvements. A bus can meet the total pickup goal and still miss urgent requests.</p></details>
      </div>
-     <div class="hcFoot"><b>${cash(s)} credits<small>${all.length} projects</small></b>${btn('run','play','Run '+r.name,'primary')}</div>`
+     <div class="hcFoot"><b>${cash(s)} credits<small>${all.length} project${all.length===1?'':'s'}</small></b>${btn('run','play','Run '+r.name,'primary')}</div>`
    el.querySelector('.hcFlow').scrollTop=scroll
    scene.projects(installations(s,d));scene.neighborhoods(lots(s,d))
    scene.incidents({focus,repairs:repairSites(s.days,s.totals).filter(a=>a.remaining)})
@@ -351,7 +352,7 @@ export function createChronicle({scene,grid,centers,site,ic,covers,send,changeMa
      <div class="hcMetrics">${[['wet','Wet buildings'],['cut','Road hours lost'],['power','Grid hours lost']].map(([k,label])=>value(total(a,k)+' → '+total(b,k),label)).join('')}</div>
      <div class="hcTable">${b.map((v,i)=>btn('locate-'+i,'target',`<b>${d[i].name}</b><span>${v.wet} wet · ${v.cut}h cut · ${v.power}h out</span>`)).join('')}</div>
      <small>Three study blocks. Microgrids keep local equipment working during grid loss. ${crew==='none'?'No crew sent.':crew==='trees'?'Crew cleared the fallen tree.':'Crew restored the grid.'}</small>
-     <h3>${report.stars} / 3 stars</h3>${goal}
+     <h3>${report.stars} of 3 planning goals met</h3>${goal}
      <p>${advice}</p><div class="hcBar">${btn('retry','replay','Edit plan')}${btn('reroute','bus','Dispatch again')}</div>
     </div><div class="hcFoot">${btn('recover','arrow','See recovery','primary hcFull')}</div></div>
     <div class="surface hcReview">${btn('impact','rain','Rain peak')}${trial.trees.length||trial.outage?btn('damage','blocked','Incident'):''}${btn('crest','tide','High water')}<b id="hcStamp">${timestamp(r,now)}</b></div>`)
@@ -383,7 +384,7 @@ export function createChronicle({scene,grid,centers,site,ic,covers,send,changeMa
      <div class="surface hcElapsed">
        <div class="hcBar">${btn('roll','play','Watch repairs')}<strong id="hcDate"></strong></div>
        <input id="hcCalendar" type="range" aria-label="Hours after the storm" step="1" min="0" max="${duration()}" value="0">
-       <div class="hcBar">${btn('first','', 'After '+r.name)}${btn('last','',next?'Before '+next.name:'Repaired')}</div>
+       <div class="hcBar">${btn('first','', 'After '+r.name)}${btn('last','',next?'Before '+next.name:'Work complete')}</div>
      </div>`)
    updateRecovery(true);focusOn()
  }
@@ -404,9 +405,9 @@ export function createChronicle({scene,grid,centers,site,ic,covers,send,changeMa
    recoveryLots=scene.neighborhoods(lots(s,d,live.parks))
    for(const {i} of d){
      const left=live.remaining[i],finish=arrival.remaining[i],newPark=!s.parks[i]&&arrival.parks[i]
-     $('hcLeft'+i).textContent=left?left+'d left':'Ready'
+     $('hcLeft'+i).textContent=left?left+'d left':'0 days left'
      $('hcProgress'+i).style.width=(1-left/Math.max(live.total[i],1))*100+'%'
-     const plan=next?(finish?`${finish}d left · +${extra(finish)} ride${extra(finish)===1?'':'s'}`:newPark?'Rain park opens':'Fully repaired'):day(live.start[i])+' of repairs'
+     const plan=next?(finish?`${finish}d left · +${extra(finish)} ride${extra(finish)===1?'':'s'}`:newPark?'Rain park opens':'Scheduled work done'):day(live.start[i])+' of repairs'
      $('hcWork'+i).textContent=(aid===i?'Team · ':'')+(next?'At '+next.name+' · ':'')+plan
      root.querySelector('[data-past=aid-'+i+']').setAttribute('aria-pressed',aid===i)
    }
@@ -423,14 +424,14 @@ export function createChronicle({scene,grid,centers,site,ic,covers,send,changeMa
    const peak=sum(s.history.map(h=>total(h.before,'wet')-total(h.after,'wet')))
    const savedDays=sum(s.history.map((h,j)=>h.aid<0?0:Math.min(relief,rebuild({...s,days:s.history[j-1]?.remaining||[0,0,0]},h.after).total[h.aid])))
    quiet();scene.neighborhoods(lots(s,d));scene.incidents()
-   show('end',`<div class="hcShade"><article class="surface hcEnd"><div class="hcKicker">${city} · ${titles[s.kind]} · ${stars} / ${s.history.length*3} stars</div><h1>What held up?</h1>
+   show('end',`<div class="hcShade"><article class="surface hcEnd"><div class="hcKicker">${city} · ${titles[s.kind]} · ${stars} / ${s.history.length*3} goals met</div><h1>What held up?</h1>
     <div class="hcMetrics">${value(riders,'Rides completed')+value(priority,'Urgent riders')+value(savedDays,'Workdays saved by teams')}</div>
-    <p>${delta(peak,'building exposures')} across all rounds. ${nParks} rain park${nParks===1?'':'s'} opened before the campaign ended. Each storm counts separately.</p>
+    <p>${sum(s.history.map(h=>h.need))-riders} ride requests went unmet. ${delta(peak,'building exposures')} across all rounds. ${nParks} rain park${nParks===1?'':'s'} opened before the campaign ended. Each storm counts separately.</p>
     <div class="hcLog">${s.history.map((h,i)=>{
      const next=series(s)[i+1],left=sum(h.remaining.map(extra))
      return `<div><b>${series(s)[i].name} · ${series(s)[i].year}</b><span>${h.stars}/3 ${ic('star')}</span>
       <small>${h.crew==='power'?'Power crew':h.crew==='trees'?'Tree crew':'No crew'} · ${h.ride?h.ride.served+' riders at '+d[h.ride.i].name:'No bus'} · ${h.aid===-1?'No volunteer crew':'Repairs in '+d[h.aid].name}</small>
-      <small>${next?left?'Unfinished work added '+left+' ride requests for '+next.name+'.':'Every block ready before '+next.name+'.':'Last round · '+Math.max(...h.remaining)+' more simulated days to finish repairs.'}</small></div>`
+      <small>${next?left?'Unfinished work added '+left+' ride requests for '+next.name+'.':'Scheduled repairs finished before '+next.name+'.':'Last round · '+Math.max(...h.remaining)+' more simulated days to finish repairs.'}</small></div>`
     }).join('')}</div><p>Who would still need a ride back home once the road reopens?</p>
     <div class="hcBar">${btn('home','left','Campaigns')}${btn('save','save','Save history')}${btn('again-'+s.kind,'replay','Play again','primary')}</div></article></div>`)
  }
@@ -458,7 +459,8 @@ export function createChronicle({scene,grid,centers,site,ic,covers,send,changeMa
      if(a==='focus'){focus=i;updatePlan();focusOn()}
      if(a==='buy'){
        s=buy(s,focus,k);persist();updatePlan()
-       $('hcTip').textContent=works[k][2];cue([392,523])
+       if(s.orders.some(o=>o.i===focus&&o.type===k))$('hcTip').textContent=d[focus].name+' · '+works[k][3]
+       cue([392,523])
        root.querySelector('[data-past="buy-'+k+'"]').focus({preventScroll:true})
      }
    }else if(phase==='watch'){

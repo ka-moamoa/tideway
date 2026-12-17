@@ -4,6 +4,8 @@ For a quick tour, select **Preview 2060** in the campaign menu. Watch a sample c
 
 Choose **Start campaign** on the opening page or **Campaign** on the map. Stay in Savannah or switch to Pin Point. Each map has three study blocks and its own save. Pick a climate path and select **Begin in 2030**. You have five credits for your first storm.
 
+Stars track building and street goals. Ride requests appear separately. After each dispatch, look at how many people are still waiting, including those who needed to leave early. What would you do with another bus?
+
 ## Try this first
 
 1. In **Savannah**, select **East Park** and spend one credit on **Improve drains**. Leave the three new floors in East Park. Choose **Run storm**. Across the three blocks, exposed buildings fall from 17 to 9, lost road hours from 13 to 11, and flooded entries serving new floors from 3 to 2. You earn one star.

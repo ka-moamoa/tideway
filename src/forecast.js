@@ -1,3 +1,4 @@
+import {howToButton} from './howto.js'
 import {bundledPack,parsePack,selectMembers} from './forecastData.js'
 import {startingCity,work,plans,initialPeriod,scenarios,bulletin,assessStorm,report} from './challenge.js'
 import {sum} from './model.js'
@@ -39,7 +40,7 @@ export function createForecast({scene,grid,centers,site,ic,changeMap,send,leave,
    root.dataset.storm=next==='watch'||next==='result'?storms[draw].letter:''
    const top=`<div class="fcTop">
      <div class="surface fcTitle">${btn('exit','left','<span>Sandbox</span>','','aria-label="Back to sandbox"')}<b>Forecast Challenge</b></div>
-     <div class="surface fcControls">${iconBtn('audio',audio()?'loud':'silent','Weather sounds','aria-pressed="'+audio()+'"')}
+     <div class="surface fcControls">${howToButton('forecast')}${iconBtn('audio',audio()?'loud':'silent','Weather sounds','aria-pressed="'+audio()+'"')}
      ${iconBtn('center','target','Recenter camera')}${iconBtn('help','book','Field guide')}${iconBtn('close','x','Exit Forecast Challenge')}</div>
    </div>`
    root.innerHTML=top+body
@@ -125,13 +126,13 @@ export function createForecast({scene,grid,centers,site,ic,changeMap,send,leave,
     </div>
     <article class="surface fcDock">${area()}
     <h1>One bus. Which plan?</h1>
-    <div class="fcStory">${face(s,0)}<div><b>${resident.name}</b><q>${site==='pin'?'Our rain park is holding water. Will the bus still get through?':'The school is closing. Eight riders need to leave early. Can we keep the street open?'}</q></div></div>
+    <div class="fcStory">${face(s,0)}<div><b>${resident.name} · Fictional neighbor</b><q>${site==='pin'?'Our rain park is holding water. Will the bus still get through?':'The school is closing. Eight riders need to leave early. Can we keep the street open?'}</q></div></div>
     <div class="fcRow fcPrompt"><strong>1 &nbsp; Choose one investment</strong><span>3 credits</span></div>
     <div class="fcPlans">${plans.map(k=>btn('plan-'+k,projects[k][0],`<span><b>${projects[k][1]}</b><small>${projects[k][2]}</small></span><em>${k==='park'?0:3}</em>`,'','aria-pressed="'+(choice===k)+'"')).join('')}</div>
     <div id="fcEstimate" role="status"></div>
     <div class="fcActions">${btn('lock','check',same?'Replay storm '+storms[draw].letter:'Lock plan','primary',locked()?'disabled':'')}
     ${btn('switch','map',site==='pin'?'Savannah':'Pin Point','fcSoft')}</div>
-    <div class="fcBottom"><small class="fcObjective">${earned.size===4?'All badges earned':!earned.has(0)?'Goal · 8 urgent riders in every storm':!earned.has(1)?'Goal · Fill a 20-seat coach':!earned.has(2)?'Goal · Restore street access':'Goal · Protect a doorway'}</small>${btn('weather','adjust','Weather · '+tag(),'fcEdit')}${btn('badges','trophy',earned.size+'/4 badges','fcEdit')}</div>
+    <div class="fcBottom"><small class="fcObjective">${earned.size===4?'All badges earned':!earned.has(0)?'Goal · 8 urgent riders in every storm':!earned.has(1)?'Compare seats and timing':!earned.has(2)?'Goal · Restore street access':'Goal · Protect a doorway'}</small>${btn('weather','adjust','Weather · '+tag(),'fcEdit')}${btn('badges','trophy',earned.size+'/4 badges','fcEdit')}</div>
     <small class="fcMobileSource">${sourceLabel()} · ${storms.length} possible storms</small>
     <dialog id="fcSettings" aria-label="Challenge options" class="surface"></dialog></article>`)
    scene.projects(work(d,s,choice));camera();updatePlan()
@@ -205,7 +206,7 @@ export function createForecast({scene,grid,centers,site,ic,changeMap,send,leave,
     <div class="fcBrief"><div class="fcRow"><strong>Still in play</strong><b>${list}</b></div>
     ${rainChart(candidates)}
     <small>${range} mm before the white line at 06:00. ${candidates.length===storms.length?'The gauge still fits every pattern.':'Highlighted storms best match the simulated gauge.'}</small></div>
-    <div class="fcStory">${face(s,0,1,true)}<div><b>${resident.name}</b><q>Eight people need the early ride. If we wait, will the bigger bus make it through?</q></div></div>
+    <div class="fcStory">${face(s,0,1,true)}<div><b>${resident.name} · Fictional neighbor</b><q>Eight people need the early ride. If we wait, will the bigger bus make it through?</q></div></div>
     <div class="fcPrompt"><strong>2 &nbsp; Send one bus</strong></div>
     ${bus(0)}${bus(1)}
     <small>Counts show how often a route stays open for the trip in the highlighted storms. These are game scenarios, not odds.</small>
@@ -326,9 +327,10 @@ export function createForecast({scene,grid,centers,site,ic,changeMap,send,leave,
    const selected=chosen(),base=rows[draw].park,other=selected.rides[1-mode]
    const actual=selected.rides[mode],outcome=report(rows,choice,mode),t=storms[draw]
    outcome.badges.forEach((b,i)=>{if(b[2])earned.add(i)})
-   const verdict=actual.open?actual.served+' riders made it':'The bus couldn’t get through'
-   let why=actual.open?mode?'The coach carried 20 people. It arrived too late for all eight urgent pickups.':'Eight urgent riders made the shuttle. Four seats went to other riders.':
-     escape(actual.reason)+'. The route must reach the map edge at departure and an hour later.'
+   const waiting=selected.need-actual.served
+   const verdict=actual.open?`${actual.served} aboard, ${waiting} still waiting`:'The bus couldn’t get through'
+   let why=actual.open?mode?'The coach reached the map edge, but it left too late for all eight urgent pickups. Try the earlier shuttle.':'The shuttle took all eight urgent riders and four others. Who would still need a later ride?':
+     escape(actual.reason)+'. All '+waiting+' requests went unmet. The route needs to stay open through arrival.'
    if(!actual.open&&other.open)why+=' The other bus had a route.'
    const gain=base.cut-selected.cut,spared=base.exposed-selected.exposed
    const impact=choice==='park'?'Try raising the road or the entrances in this same storm.':
@@ -337,7 +339,7 @@ export function createForecast({scene,grid,centers,site,ic,changeMap,send,leave,
    const table=rows.map((row,i)=>{
      const c=row[choice],r=c.rides[mode],l=storms[i].letter
      return `<tr class="${draw===i?'fcHit':''}"><th>${btn('view-'+i,'play',l,'','aria-label="Watch storm '+l+'"')}</th>
-       <td>${c.exposed}</td><td>${c.cut} h</td><td class="${r.open?'':'fcRisk'}">${r.open?r.served:'Blocked'}</td><td>${r.urgentServed}/8</td></tr>`
+       <td>${c.exposed}</td><td>${c.cut} h</td><td class="${r.open?'':'fcRisk'}">${r.open?r.served:'Blocked'}</td><td class="${r.urgentServed<c.urgent?'fcRisk':''}">${r.urgentServed}/${c.urgent}</td></tr>`
    }).join('')
    const peak=streetFrames.reduce((a,b)=>b.impact>a.impact?b:a,streetFrames[14]).h
    clear()
@@ -362,7 +364,7 @@ export function createForecast({scene,grid,centers,site,ic,changeMap,send,leave,
    const dlg=$('fcSettings')
    const items=report(rows,choice,mode).badges
    dlg.innerHTML=`<div class="fcRow"><h2>${earned.size} of 4 badges</h2>${iconBtn('dismiss','x','Close badges')}</div>
-   <p>Collect badges across replays with the same weather. Each test uses every pattern, including storms you didn’t draw.</p>
+   <p>Badges record what you explored across all weather patterns, including storms you didn’t draw. Compare the urgent requests on each trip.</p>
    ${items.map(([icon,name,,hint],i)=>`<div class="fcStory">${ic(icon)}<div><b>${name}${earned.has(i)?' · earned':''}</b><small>${hint}</small></div></div>`).join('')}
    <small>Some storms leave all buildings dry or close every route. Change weather to start a new collection. Badges last until you change weather or reload.</small>`
    dlg.showModal()

@@ -56,7 +56,7 @@ export function assessStorm(grid,d,s,base){
    const cut=run.frames.slice(1).filter(f=>f.blocked[area.road.link]).length
    const exposed=area.buildings.filter(j=>run.finePeak[grid.homes[j]]-run.deck[grid.homes[j]]>=.15).length
    const call=evacuation(grid,d,s,run)
-   result[choice]={run,cut,exposed,rides:call.options.slice(0,2),urgent:call.blocks[0].urgent}
+   result[choice]={run,cut,exposed,rides:call.options.slice(0,2),need:call.blocks[0].need,urgent:call.blocks[0].urgent}
  }
  return result
 }
@@ -70,7 +70,7 @@ export function report(rows,choice,mode){
  const open=rides.filter(r=>r.open).length
  const badges=[
    ['users','Urgent first',rides.every((r,i)=>r.urgentServed===cases[i].urgent),'Meet all urgent requests in every storm.'],
-   ['bus','Full coach',rides.some(r=>r.mode===1&&r.served===r.capacity),'Fill a 20-seat coach in at least one storm.'],
+   ['bus','Seats vs. time',rides.some(r=>r.mode===1&&r.served===r.capacity),'See how a coach can carry 20 people in at least one storm and still miss all eight urgent pickups.'],
    ['route','Road crew',regained>0,'Reopen at least one street hour compared with the park alone.'],
    ['home','Dry doorstep',saved>0,'Spare at least one building compared with the park alone.']
  ]

@@ -6,9 +6,11 @@
 
 Open the game online or open a built copy of Tideway.html in a desktop browser with WebGL 2 and hardware acceleration. Both maps, the simulation, search indexes and generated storm soundscape work offline. The opening view is downtown Savannah and part of Hutchinson Island. **Community → Switch to Pin Point** loads a separate study area in Chatham County. These two windows leave gaps in the regional road system.
 
-Tideway is a workshop game. The flood model is uncalibrated. For real flooding and evacuation decisions follow [Chatham Emergency Management Agency](https://www.chathamemergency.org/) and local officials.
+Tideway is an educational game for community workshops and individual play. Read [how climate and local history shape flood risk](PLACE.md). The flood model is uncalibrated. For real flooding and evacuation decisions follow [Chatham Emergency Management Agency](https://www.chathamemergency.org/) and local officials.
 
 ## [Game mode tours](https://ka-moamoa.github.io/tideway/#modes)
+
+In the game, **How to Play** opens the current mode’s video with English captions and a transcript. Storms and camera motion pause. Use **Back to game** or Escape to return. The historical campaign has a two-minute tour with three chapter shortcuts. Video files load only on request. For offline playback, keep the five matching MP4s alongside Tideway.html. The transcripts work with the HTML alone.
 
 Each 40-second film follows one decision. The Play link beneath each video opens its starting map and mode. Use Copy link to share a film or download its MP4 and English captions.
 
@@ -107,7 +109,7 @@ The benchmark counts browser animation callbacks with a stationary camera. Run i
 
 The public page is served from the main branch’s `docs/` directory. Edit the homepage in `docs/index.html`, `docs/launch.css` and `docs/launch.js`. Media, typefaces and credits live alongside them. Edit the game in `src/` and the guide chapters in Markdown. Run `npm run pages` before committing changes to regenerate the three self-contained experiences. The direct URL is [ka-moamoa.github.io/tideway/play/](https://ka-moamoa.github.io/tideway/play/).
 
-Use `python3 -m http.server 8000 --bind 127.0.0.1 --directory docs` to preview. In another terminal, run `npm run test:pages` to exercise the slider, media controls, field guide and deep links. `npm test` runs without a browser. The campaign tests verify a legal 18-star path under every climate on both maps. A separate response test checks mobile pump timing, independent power and water balance. The campaign tests cover both maps, six rounds, deadlines, power loss, saved decisions and validation. The browser campaign check tests retries, desktop and phone layouts, file reload, guide navigation and sandbox isolation.
+Use `python3 -m http.server 8000 --bind 127.0.0.1 --directory docs` to preview. In another terminal, run `npm run test:pages` to exercise the slider, media controls, field guide and deep links. Run `npm run test:howto` against the same server to verify the in-game tutorials and progress retention. `npm test` runs without a browser. The campaign tests verify a legal 18-star path under every climate on both maps. A separate response test checks mobile pump timing, independent power and water balance. The campaign tests cover both maps, six rounds, deadlines, power loss, saved decisions and validation. The browser campaign check tests retries, desktop and phone layouts, file reload, guide navigation and sandbox isolation.
 
 For every simulated historical event on both maps, use `node incidents.test.mjs --all`. To play both full stories, including campaign reloads, use `node historical.test.mjs "" checks/historical --full`. The faster `npm run test:historical` plays Debby and Helene, then opens the long campaign on each map.
 
