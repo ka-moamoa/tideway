@@ -573,7 +573,7 @@ function receive({id,baseline:b,plan:p,test,stressResult,testBase,...data}){
     const storm=location.hash.split('/')[2]
     showLibrary(storm)
  }
- if(id===1&&/^#(?:savannah|pin-point)\/history(?:\/(?:pair|all))?$/.test(location.hash)){
+ if(id===1&&/^#(?:savannah|pin-point)\/history(?:\/(?:pair|all|power))?$/.test(location.hash)){
    const [, ,mode]=location.hash.split('/')
    history.replaceState(null,'',location.href.split('#')[0]+location.hash.split('/')[0])
    action('chronicle',mode)

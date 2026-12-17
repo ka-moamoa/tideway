@@ -6,7 +6,60 @@ import {centroid,clamp} from './model.js'
 const wood=0x755039,steel=0x364950,cream=0xffeed4,safety=0xff711d,gold=0xffbc32
 const halfTurn=Math.PI,up=new T.Vector3(0,1,0)
 
-function scenery(group,g){
+// Battery floodlights share one additive pass with their pavement pools.
+// Depth testing keeps the glow behind buildings and off deep floodwater.
+export function backupLights(group,p,heads){
+ const positions=[],coords=[],indices=[]
+ function grid(n,lens,point){
+   const first=positions.length/3
+   for(let j=0;j<=n;j++)for(let i=0;i<=n;i++){
+     const u=2*i/n-1,v=2*j/n-1,q=point(u,v)
+     positions.push(q.x,q.y,q.z)
+     coords.push(u,v,lens)
+     const k=first+j*(n+1)+i
+     if(i&&j)indices.push(k-n-2,k-n-1,k,k-n-2,k,k-1)
+   }
+ }
+ for(const {u,head} of heads){
+   grid(1,1,()=>head)
+   grid(8,0,(x,z)=>p(u+x*11,2.3+z*7.5,.09))
+ }
+ const geo=new T.BufferGeometry()
+ geo.setAttribute('position',new T.Float32BufferAttribute(positions,3))
+ geo.setAttribute('beam',new T.Float32BufferAttribute(coords,3))
+ geo.setIndex(indices)
+ const material=new T.ShaderMaterial({
+   transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,
+   vertexShader:`
+    attribute vec3 beam;
+    varying vec3 local;
+    void main(){
+      vec4 view=modelViewMatrix*vec4(position,1.);
+      if(beam.z>.5){
+        view.xy+=beam.xy*clamp(-view.z*.016,5.,13.);
+        view.z+=.86;
+      }
+      local=beam;
+      gl_Position=projectionMatrix*view;
+    }`,
+   fragmentShader:`
+    varying vec3 local;
+    void main(){
+      float r=dot(local.xy,local.xy);
+      vec3 light=vec3(.58,.31,.086)*pow(max(0.,1.-r),3.);
+      if(local.z>.5)light=vec3(1.,.99,.84)*exp2(-102.*r)
+        +vec3(1.,.66,.19)*(.78*exp2(-25.*r)+.31*exp2(-5.*r));
+      gl_FragColor=vec4(light,1.);
+    }`
+ })
+ material.forceSinglePass=true
+ const mesh=new T.Mesh(geo,material)
+ mesh.name='Backup lighting'
+ group.add(mesh)
+ return mesh
+}
+
+function scenery(group,g,hubFrame){
  const batch={box:[],branch:[],crown:[]}
  const body=new T.Object3D(),delta=new T.Vector3()
  function store(type,color){
@@ -86,6 +139,33 @@ function scenery(group,g){
    for(const v of [2.7,4,6.4,7.7])beam(p(0,v,10.95),p(0,v,11.64),.21,cream)
    beam(p(.86,5.2,6),p(.86,5.2,8.47),.79,0x91adb8)
    beam(p(.86,5.2,7.15),p(.86,5.2,7.69),.82,point.backup?0x8ee157:safety)
+   if(point.backup){
+     const block=(u,v,e,w,h,d,color)=>{
+       const a=p(u,v,e)
+       box(a.x,a.y,a.z,w,h,d,angle,color)
+     }
+     block(-4.3,5.75,.59,4.45,.38,2.1,steel)
+     block(-4.3,5.75,1.48,3.95,1.56,1.87,0x20665d)
+     block(-4.3,5.75,2.30,4.1,.19,2,cream)
+     block(-4.3,4.78,1.54,3.88,.37,.07,0xbdf47a)
+     for(const v of [4.68,6.82])beam(p(-4.3,v-.18,.47),p(-4.3,v+.18,.47),.5,0x192735)
+     const heads=[-4.3,-10.2].map((u,i)=>{
+       // One mast is attached to the trailer, one stands down the curb.
+       if(i)block(u,5,.17,1.65,.36,1.41,steel)
+       beam(p(u,5,i ? .1 : 2.3),p(u,5,5.62),.16,gold)
+       block(u,5,5.62,2.2,1.26,.58,steel)
+       block(u,4.66,5.62,2,1,.16,cream)
+       return {u,head:p(u,4.66,5.62)}
+     })
+     backupLights(group,p,heads)
+     const site=hubFrame?.(point.i)
+     if(site){
+       // The PV shelter is set back from the dispatch point, sometimes by
+       // an entire block. Use its built grade rather than the road grade.
+       const stand=(u,v,h)=>new T.Vector3(u,h+.54,v).applyMatrix4(site)
+       backupLights(group,stand,[-11,10].map(u=>({u,head:stand(u,1.65,5.24)})))
+     }
+   }
    return p(0,5.2,11.64)
  }
  function scaffold(a,b,top,progress){
@@ -158,7 +238,7 @@ function facades(point,buildings,eaves){
 }
 
 const styles={
- tree:['Tree down','#ff8a63'],out:['Grid out','#ffd160'],backup:['Backup','#bdf47a'],
+ tree:['Tree down','#ff8a63'],out:['Grid out','#ffd160'],backup:['Stop on backup','#bdf47a'],
  work:['Repairs','#92d8ff'],open:['Ready','#73e8d1']
 }
 // Clear labels are independent of street width and camera altitude. They
@@ -166,7 +246,7 @@ const styles={
 function badge(mark,focus){
  const {kind,p,progress}=mark,[name,color]=styles[kind]
  const big=focus==null||focus===mark.i
- const w=big?(kind==='tree'?104:91):30,h=48
+ const w=big?(kind==='backup'?136:kind==='tree'?104:91):30,h=48
  const canvas=document.createElement('canvas')
  canvas.width=3*w;canvas.height=3*h
  const c=canvas.getContext('2d')
@@ -215,7 +295,7 @@ function badge(mark,focus){
  return {sprite,w,h,big}
 }
 
-export function incidentLayer(scene,g,geo,eaves){
+export function incidentLayer(scene,g,geo,eaves,hubFrame){
  const layer=new T.Group(),labels=new T.Group(),fronts=new Map(),anchor=new T.Vector3()
  scene.add(layer,labels)
  let key='',markers=[]
@@ -230,11 +310,11 @@ export function incidentLayer(scene,g,geo,eaves){
       outages.map(a=>[a.x,a.z,a.i,!!a.backup]),repairs.map(a=>[a.x,a.z,a.i,stage(a)])]):''
    if(key===id)return
    key=id
-   for(const m of layer.children){m.geometry.dispose();m.material.dispose();m.dispose()}
+   for(const m of layer.children){m.geometry.dispose();m.material.dispose();m.dispose?.()}
    for(const {sprite} of markers){sprite.material.map.dispose();sprite.material.dispose()}
    layer.clear();labels.clear();markers=[]
    if(!has)return
-   const draw=scenery(layer,g),marks=[]
+   const draw=scenery(layer,g,hubFrame),marks=[]
    for(const t of trees){
      draw.fallen(t)
      marks.push({kind:'tree',i:t.i,p:new T.Vector3(t.x,g.height(t.x,t.z)+2.1,t.z)})

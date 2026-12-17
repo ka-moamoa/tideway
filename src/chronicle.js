@@ -1,3 +1,4 @@
+import {powerReplay} from './powerReplay.js'
 import {howToButton} from './howto.js'
 import {sum} from './model.js'
 import {districts,yearRun} from './years.js'
@@ -60,6 +61,7 @@ export function createChronicle({scene,grid,centers,site,ic,covers,send,changeMa
  const active=()=>!!phase,pausedClass=()=>paused?'play':'pause'
  const saved={},key=kind=>'tideway-past-1-'+site+'-'+kind
  let phase='',s,r,focus=0,originalPose,local=true,pending=null,ticket=0
+ let demo,nightView=false
  let baseline,initial,trial,plain,built,call,ride,report,crew,preview,now,paused,tracking,frame=-1,aid=-1,elapsed=0,rolling=false,workDate=-1,recoveryLots
  const dry=new Float32Array(grid.N)
  const calm={frames:[0,1].map(hour=>({hour,depth:dry,flow:new Uint8Array(2*grid.N).fill(128),tide:0,rain:0})),deck:dry,peak:dry}
@@ -76,10 +78,11 @@ export function createChronicle({scene,grid,centers,site,ic,covers,send,changeMa
  </div>`
  function show(next,body){
    phase=next;root.dataset.phase=phase;root.hidden=false
-   root.innerHTML=(phase==='menu'?'':sub())+body
+   root.innerHTML=(phase==='menu'||phase==='loading'&&!s?'':sub())+body
    root.focus({preventScroll:true})
  }
  function reset(){
+   demo=null;nightView=false
    pending=null;ticket++;frame=-1;rolling=false
    baseline=initial=plain=trial=built=call=ride=report=null
    scene.setTrips([]);scene.drive(-1);scene.split(null);scene.area(null);scene.growth([]);scene.projects([]);scene.neighborhoods([]);scene.incidents()
@@ -94,6 +97,7 @@ export function createChronicle({scene,grid,centers,site,ic,covers,send,changeMa
  function home(shortcut){
    originalPose??=scene.getPose().slice()
    reset();document.body.classList.add('inGame')
+   if(shortcut==='power'){demonstrate();return}
    if(Object.hasOwn(sequences,shortcut)){start(shortcut);return}
    show('menu',`<div class="hcShade"><article class="surface hcMenu">
      <div class="hcCover" style="background-image:linear-gradient(0deg,#0f202a 3%,#0d17251a 100%),url(${covers[site==='pin'?3:1]})">
@@ -110,9 +114,21 @@ export function createChronicle({scene,grid,centers,site,ic,covers,send,changeMa
         ${btn('start-'+kind,done?'book':'play',last?(done?'Review results':'Continue · '+current(last).name):kind==='pair'?'Start with Debby':'Begin in 2014','primary')}
         ${last?btn('again-'+kind,'replay','Start over','hcText'):''}</section>`
      }).join('')}</div>
+     ${btn('power','battery','Helene · Watch the grid fail and recover','hcPowerLink')}
      <div class="hcNote">Weather comes from station records. We invented the neighbors, damage, outages and bus requests for this exercise. ${local?'Plans and completed storms save separately on this device.':'Local saving unavailable. Download your plan before leaving.'}</div>
      <div class="hcBar">${btn('future','campaign','2030 campaign')}${btn('load','upload','Load history')}${btn('help','book','Guide')}<input id="hcFile" type="file" accept=".json,application/json" hidden></div>
      <small id="hcStatus" role="status"></small></article></div>`)
+ }
+ // A separate exercise, with no campaign save, orders or credits.
+ function demonstrate(){
+   reset();s=null;r=sequences.pair.find(storm=>storm.id==='helene')
+   const plain=incidents(grid,d,r),repaired=incidents(grid,d,r,[],'power')
+   simulate(plain,[],original=>{
+     simulate(repaired,[],restored=>{
+       phase='power';root.dataset.phase=phase
+       demo=powerReplay({root,scene,grid,d,storm:r,plain,repaired,original,restored,ic,btn,showRain})
+     })
+   })
  }
  function start(kind,restart=false){
    if(restart&&saved[kind]&&!confirm('Replace your saved “'+titles[kind]+'” campaign in '+city+'? Your other campaigns will stay saved.'))return
@@ -169,7 +185,7 @@ export function createChronicle({scene,grid,centers,site,ic,covers,send,changeMa
    scene.display(calm.frames[0],calm,0,false,calm,null,Number(r?.year),12)
  }
  function plan(){
-   ride=report=call=trial=built=initial=null;crew='none';frame=-1;quiet()
+   ride=report=call=trial=built=initial=null;crew='none';nightView=false;frame=-1;quiet()
    show('plan',`<div class="surface hcSide" id="hcPlan"></div><div id="hcMarker" hidden></div>
      <div class="surface hcStory"><div class="hcKicker">Regional record</div><p>${r.report}</p>${paper(r.sources[0][1],r.sources[0][0])}</div>`)
    updatePlan();focusOn()
@@ -203,11 +219,28 @@ export function createChronicle({scene,grid,centers,site,ic,covers,send,changeMa
    if(assets(s).length)simulate(trial,actions,ready)
    else ready(baseline)
  }
+ function gridTools(review=false){
+   const out=trial?.outage
+   if(!out)return ''
+   const locate=review?btn('fault','','Outage · '+localClock(r,out.start)):btn('circuit','target','Power area')
+   const restore=review&&out.end<=24?btn('restore','','Restored · '+localClock(r,out.end)):''
+   return `<div class="hcGridTools">${btn('lights','moon','Night preview','',pressed(nightView))}${locate}${restore}</div>`
+ }
+ function focusPower(){
+   tracking=false;focus=trial.outage.i
+   const narrow=innerWidth<=740&&!(innerHeight<=560&&innerWidth>=540)
+   const p=grid.pin&&focus===2?{x:-21,z:277}:d[focus]
+   const watching=phase==='watch'
+   const dist=narrow?Math.max(730,innerHeight*.99):grid.pin?565:700
+   const dx=watching||narrow?0:Math.min(.35,176/innerHeight)*dist
+   const dz=narrow&&!watching ? .28*dist : 0
+   scene.fly([p.x+dx,p.z-dx*.23+dz,dist,13,57],matchMedia('(prefers-reduced-motion: reduce)').matches ? .001 : .65)
+ }
  function renderFrame(force=false){
    const h=Math.floor(now),f=built.frames[h]
    scene.blend(now-h);scene.drive(ride?now:-1)
    if(frame!==h||force){
-     frame=h;scene.display(f,built,0,showRain(),baseline,null,Number(r.year),localHour(r.initUtc,h))
+     frame=h;scene.display(f,built,0,showRain(),baseline,null,Number(r.year),nightView?21:localHour(r.initUtc,h),nightView)
      const i=f.outageDistrict
      const outages=f.outage?[{...d[i].road,i,backup:trial.backup.includes(i)}]:[]
      scene.incidents({trees:f.trees||[],outages,focus})
@@ -216,14 +249,18 @@ export function createChronicle({scene,grid,centers,site,ic,covers,send,changeMa
        const playing=ride&&now>=ride.start&&now<ride.end
        const tree=f.trees?.[0]
        const trip=ride?(playing?ride.served+' aboard':now>=ride.end?ride.served+' picked up':ride.label+' at '+localClock(r,ride.start)):''
-       const msg=[trip,tree?'Tree · '+tree.n:'',f.outage?d[i].name+(trial.backup.includes(i)?' · Backup':' · Power out'):''].filter(Boolean)
+       const power=f.outage?d[i].name+(trial.backup.includes(i)?' · Stop on backup':' · Grid out'):
+         h===trial.outage?.end?d[trial.outage.i].name+' · Grid restored':''
+       const msg=[trip,tree?'Tree · '+tree.n:'',power].filter(Boolean)
        timer.textContent=msg.join('   /   ')||(preview?'A dispatch call is coming':'Storm in progress')
        $('hcWeather').textContent=`${(f.rain/25.4).toFixed(2)} in last hour · ${f.closed} links cut · ${f.isolated} junctions isolated`
        const target=tree?.i??(f.outage?i:-1)
        $('hcInspect').hidden=target===-1
        $('hcInspect').dataset.past='locate-'+target
        if(!paused&&!playing&&h===trial.times[0]+2&&target!==-1){
-         focusOn(target,true);cue([247,185])
+         if(nightView&&trial.outage)focusPower()
+         else focusOn(target,true)
+         cue([247,185])
        }
      }
    }
@@ -237,7 +274,7 @@ export function createChronicle({scene,grid,centers,site,ic,covers,send,changeMa
    preview=first;paused=false;tracking=true;frame=-1
    show('watch',`<div id="hcMarker" hidden></div>
     <div class="surface hcLive"><div class="hcKicker">${r.title} · ${r.year}</div><b id="hcHour"></b><small id="hcWeather"></small>
-     ${btn('locate','target','See incident','','id="hcInspect" hidden')}</div>
+     ${btn('locate','target','See incident','','id="hcInspect" hidden')}${gridTools()}</div>
     <div class="surface hcTimeline">
       ${icon('pause','pause','Pause replay')}<b id="hcTime"></b>
       <input type="range" min="0" max="${first?trial.times[0]:24}" step=".01" id="hcScrub" aria-label="Replay hour">
@@ -245,7 +282,9 @@ export function createChronicle({scene,grid,centers,site,ic,covers,send,changeMa
     </div>`)
    scene.setTrips(ride?.trips||[])
    if(ride)focus=ride.i
-   focusOn();renderFrame(true)
+   if(nightView&&trial.outage&&!ride)focusPower()
+   else focusOn()
+   renderFrame(true)
  }
  function decide(){
    crew='none';ride=null;built=initial;trial=incidents(grid,d,r,assets(s))
@@ -257,13 +296,15 @@ export function createChronicle({scene,grid,centers,site,ic,covers,send,changeMa
    show('dispatch',`<div class="surface hcSide"><div class="hcFlow">
      <div class="hcKicker">${timestamp(r,early)} · Radio call</div><h2>One response crew</h2>
      <p>The shuttle can leave now. A coach leaves at ${localClock(r,late)}. Choose one job the crew can finish by then.</p>
-     <div class="hcAlert">${ic('eye')} Preview · ${localClock(r,now)} · Fictional incidents</div>
+     <div class="hcAlert">${ic('eye')} Preview · ${localClock(r,now)} · Fictional incidents</div>${gridTools()}
      ${tree?incidentCard(tree.i,'trees','trees','Clear '+tree.n,'A tree will block the pickup road. Water can still cut the route after clearance.'):''}
      ${outage?incidentCard(outage.i,'power','blocked','Restore '+d[outage.i].name+' power',trial.backup.includes(outage.i)?'The microgrid protects the coach. Grid power returns a pump to full capacity.':'The stop loses eight coach seats. Pumps in the outage area need backup.'):''}
      ${plain.trees.length&&!tree?'<p>Tree care prevented the fall on '+plain.trees[0].n+'.</p>':''}
      <small>Actual weather drives the flood. Road damage and the outage are scenario assumptions.</small>
      </div><div class="hcFoot">${btn('crew-none','arrow','Keep crew on standby','hcFull')}</div></div>`)
-   cue([392,329,392]);renderFrame(true);focusOn(focus,true)
+   cue([392,329,392]);renderFrame(true)
+   if(nightView&&outage)focusPower()
+   else focusOn(focus,true)
  }
  function incidentCard(i,choice,k,title,detail){
    return `<div class="hcJob">${btn('locate-'+i,'target',d[i].name+' · Find on map','hcText')}<p>${detail}</p>
@@ -286,7 +327,7 @@ export function createChronicle({scene,grid,centers,site,ic,covers,send,changeMa
    now=late
    show('bus',`<div class="surface hcSide hcBus"><div class="hcFlow">
      <div class="hcKicker">${timestamp(r,early)} · Choose one ride</div><h2>Who gets the bus?</h2>
-     <p>Only the early shuttle can take urgent riders. The coach comes later with up to 20 seats.</p>
+     <p>Only the early shuttle can take urgent riders. The coach comes later with up to 20 seats.</p>${gridTools()}
      ${detail?`<div class="hcAlert">${detail}</div>`:''}
      <div class="hcMatrix"><small>${call.need} requests</small><b>Shuttle<small>${localClock(r,early)}</small></b><b>Coach<small>${localClock(r,late)}</small></b>
      ${call.blocks.map(b=>`${btn('locate-'+b.i,'',`<b>${b.name}</b><small>${b.need} need rides</small>${b.extra?'<small>+'+b.extra+' riders</small>':''}`,'hcStop')}
@@ -297,7 +338,9 @@ export function createChronicle({scene,grid,centers,site,ic,covers,send,changeMa
       <small>${pending?'Includes '+pending+' extra request'+(pending===1?'':'s')+' from unfinished repairs. ':''}Map shows coach departure. Tap a stop name to visit.</small>
       <p>${call.urgent} urgent requests. Each trip needs an open path to the edge of this game map at departure and arrival.</p>
     </div><div class="hcFoot">${trial.trees.length||trial.outage?btn('reroute','left','Change crew'):''}${btn('pass','right','Skip bus')}</div></div>`)
-   renderFrame(true);focusOn()
+   renderFrame(true)
+   if(nightView&&trial.outage)focusPower()
+   else focusOn()
  }
  function depart(option){
    if(option&&!option.open)return
@@ -316,6 +359,7 @@ export function createChronicle({scene,grid,centers,site,ic,covers,send,changeMa
  }
  function tick(dt){
    if($('fieldGuide').open)return
+   if(phase==='power')return demo.tick(dt)
    if(phase==='recover'&&rolling){
      const end=duration(),t=elapsed+dt*end/5
      elapsed=Math.min(end,t)
@@ -325,7 +369,9 @@ export function createChronicle({scene,grid,centers,site,ic,covers,send,changeMa
    if(!['watch','dispatch','bus','result'].includes(phase)||!built)return
    if(phase==='watch'&&!paused){
      const trip=tripPosition(ride,now),alert=now>=trial.times[0]+2&&now<trial.times[1]&&(trial.trees.length||trial.outage)
-     const next=now+dt*(trip ? .2 : alert ? .82 : preview ? 2.4 : 2.8)
+     // Let the restoration finish on screen even without a bus at this stop.
+     const restoring=nightView&&Math.floor(now)===trial.outage?.end
+     const next=now+dt*(trip ? .2 : restoring ? .4 : alert ? .82 : preview ? 2.4 : 2.8)
      if(trip&&tracking)scene.followBus(trip.x,trip.z,dt)
      if(ride&&tracking&&now<ride.end&&next>=ride.end)focusOn(ride.i)
      now=ride&&now<ride.start&&next>=ride.start?ride.start:Math.min(24,next)
@@ -352,6 +398,7 @@ export function createChronicle({scene,grid,centers,site,ic,covers,send,changeMa
      <div class="hcKicker">Without a plan → Your response</div>
      <div class="hcMetrics">${[['wet','Wet buildings'],['cut','Road hours lost'],['power','Grid hours lost']].map(([k,label])=>value(total(a,k)+' → '+total(b,k),label)).join('')}</div>
      <div class="hcTable">${b.map((v,i)=>btn('locate-'+i,'target',`<b>${d[i].name}</b><span>${v.wet} wet · ${v.cut}h cut · ${v.power}h out</span>`)).join('')}</div>
+     ${gridTools(true)}
      <small>Three study blocks. Microgrids keep local equipment working during grid loss. ${crew==='none'?'No crew sent.':crew==='trees'?'Crew cleared the fallen tree.':'Crew restored the grid.'}</small>
      <h3>${report.stars} of 3 planning goals met</h3>${goal}
      <p>${advice}</p><div class="hcBar">${btn('retry','replay','Edit plan')}${btn('reroute','bus','Dispatch again')}</div>
@@ -442,6 +489,8 @@ export function createChronicle({scene,grid,centers,site,ic,covers,send,changeMa
    if(a==='exit'){exit();return}
    if(a==='home'){home();return}
    if(a==='help'){openGuide('historical');return}
+   if(a==='power'&&phase==='menu'){demonstrate();return}
+   if(phase==='power'){demo.choose(a,k);return}
    if(a==='sound'){audio(true).then(()=>{
      const b=root.querySelector('[data-past=sound]')
      if(b)b.innerHTML=ic(audio()?'loud':'silent')
@@ -451,6 +500,18 @@ export function createChronicle({scene,grid,centers,site,ic,covers,send,changeMa
    if(a==='load'){$('hcFile').click();return}
    if(a==='future'){exit();toFuture();return}
    if(a==='switch'){exit();changeMap('history');return}
+   if(['lights','circuit','fault','restore'].includes(a)&&trial?.outage){
+     if(a==='lights'){
+       nightView=!nightView
+       root.querySelector('[data-past=lights]').setAttribute('aria-pressed',String(nightView))
+     }
+     if(phase==='result'&&(a==='fault'||a==='restore')){
+       now=a==='fault'?trial.outage.start:trial.outage.end
+       $('hcStamp').textContent=timestamp(r,now)
+     }
+     if(a!=='lights'||nightView)focusPower()
+     renderFrame(true);return
+   }
    if(a==='locate'){
      tracking=false;focus=i;renderFrame(true);focusOn(i,true);return
    }
@@ -500,6 +561,7 @@ export function createChronicle({scene,grid,centers,site,ic,covers,send,changeMa
    if(b)choose(b.dataset.past)
  }
  root.oninput=e=>{
+   if(e.target.id==='pwScrub'){demo.choose('stamp',e.target.value);return}
    if(e.target.id==='hcScrub'){now=+e.target.value;paused=true;pauseLabel();renderFrame(true)}
    if(e.target.id==='hcCalendar'){elapsed=+e.target.value;rolling=false;updateRoll();updateRecovery(true)}
  }
@@ -520,6 +582,7 @@ export function createChronicle({scene,grid,centers,site,ic,covers,send,changeMa
  function keydown(e){
    if(e.key==='Escape'){if(phase==='menu')exit();else home()}
    if(e.code==='Space'&&!['INPUT','BUTTON','A','SUMMARY'].includes(e.target.tagName)){
+     if(phase==='power'){e.preventDefault();demo.choose('roll')}
      if(phase==='watch')choose('pause')
      if(phase==='recover')choose('roll')
    }

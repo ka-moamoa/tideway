@@ -1,3 +1,4 @@
+import {gridShader} from './gridLight.js'
 import {lampGround} from './lamps.js'
 import {roadWidth,hasShoulder,streetShader} from './streets.js'
 import {optics,floodOptics} from './water.js'
@@ -61,6 +62,7 @@ export function terrain(g,map,uniforms){
    `).replace('#include <map_pars_fragment>',`#include <map_pars_fragment>
    ${optics}
    ${streetShader}
+   ${gridShader}
    ${lampGround}`).replace('#include <map_fragment>',`
       #include <map_fragment>
       vec3 source=diffuseColor.rgb;
@@ -211,6 +213,7 @@ export function city(data,g,uniforms,eaves){
        vec2 edge=abs(fract(grid)-.5);
        vec2 aa=max(fwidth(grid)*.54,vec2(.008));
        vec2 pane=1.-smoothstep(vec2(.218,.28)-aa,vec2(.218,.28)+aa,edge);
+       float supply=gridSupply(buildingCenter);
        float light=hash(floor(grid)+vec2(kind));
        float top=h-feature.y;
        vec3 glass=mix(vec3(.025,.047,.061),vec3(.117,.192,.205),light);
@@ -219,7 +222,7 @@ export function city(data,g,uniforms,eaves){
          // The wall is parameterized in bays and floors. Suppress fine trim
          // when the projected bay is too small to sample it consistently.
          float closeUp=1.-smoothstep(.037,.14,max(aa.x,aa.y));
-         float glow=smoothstep(.90-.035*storm,.98-.035*storm,light);
+         float glow=supply*smoothstep(.90-.035*storm,.98-.035*storm,light);
          float facing=clamp(abs(dot(normalize(vViewPosition),normalize(vNormal))),0.,1.);
          glass+=vec3(.10,.18,.225)*pow2(1.-facing);
          glass=mix(glass,vec3(.81,.42,.125),glow);
@@ -246,7 +249,7 @@ export function city(data,g,uniforms,eaves){
          }
          totalEmissiveRadiance+=vec3(.66,.32,.08)*glow*pane.x*pane.y*step(0.,feature.y)*(1.-afterDark);
        }else{
-         glass=mix(glass,vec3(1.,.66,.28),step(.92,light)*.82);
+         glass=mix(glass,vec3(1.,.66,.28),step(.92,light)*.82*supply);
        }
        if(mode<.5 && (afterDark>0.||twilight>0.)){
          // Stable bays, warmer storefronts and mixed upstairs windows. Fade
@@ -263,7 +266,7 @@ export function city(data,g,uniforms,eaves){
          lightColor=mix(lightColor,vec3(.48,.787,1.),.87*step(.88,variety));
          float curtain=mix(.42,1.,smoothstep(.03,.74,1.-fract(grid.y)));
          float paneGlow=mix(.128*activeShare,pane.x*pane.y*lit*curtain*(1.-mullion*.95),fine);
-         float brightness=max(afterDark,twilight*.58)*step(0.,feature.y)*(.54+.65*shade);
+         float brightness=supply*max(afterDark,twilight*.58)*step(0.,feature.y)*(.54+.65*shade);
          totalEmissiveRadiance+=lightColor*brightness*(1.54*paneGlow+.03*lit*fine*exp(-8.*dot(edge,edge)));
        }
        vec2 sill=1.-smoothstep(vec2(.25,.305)-aa,vec2(.25,.305)+aa,edge);
@@ -304,6 +307,7 @@ export function city(data,g,uniforms,eaves){
      }
      diffuseColor.rgb=baseColor;
    `).replace('#include <common>',`#include <common>
+   ${gridShader}
    varying vec4 feature; varying vec2 sampleUV; varying vec2 buildingCenter;`)
  }
  const group=new T.Group(),mesh=new T.Mesh(geo,mat)

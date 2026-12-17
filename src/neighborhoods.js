@@ -91,6 +91,7 @@ function drawLot(g,lot,solid,leaves,people){
    slopeX,1,slopeZ,y+.23,
    s*sx,0,c*sz,z,
    0,0,0,1)
+ if(kind==='hub')lot.fixtureFrame=frame
  if(lot.visit)visitors(people,lot,frame)
  const body=new T.Object3D()
  function part(batch,u,v,e,width,depth,height,color,yaw,tilt){
@@ -340,6 +341,7 @@ export function neighborhoodLayer(scene,g,trees,changed){
    const areas=plots.concat(obstacles)
    restoreTrees=areas.length?clearLots(trees,areas):null
  }
+ neighborhoods.hubFrame=i=>plots.find(p=>p.kind==='hub'&&p.i===i)?.fixtureFrame
  neighborhoods.roadView=(blocked=[])=>{
    const next=blocked.map(t=>t.link).join(',')
    if(roadKey===next)return

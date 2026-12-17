@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {roadWidth} from './streets.js'
+import {gridShader} from './gridLight.js'
 
 // A single channel follows the same 4.8 × 4.4 km UVs as the terrain.
 // Shading the terrain itself keeps pools on hillsides and rising water,
@@ -9,7 +10,9 @@ uniform sampler2D lampMap;
 uniform float lampLevel;
 vec3 lampGlow(vec2 uv,float water,float dist){
   if(lampLevel<=0.)return vec3(0.);
-  float pool=texture2D(lampMap,uv).r;
+  // This surface is shared by both plans and all hours. Never bake a
+  // temporary outage into the atlas or leave its glow on the water.
+  float pool=texture2D(lampMap,uv).r*gridSupply(vec2(4800.*uv.x-2400.,2400.-4400.*uv.y));
   float wet=smoothstep(.025,.18,water);
   float strength=pool*lampLevel*(1.-.52*wet)*(1.-.32*smoothstep(750.,2350.,dist));
   return vec3(.154,.074,.019)*strength*(.62+.38*pool);
@@ -137,18 +140,25 @@ function streetLights(g,geo,parks){
 
 // One sprite batch covers both nearby lanterns and distant bands of light.
 // Move the glowing center to the front of the glass, never through a wall.
-function flares(points,power,level){
+function flares(points,power,level,gridUniforms){
  const geo=new T.BufferGeometry()
  geo.setAttribute('position',new T.Float32BufferAttribute(points,3))
  geo.setAttribute('lamp',new T.Float32BufferAttribute(power,2))
  const viewport=new T.Vector4(),rows={value:800}
  const mat=new T.ShaderMaterial({
-   uniforms:{rows,level},transparent:true,depthWrite:false,blending:T.AdditiveBlending,
+   uniforms:{rows,level,...gridUniforms},transparent:true,depthWrite:false,blending:T.AdditiveBlending,
    vertexShader:`
+   ${gridShader}
    attribute vec2 lamp;
    uniform float rows,level;
    varying vec3 light;
    void main(){
+     float supply=gridSupply(position.xz);
+     if(supply<=0.){
+       gl_Position=vec4(2.,2.,2.,1.);
+       gl_PointSize=1.;
+       return;
+     }
      vec4 p=modelViewMatrix*vec4(position,1.);
      float range=length(p.xyz);
      p.z+=.66;
@@ -159,7 +169,7 @@ function flares(points,power,level){
      float fogDistance=range-max(0.,abs(cameraPosition.y)-430.);
      float fog=1.-smoothstep(450.+930.*bridge,2770.+530.*bridge,fogDistance);
      float power=mix(.55+.45*smoothstep(.15,1.5,scale),1.,bridge);
-     light=vec3(lamp.x*level*fog*power,min(1.,size/(24.+7.*bridge)),lamp.y);
+     light=vec3(lamp.x*level*supply*fog*power,min(1.,size/(24.+7.*bridge)),lamp.y);
      gl_PointSize=size;
    }`,
    fragmentShader:`
@@ -181,7 +191,7 @@ function flares(points,power,level){
 }
 
 // Turn a compact radial profile into one tapered post and lantern.
-function posts(capacity,level){
+function posts(capacity,level,gridUniforms){
  const coords=[],indices=[],colors=[]
  const profile=[[.26,-.1],[.26,.09],[.18,.14],[.12,.15],[.085,.91],[.25,.93],[.34,1.069],[.47,1.07],[.04,1.134]]
  for(let i=0;i<profile.length;i++)for(let j=0;j<6;j++){
@@ -198,10 +208,17 @@ function posts(capacity,level){
  geo.setIndex(indices);geo.computeVertexNormals()
  const mat=new T.MeshLambertMaterial({vertexColors:true})
  mat.onBeforeCompile=shader=>{
-   shader.uniforms.lightOn=level
-   shader.fragmentShader='uniform float lightOn;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
+   Object.assign(shader.uniforms,gridUniforms,{lightOn:level})
+   // All vertices of a lantern use its pole base, even at a circuit edge.
+   shader.vertexShader=gridShader+'\nvarying float postSupply;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
+     #include <begin_vertex>
+     postSupply=gridSupply(instanceMatrix[3].xz);
+   `)
+   shader.fragmentShader='uniform float lightOn; varying float postSupply;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
      #include <color_fragment>
-     totalEmissiveRadiance+=lightOn*smoothstep(.4,.9,vColor.r)*vec3(.75,.44,.12);
+     float lampGlass=lightOn*smoothstep(.4,.9,vColor.r);
+     diffuseColor.rgb*=1.-.8*lampGlass*(1.-postSupply);
+     totalEmissiveRadiance+=lampGlass*postSupply*vec3(.75,.44,.12);
    `)
  }
  const mesh=new T.InstancedMesh(geo,mat,capacity)
@@ -210,10 +227,10 @@ function posts(capacity,level){
  return mesh
 }
 
-export function createLamps(scene,g,geo,parks){
+export function createLamps(scene,g,geo,parks,gridUniforms={}){
  const {map,poles,points,power}=streetLights(g,geo,parks)
  const group=new T.Group(),level={value:0},capacity=512
- const heads=flares(points,power,level),stems=posts(capacity,level)
+ const heads=flares(points,power,level,gridUniforms),stems=posts(capacity,level,gridUniforms)
  group.name='Streetlights';group.visible=false
  group.add(stems,heads);scene.add(group)
  const transform=new T.Matrix4()

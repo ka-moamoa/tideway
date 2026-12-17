@@ -14,6 +14,10 @@ export function createYears({scene,grid,centers,site,ic,covers,send,changeMap,le
  let s=null,phase='',path=1,lastPose,base,built,report,focus=0,ticket=0,pending,cut=false,paused=false,now=0,stamp=-1,local=true,previous=null
  try{ s=restore(JSON.parse(localStorage.getItem(key)),site) }catch{local=false}
  let carried,entering,points,plain,crew=null,previousState=null,originalSave=null,preFocus
+ // The 2045 exercise switches off the grid across the entire map. This
+ // belongs to the campaign scenario, separate from Sandbox pump controls.
+ const wholeMap={x:0,z:0,radius:4000}
+ let gridDown=false
  let starting=null,selectedTool=null,choosingCrew=false
  let previewing=false,call=null,ride=null,choosingBus=false,awaitPump=false
  const book=yearbook({scene,d,grid,btn:(...args)=>btn(...args),ic,show})
@@ -89,6 +93,7 @@ export function createYears({scene,grid,centers,site,ic,covers,send,changeMap,le
  function request(kind){
    const job={yearJob:++ticket,actions:kind==='base'?[]:projects(d,kind==='carry'?old():s),
      settings:event(s).settings,response:kind==='dispatch'?responseAt(s,d,crew):null}
+   gridDown=!job.settings.power
    pending={job,kind}
    const message={base:'Reading the storm…',carry:'Checking earlier projects…',dispatch:'Sending the mobile pump…',run:'Testing the plan…'}[kind]
    show('loading',header()+`<div class="gLoading surface" role="status">${ic('waves')} ${message}</div>`)
@@ -235,7 +240,8 @@ export function createYears({scene,grid,centers,site,ic,covers,send,changeMap,le
    scene.blend(now-h)
    scene.drive(ride?now:-1)
    if(h!==stamp||force){
-     scene.display(r.frames[h],r,0,showRain(),base,cut?base.frames[h]:null);stamp=h
+     const visual=gridDown?{...r.frames[h],blackout:wholeMap}:r.frames[h]
+     scene.display(visual,r,0,showRain(),base,cut?base.frames[h]:null);stamp=h
      const m=points[focus].frames[h],road=d[focus].road.n
      const svg=$('yStreets')
      if(svg){

@@ -35,6 +35,8 @@ Jump to [Colonial Park Cemetery](https://ka-moamoa.github.io/tideway/play/#savan
 
 Play [Debby and Helene in Savannah](https://ka-moamoa.github.io/tideway/play/#savannah/history/pair) or [Pin Point](https://ka-moamoa.github.io/tideway/play/#pin-point/history/pair), or try [all twelve storms](https://ka-moamoa.github.io/tideway/play/#savannah/history/all). Choose **Campaign → Historical campaign** in the game. Send a crew to a blocked road or local power failure, choose a bus and watch neighborhoods rebuild. Read the [historical game rules, evidence and workshop exercise](HISTORICAL.md). Observed station records drive the water. Incidents, trips and recovery times are illustrative.
 
+**Follow a power outage during Helene.** Start at [Eastern Wharf in Savannah](https://ka-moamoa.github.io/tideway/play/#savannah/history/power) or [the Heritage Museum area in Pin Point](https://ka-moamoa.github.io/tideway/play/#pin-point/history/power). Scrub through the same four hours with standby, a microgrid or a repair crew. The night preview makes a daytime outage visible. The exercise uses the historical campaign’s simulated service area, pickup rules and route checks, and leaves saved progress unchanged.
+
 Watch the [two-minute gameplay tour](https://ka-moamoa.github.io/tideway/#watch/walkthrough) or share one 40-second chapter at a time. Use **Copy link** in the player to open the same chapter for your group.
 
 1. [Who needs an early ride?](https://ka-moamoa.github.io/tideway/#watch/dispatch) A tree blocks the pickup road in Yamacraw. East Park loses power. Which riders can leave early?
@@ -107,6 +109,7 @@ The build writes `dist/Tideway.html`, `dist/Field-guide.html` and `dist/Playthro
 
 - `missions.test.mjs` checks project assignments at every mission site, credits and shuttle costs. It exercises scoring under sample plans on both maps. The test file contains possible strategies.
 - `streets.test.mjs` and `traffic.test.mjs` check road coverage, lane direction, motion, zoom limits and flood and tree closures in both places.
+- `gridLight.test.mjs` checks outage timing, restoration and resets. After building, `npm run test:power` checks the rendered grid, backup lights, pickup capacity, mobile layout and replay controls on both maps.
 - `daylight.test.mjs` and `lamps.test.mjs` check local time, daylight transitions and streetlight placement. Run `npm run test:daylight` after building to check time previews, vehicle lighting, reduced motion, visual layers and mobile controls in a browser.
 - `trafficVolume.test.mjs`, `walkers.test.mjs` and `canopy.test.mjs` cover station matching, the walking routes and tree placement.
 - `coach.test.mjs` checks exposed-block selection, local feedback, power dependencies and changes to road closures.

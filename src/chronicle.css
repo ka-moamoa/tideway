@@ -171,3 +171,65 @@
  #chronicle .hcStore button{padding:6px}
  #chronicle .hcTop .surface{height:35px}
 }
+
+/* Short Helene power replay. Keep the camera accessible between controls. */
+#chronicle .hcPowerLink{margin:14px 24px 0;width:calc(100% - 48px);padding:12px;color:var(--sea);border:1px solid #7dece33b;background:#70eddb0c}
+#pwStory,#pwClock{position:absolute;border-radius:17px}
+#pwStory{top:calc(var(--pad) + 58px);left:var(--pad);padding:19px;width:min(364px,43vw)}
+#pwStory h2{font-size:21px;margin-bottom:16px}
+#pwStory .pwTabs,.pwTools,.pwCaption,.pwRange,.pwMarks,#pwStatus{display:flex;align-items:center}
+#pwStory .pwTabs{gap:3px;background:#06151e;border-radius:11px;padding:4px}
+#chronicle #pwStory .pwTabs button{flex:1 0 auto;font-size:12px;padding:8px 7px;background:transparent}
+#chronicle #pwStory .pwTabs button[aria-pressed=true]{background:#25473e;color:var(--lime)}
+#pwSummary{margin:19px 0 14px}
+#pwStatus{font-size:16px;gap:8px;letter-spacing:-.25px;color:var(--lime)}
+#pwStatus[data-state=off]{color:var(--warn)}
+#pwStatus[data-state=backup]{color:var(--sea)}
+#pwStatus svg{width:18px}
+#chronicle #pwDetail{min-height:39px}
+.pwTools{gap:8px}
+.pwTools button{flex:1;padding:8px}
+#pwClock{width:min(580px,calc(100% - 2 * var(--pad)));left:50%;transform:translateX(-50%);bottom:var(--pad);padding:14px 20px}
+.pwCaption,.pwMarks{justify-content:space-between}
+.pwCaption b{font:500 17px Plex}
+.pwCaption span{font-size:12px;color:#d2e6ff}
+.pwRange{gap:16px;margin:4px 0}
+.pwMarks{margin:0 0 10px;gap:6px}
+.pwRange>div{flex:1;min-width:0}
+#chronicle #pwPlay{width:40px;height:40px;min-height:40px;border-radius:50%;padding:0}
+#pwScrub{width:100%;margin:0;accent-color:var(--lime);cursor:ew-resize}
+#chronicle .pwMarks button{font-size:12px;flex:1;min-height:33px;padding:7px 5px;line-height:1.2}
+#chronicle .pwMarks button[aria-pressed=true]{color:var(--sea);background:#54d8df1c}
+#chronicle .pwMarks button:hover{background:#ffffff14}
+#pwClock small{display:block;text-align:center}
+@media(max-width:735px) and (min-height:531px){
+ #pwStory{top:61px;width:calc(100% - 2 * var(--pad));padding:13px 14px}
+ #pwStory h2{font-size:18px;margin:1px 0 9px}
+ #pwStory .hcKicker{font-size:10px}
+ #pwSummary{margin:9px 0}
+ #pwStatus{font-size:14px}
+ #chronicle #pwDetail{margin:3px 0;font-size:12px;min-height:0}
+ #chronicle #pwStory button{min-height:31px;font-size:12px;padding:6px}
+ #pwClock{padding:12px}
+ .pwRange{gap:9px;margin:4px 0}
+ #chronicle .pwMarks button{font-size:10.5px;white-space:normal}
+ #pwClock small{font-size:10px}
+}
+@media(max-width:380px){
+ #chronicle #pwStory .pwTabs button{font-size:11px;padding:5px 4px}
+ #chronicle .pwTools button{font-size:11px}
+}
+@media(max-height:530px){
+ #pwStory{top:54px;padding:12px;width:min(45vw,312px);max-height:calc(100dvh - 65px);overflow:auto}
+ #pwStory h2{font-size:17px;margin:3px 0 7px}
+ #pwSummary{margin:7px 0}
+ #pwClock{left:auto;right:var(--pad);transform:none;width:48vw;padding:11px}
+ #chronicle .pwMarks button{font-size:10px;white-space:normal}
+ #chronicle #pwStory .pwTabs button{font-size:11px;padding:5px}
+ #chronicle #pwStory .pwTools button{font-size:11px;padding:6px}
+}
+
+.hcGridTools{display:flex;justify-content:center;gap:6px;margin:10px 0}
+#chronicle .hcGridTools button{flex:1;min-height:36px;padding:8px 9px;font-size:12px}
+.hcLive .hcGridTools{margin-bottom:0}
+@media(max-height:500px){.hcLive .hcGridTools{margin-top:4px}#chronicle .hcLive .hcGridTools button{min-height:30px;padding:6px 9px}}

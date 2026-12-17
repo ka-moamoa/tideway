@@ -9,6 +9,16 @@ Watch the [two-minute gameplay tour](https://ka-moamoa.github.io/tideway/#watch/
 3. **Choose a recovery priority.** Select **See recovery**, tap the garden block and press **Watch repairs**. Scrub from August 6 to September 26. Move the volunteers to another block. Does the garden still reopen as a park? Which neighbors will need extra rides?
 4. **Face Helene.** The plan you keep when you start Helene carries forward, along with any unfinished work. Compare the requests at each stop. Try different crews and departures with **Dispatch again**. Finish the second recovery round to see the whole story.
 
+### Which lights stay on?
+
+Open the Helene power replay at [Eastern Wharf in Savannah](https://ka-moamoa.github.io/tideway/play/#savannah/history/power) or [the Heritage Museum area in Pin Point](https://ka-moamoa.github.io/tideway/play/#pin-point/history/power). In the game, find **Helene · Watch the grid fail and recover** on the historical campaign menu. The exercise leaves your saved campaign alone.
+
+1. Pick **08:00 · Before**, then **09:00 · Outage**. Watch the windows, streetlights and pools of light on the road. Headlights still move through the dark block.
+2. Compare **Standby** and **Microgrid** at the same time. Zoom to **Pickup stop**. The battery lights the pickup and keeps 20 coach seats available instead of 12. Homes stay dark. An open route is still essential.
+3. Switch to **Repair crew** and press play. At 11:00, service returns across the block. In the full campaign, that crew could have cleared a tree elsewhere. Who would have benefited?
+
+The outage and crew times are fictional. **Night view** shows the morning exercise after dark so the change is visible. Turn it off for local daylight. During a regular campaign, **Night preview** and **Power area** offer the same view while you make decisions. The results panel can return to the outage and to restoration if it occurs during the storm.
+
 ### What actually happened
 
 [WTOC interviewed a Tremont Park resident](https://www.wtoc.com/2024/09/26/residents-prepare-fur-hurricane-helene-while-still-recovering-tropical-storm-debby/?outputType=amp) who put repairs on hold as Helene approached. [Chatham County reported](https://cms.chathamcountyga.gov/api/assets/public-information/802e8c64-c588-4fa5-ac56-38068b4ed595?download=0#page=1) 304 downed trees after Helene, including 47 on power lines. These are regional accounts, including events beyond the replay windows. [Savannah’s August 8 meeting record](https://agenda.savannahga.gov/publishing/august-8-2024-city-council-workshop/minutes.html) describes crews keeping pumps running during Debby.

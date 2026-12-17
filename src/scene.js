@@ -1,3 +1,4 @@
+import {gridLighting} from './gridLight.js'
 import {atmosphere} from './atmosphere.js'
 import {createLamps} from './lamps.js'
 import {grove} from './canopy.js'
@@ -8,7 +9,7 @@ import {createTraffic} from './traffic.js'
 import {streetAtlas} from './streets.js'
 import {fleet,districtMap,props} from './props.js'
 import {neighborhoodLayer} from './neighborhoods.js'
-import {incidentLayer} from './incidentView.js'
+import {incidentLayer,backupLights} from './incidentView.js'
 import {details} from './details.js'
 import {optics,riverOptics,waveTile} from './water.js'
 import * as T from 'three'
@@ -200,8 +201,9 @@ export function createScene(el,g,geo,images,cb){
  const parks=createParks(g,geo)
  const accents=details(g,geo,parks.riverLights)
  const skyline=g.pin?new T.Group():landmarks(g,parks.bridgeLights)
- const lamps=createLamps(scene,g,geo,parks)
- const uniforms={lampMap:{value:lamps.map},lampLevel:{value:0},afterDark:{value:0},twilight:{value:0},occupancy:{value:0},skySun:{value:new V()},moonDir:{value:new V()},
+ const gridLights=gridLighting()
+ const lamps=createLamps(scene,g,geo,parks,gridLights.uniforms)
+ const uniforms={...gridLights.uniforms,lampMap:{value:lamps.map},lampLevel:{value:0},afterDark:{value:0},twilight:{value:0},occupancy:{value:0},skySun:{value:new V()},moonDir:{value:new V()},
    parkMap:{value:parks.map},parkBasis:{value:parks.basis},streetData:{value:streetAtlas(g.network,g.pin,parks)},waves:{value:waveTile()},motion:{value:right.motion},inland:{value:0},envMapWater:{value:target.texture},pixels:{value:new T.Vector2()},groundPlane:{value:0},bow:{value:new V(1e5,1e5,0)},streaks:{value:1},blendTime:{value:0},clock:{value:0},depths:{value:right.tex},reflected:{value:target.texture},
    mode:{value:0},storm:{value:.55},zone:{value:new V(0,0,-1)},detail:{value:+automatic},change:{value:0},haze:{value:new T.Color(.76,.83,.85)}}
  const sky=new T.Mesh(new T.SphereGeometry(9500,36,16),new T.ShaderMaterial({uniforms,vertexShader:vertex,fragmentShader:skyShader,side:T.BackSide,depthWrite:false}))
@@ -244,7 +246,7 @@ export function createScene(el,g,geo,images,cb){
    hasTrips=trips.length>0
    vehicles.set(trips)
  }
- const incidents=incidentLayer(scene,g,geo,eaves)
+ const incidents=incidentLayer(scene,g,geo,eaves,i=>neighborhoods.hubFrame(i))
  let vehicleTime=-1
  const qualityDetail=()=>quality==='auto'?automatic:quality==='high'
  const ceiling=()=>Math.min(devicePixelRatio,qualityDetail()?(mobile?1.4:1.55):1)
@@ -386,9 +388,19 @@ export function createScene(el,g,geo,images,cb){
    side.motion.needsUpdate=tex.needsUpdate=true
  }
  const illuminate=atmosphere(scene,sun,hemi,sea,renderer,uniforms,mobile)
+ const backupPumps=[]
+ let fault=null
+ function updatePumps(){
+   for(const {a,lights} of backupPumps){
+     lights.visible=!!fault&&Math.hypot(a.x-fault.x,a.z-fault.z)<=fault.radius
+   }
+ }
  let localTime=14,fixedTime=false
  function display(frame,run,newMode,showRain,original,referenceFrame,year,hour=frame.hour,locked=false){
    localTime=hour;fixedTime=locked
+   gridLights.update(newMode===0?frame:null,run,!reducedMotion.matches)
+   fault=newMode===0?frame.blackout:null
+   updatePumps()
    mode=newMode;uniforms.mode.value=mode
    const weather=mode===0?Math.min(frame.rain/24,1):0
    uniforms.streaks.value=showRain?1:0
@@ -443,10 +455,17 @@ export function createScene(el,g,geo,images,cb){
  // A compact illustrative pump house built from one instanced group.
  function pumps(list){
    const items=[]
+   backupPumps.length=0
    for(const a of list)if(a.type==='pump'){
      const y=g.height(a.x,a.z)
      function block(x,h,z,w,b,d,color){
        items.push([a.x+x,y+h,a.z+z,w,b,d,0,color])
+     }
+     // Only active, colocated campaign microgrids power a pump beacon.
+     if(a.i!=null&&list.some(b=>b.type==='backup'&&b.i===a.i)){
+       const local=(x,z,h)=>new V(a.x+x,y+h,a.z+z)
+       const lights=backupLights(actions,local,[{u:-1.6,head:local(-1.6,3.8,5.86)}])
+       backupPumps.push({a,lights})
      }
      block(0,.43,0,12,.86,10,0xd6d8cb)
      block(-1.6,3.1,0,7,4.7,7,0x306367)
@@ -488,7 +507,7 @@ export function createScene(el,g,geo,images,cb){
        fill.position.copy(m.position);fill.material.opacity=divide===null?.16:.042;fill.renderOrder=6;actions.add(fill)
      }
    }
-   pumps(list)
+   pumps(list);updatePumps()
    const extra=props(list,g);if(extra)actions.add(extra)
    for(let a of list)place(a)
    if(preview)place(preview,true)
@@ -543,6 +562,7 @@ export function createScene(el,g,geo,images,cb){
    // evacuation trips free of background cars, including paused trips.
    const ambient=mode===0&&!overlay&&divide===null&&!hasTrips&&vehicleTime<0&&!reducedMotion.matches
    const hour=localTime+(fixedTime?0:uniforms.blendTime.value)
+   if(gridLights.tick(delta))dirty=true
    const activity=illuminate(hour,uniforms.storm.value,mode!==0||overlay)
    const detailed=!!uniforms.detail.value,lights=uniforms.lampLevel.value
    lamps.draw(pose,detailed,lights,mode===0&&!overlay)
@@ -565,5 +585,5 @@ export function createScene(el,g,geo,images,cb){
    cb.labels(screen,pose)
  }
  requestAnimationFrame(render)
- return {display,area,growth,neighborhoods,incidents:state=>{neighborhoods.roadView(state?.trees);incidents(state)},followBus,graphics,layer,setTrips,trafficReading:traffic.reading,showTraffic:on=>trafficOn=on,showWalkers:on=>walking=on,drive:t=>vehicleTime=t,blend:q=>uniforms.blendTime.value=q,detail:()=>!!uniforms.detail.value,split:value=>{divide=value},projects,fly,tour,zoom,stop,pan,home:()=>fly(home),orbit:(degrees,tilt=0)=>fly([pose[0],pose[1],pose[2],pose[3]+degrees,clamp(pose[4]+tilt,9,87)],.45),top:()=>fly([pose[0],pose[1],Math.max(1150,pose[2]),0,pose[4]<70?83:32]),focus:(x,z,d=650)=>fly([x,z,d,pose[3],48]),getPose:()=>pose,renderer,hold}
+ return {display,area,growth,neighborhoods,incidents:state=>{if(!state)gridLights.update(null,null,false);neighborhoods.roadView(state?.trees);incidents(state)},followBus,graphics,layer,setTrips,trafficReading:traffic.reading,showTraffic:on=>trafficOn=on,showWalkers:on=>walking=on,drive:t=>vehicleTime=t,blend:q=>uniforms.blendTime.value=q,detail:()=>!!uniforms.detail.value,split:value=>{divide=value},projects,fly,tour,zoom,stop,pan,home:()=>fly(home),orbit:(degrees,tilt=0)=>fly([pose[0],pose[1],pose[2],pose[3]+degrees,clamp(pose[4]+tilt,9,87)],.45),top:()=>fly([pose[0],pose[1],Math.max(1150,pose[2]),0,pose[4]<70?83:32]),focus:(x,z,d=650)=>fly([x,z,d,pose[3],48]),getPose:()=>pose,renderer,hold}
 }

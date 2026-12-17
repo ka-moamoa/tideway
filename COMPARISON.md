@@ -40,7 +40,9 @@ Open [East Oglethorpe after dark](https://ka-moamoa.github.io/tideway/play/#sava
 
 Elapsed time counts from the start of a storm. When the scene runs on a different clock, the sun or moon button shows the scene time. Undated Sandbox storms normally start at midnight. Scenic links start at 08:00 or 21:00. Historical replays follow Savannah local time. The sunrise and sunset are stylized, including for dated storms. **Impacts** and **Access** keep consistent daytime colors for easier comparison.
 
-Car activity peaks around 08:00 and 17:00. Walking groups gather around lunchtime and thin out late at night. These patterns illustrate daily activity. The lights do not indicate electrical service, and the visible cars and walkers do not estimate how many people are present or need help. Use in-game incident reports for simulated outages.
+Car activity peaks around 08:00 and 17:00. Walking groups gather around lunchtime and thin out late at night. These patterns illustrate daily activity. Visible cars and walkers do not estimate how many people are present or need help.
+
+In the [historical campaign](HISTORICAL.md), outages darken windows and streetlights inside the simulated circuit. Backup equipment can stay lit. Try the [Helene power replay](https://ka-moamoa.github.io/tideway/play/#savannah/history/power) to compare the same block before and after service returns. The 2045 campaign blackout affects the entire map. These lights illustrate game rules. They cannot tell you which real properties lost power.
 
 ## Walk through the parks
 

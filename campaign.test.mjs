@@ -1,3 +1,4 @@
+import {probeGrid} from './gridProbe.mjs'
 import {launchBrowser} from './browser.mjs'
 import {strict as assert} from 'node:assert'
 import {mkdirSync,readFileSync} from 'node:fs'
@@ -29,6 +30,7 @@ try{
    await play('run');await phase('watch');await play('skip');await phase('result')
    console.log(await see('#years table'))
  }
+ await probeGrid(page)
  await page.goto(url);await ready()
  await shot('river')
  await act('history');assert.equal(await page.locator('.history-story').count(),7)
@@ -67,8 +69,18 @@ try{
  assert.equal(await page.inputValue('#yZone'),'2')
  for(let turn=1;turn<=5;turn++){
    if(turn===2){await play('site-0');await shot('maintenance');await play('buy-pump');await play('buy-backup')}
-   if(turn===3){await play('site-1');await play('buy-ditch');await shot('blackout')}
-   if(turn===4){await play('site-2');await play('buy-float')}
+   if(turn===3){
+     await play('site-0')
+     await shot('backup-pump')
+     const light=await page.evaluate(()=>window.gridCheck)
+     assert.deepEqual(light.layers.vwall,[0,0,4000**2,1])
+     assert.ok(light.beams>0,'Pump with serviced backup has a work light')
+     await play('site-1');await play('buy-ditch');await shot('blackout')
+   }
+   if(turn===4){
+     await play('site-2');await play('buy-float')
+     await page.waitForFunction(()=>window.gridCheck.layers.vwall?.[3]===0)
+   }
    if(turn===5){await play('site-0');await play('buy-pump')}
    await run();await play('next');if(turn<5)await play('decline');await phase(turn===5?'end':'plan')
  }

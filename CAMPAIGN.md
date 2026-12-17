@@ -30,7 +30,7 @@ The replay shows **hourly snapshots**. The score covers **the full 24 hours**. A
 | 2030–35 | 5-year rainfall | Improve drains, raise roads, build pumps or gardens, elevate entries |
 | 2035–40 | 10-year rainfall | Design a plaza to hold runoff |
 | 2040–45 | Coastal storm with 2.65 m surge | Service early equipment, add pump backup or deploy drain drones. A mobile pump is available during the storm |
-| 2045–50 | 50-year rainfall with a blackout | Consider amphibious foundations. Pumps need backup |
+| 2045–50 | 50-year rainfall with a blackout | Consider amphibious foundations. Windows and streetlights go dark across the map. A pump with a working microgrid keeps a light and up to 70% capacity |
 | 2050–55 | 100-year rainfall with 2 m surge | Try powered storage under streets |
 | 2055–60 | Major hurricane with 4.2 m surge | Try a detention park with ordinary drains at 15% condition. The mobile pump returns |
 
