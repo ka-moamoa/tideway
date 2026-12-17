@@ -32,6 +32,16 @@ Select a street in the 3D view. Where a nearby station matches the road, the pan
 
 Auto uses the storm year when available. The [traffic data](https://github.com/ka-moamoa/tideway/blob/main/geo/TRAFFIC.md) cover 2014, 2016, 2017, 2022 and 2023. Missing years use the station’s 2023 figure. Roads without a match use a generic pattern. Some annual figures are estimates. Car density gives a visual impression of busier and quieter roads. It cannot tell you what happened at a particular hour or during a storm.
 
+## Follow the day into night
+
+Open [East Oglethorpe after dark](https://ka-moamoa.github.io/tideway/play/#savannah/night), the [Savannah riverfront](https://ka-moamoa.github.io/tideway/play/#savannah/river-night) or [Diamond Causeway at night](https://ka-moamoa.github.io/tideway/play/#pin-point/night). Watch for headlights, lit windows, changes in the sky and pools of light on the road. Press **Play** or drag the timeline. The arrow keys move the focused slider one hour. Hold **Shift** for 15 minutes.
+
+**Try the same street twice.** Pause in Sandbox and select the sun or moon next to the clock. Under **Lighting and street activity**, compare **08:00 · Morning rush** with **03:00 · Late night**. Check the water depth and road closures at both times. Only the scene changes. Choose **Follow storm clock** to resume the cycle. For a bright workshop view, hold **12:30 · Lunch**.
+
+Elapsed time counts from the start of a storm. When the scene runs on a different clock, the sun or moon button shows the scene time. Undated Sandbox storms normally start at midnight. Scenic links start at 08:00 or 21:00. Historical replays follow Savannah local time. The sunrise and sunset are stylized, including for dated storms. **Impacts** and **Access** keep consistent daytime colors for easier comparison.
+
+Car activity peaks around 08:00 and 17:00. Walking groups gather around lunchtime and thin out late at night. These patterns illustrate daily activity. The lights do not indicate electrical service, and the visible cars and walkers do not estimate how many people are present or need help. Use in-game incident reports for simulated outages.
+
 ## Walk through the parks
 
 Visit [Colonial Park Cemetery](https://ka-moamoa.github.io/tideway/play/#savannah/colonial), [Lafayette Square beside the cathedral](https://ka-moamoa.github.io/tideway/play/#savannah/lafayette), [Forsyth Park Fountain](https://ka-moamoa.github.io/tideway/play/#savannah/forsyth) or [Pin Point Neighborhood Park](https://ka-moamoa.github.io/tideway/play/#pin-point/park). To stay in your current session, press **/** and search for the place on your map. Zoom in to see people walking together. Then advance the storm and look for changes in access.

@@ -82,7 +82,7 @@ export function createForecast({scene,grid,centers,site,ic,changeMap,send,leave,
    const depth0=new Float32Array(grid.N)
    const f={hour:0,rain:0,tide:0,depth:depth0,flow:new Uint8Array(grid.N*2).fill(128)}
    const calm={peak:depth0,deck:depth0,frames:[f,f]}
-   scene.display(f,calm,0,false,calm,null)
+   scene.display(f,calm,0,false,calm,null,undefined,12)
  }
  function nextJob(){
    if(!locked())return

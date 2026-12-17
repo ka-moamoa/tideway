@@ -13,8 +13,8 @@ function setup(g){
  const dry={depth:new Float32Array(g.N)}
  flow.prepare(dry,dry) // campaign dry preview has no blocked array
  const group=scene.getObjectByName('Street traffic')
- function cars(time=0,d=405,enabled=true){
-   const count=flow.draw(time,[0,0,d,0,60],true,enabled)
+ function cars(time=0,d=405,enabled=true,activity=1,lights=0){
+   const count=flow.draw(time,[0,0,d,0,60],true,enabled,activity,lights)
    assert.equal(count,flow.count)
    assert.equal(group.visible,count>0)
    if(!count)return []
@@ -29,12 +29,12 @@ function setup(g){
        opacity:mesh.geometry.attributes.finish.getW(i)}
    })
  }
- return {flow,dry,cars}
+ return {flow,dry,cars,group}
 }
 const east=[{k:'residential',n:'City',p:[[-540,0],[0,0]],o:true},
  {k:'residential',n:'City',p:[[0,0],[540,0]],o:true}]
 const g=streets(east)
-const {flow,cars,dry}=setup(g)
+const {flow,cars,dry,group}=setup(g)
 // A change of reference year should affect actual instances on the same dry
 // road, even though the simulation frame and the camera stay fixed.
 const illustration=createTraffic(new T.Scene(),g,{year:2023,savannah:[
@@ -54,7 +54,54 @@ assert.equal(illustration.reading(0).year,2023)
 const before=cars()
 assert.ok(before.length>=6)
 assert.ok(before.every(c=>c.east&&c.z>0))
+// Clock changes add or fade individual vehicles without sliding the
+// remaining cars along a lane. The lamp pass follows the same opacity.
+assert.equal(group.getObjectByName('Vehicle light pools'),undefined)
+let quiet=0,normal=0,rush=0
+for(let t=0;t<40;t++){
+ const a=cars(t,405,true,.2,1),b=cars(t),c=cars(t,405,true,1.4,.5)
+ assert.ok(a.every(car=>b.some(other=>Math.abs(other.x-car.x)<1e-5)))
+ assert.ok(b.every(car=>c.some(other=>Math.abs(other.x-car.x)<1e-5)))
+ quiet+=a.length;normal+=b.length;rush+=c.length
+}
+assert.ok(quiet<normal*.4&&rush>normal*1.25)
+assert.deepEqual(cars(0,405,true,1,.5),before)
+const pools=group.getObjectByName('Vehicle light pools')
+assert.ok(pools.visible&&pools.geometry.drawRange.count>0&&!pools.material.depthWrite)
+const {position,glow}=pools.geometry.attributes
+const perCar=position.count/group.children[0].instanceMatrix.count
+for(const [i,car] of before.entries()){
+ const heads=new Set(),tails=new Set()
+ for(let j=i*perCar;j<(i+1)*perCar;j++){
+   assert.equal(glow.getW(j),.5*car.opacity)
+   if(glow.getZ(j)>0){
+     assert.ok(position.getX(j)>car.x+2)
+     heads.add(position.getZ(j))
+   }else if(glow.getZ(j)<0){
+     assert.ok(position.getX(j)<car.x-2)
+     tails.add(position.getZ(j))
+   }
+ }
+ assert.equal(heads.size,2);assert.equal(tails.size,2)
+}
 assert.deepEqual(cars(),before)
+assert.equal(pools.visible,false)
+assert.deepEqual(cars(0,405,true,0,1),[])
+assert.deepEqual(cars(0,405,false,1,1),[])
+// Terrain changes across the width of the beam as well as along its length.
+const slope=streets(east)
+for(let j=0;j<slope.ground.length;j++){
+ const x=slope.x0+j%slope.w*slope.S,z=slope.z0+Math.floor(j/slope.w)*slope.S
+ slope.ground[j]=Math.abs(x)*.07+.05*z
+}
+const hill=setup(slope)
+const ascending=hill.cars(0,405,true,1,1)
+const strip=hill.group.getObjectByName('Vehicle light pools').geometry.attributes
+for(let j=0;j<ascending.length*perCar;j++)if(!strip.glow.getZ(j)){
+ const expected=.07*Math.abs(strip.position.getX(j))+.05*strip.position.getZ(j)
+ const offset=strip.position.getY(j)-expected
+ assert.ok(offset>0&&offset<.1)
+}
 assert.deepEqual(cars(0,800),[])
 assert.deepEqual(cars(0,350,false),[])
 const far=cars(0,789)
@@ -72,6 +119,8 @@ for(const pair of [[debris,dry],[dry,debris]]){
 }
 flow.prepare(dry,wet)
 assert.deepEqual(cars(),[])
+assert.deepEqual(cars(0,405,true,1.4,1),[])
+assert.equal(pools.geometry.drawRange.count,0)
 flow.prepare(dry,dry)
 assert.deepEqual(cars(),before)
 assert.deepEqual(setup(streets(east.map(l=>({...l,b:true})))).cars(),[])
@@ -102,4 +151,4 @@ for(const [dir,pose] of [['data',[-98,-350,380,15,54]],['pin',[8,440,380,111,26]
  flow.prepare({...dry,blocked:new Uint8Array(grid.network.links.length).fill(1)},dry)
  assert.equal(flow.draw(7,pose,true,true),0)
 }
-console.log('Street traffic passed for both maps, one-way roads, travel, visibility, flood and debris closures.')
+console.log('Street traffic passed on both maps, including hourly activity, lighting, terrain, flood and debris closures.')

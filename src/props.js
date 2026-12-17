@@ -1,6 +1,7 @@
 import * as T from 'three'
 import earcut from 'earcut'
 import {layerColor} from './community.js'
+import {carLights} from './carLights.js'
 import {boxes} from './geometry.js'
 export function districtMap(scene,grid){
  const group=new T.Group();scene.add(group)
@@ -31,7 +32,7 @@ export function fleet(scene,g){
  const group=new T.Group();scene.add(group)
  const pool=[],car=new T.Object3D(),part=new T.Object3D(),paint=new T.Color()
  const ink=new T.Color(0x072636),blue=new T.Color(0x43e4ff),gold=new T.Color(0xffcf43)
- let fleetMesh,marks,pos,col,n
+ let fleetMesh,marks,pos,col,n,glow
  function vertex(x,y,z,c,a){
    pos.setXYZ(n,x,y,z);col.setXYZW(n++,c.r,c.g,c.b,a)
  }
@@ -74,7 +75,7 @@ export function fleet(scene,g){
  }
  return {set(trips){
    for(const m of group.children){m.geometry.dispose();m.material.dispose();m.dispose?.()}
-   group.clear();pool.length=0
+   group.clear();pool.length=0;glow=null
    let capacity=0
    for(const {bus,path,start,end} of trips){
      if(path.length<2)continue
@@ -95,8 +96,17 @@ export function fleet(scene,g){
    marks.frustumCulled=fleetMesh.frustumCulled=false
    marks.visible=fleetMesh.visible=false
    group.add(fleetMesh,marks)
- },draw(t,d){
+ },draw(t,d,lights=0){
    if(!pool.length)return
+   // The larger drill cars and shuttles keep their normal route arrows.
+   // Share the ambient car lighting pass without changing a single trip.
+   const amount=lights*Math.min(1,Math.max(0,(1050-d)/320))
+   if(amount&&!glow){
+     glow=carLights(Math.min(96,pool.length),(x,z)=>g.height(x,z))
+     group.add(glow.mesh)
+   }
+   if(glow)glow.mesh.visible=amount>0
+   let lit=0
    const scale=Math.min(3.6,Math.max(1.3,d/410))
    n=0
    let count=0
@@ -110,6 +120,7 @@ export function fleet(scene,g){
      const x=a[0]+(b[0]-a[0])*p,z=a[1]+(b[1]-a[1])*p,y=g.height(x,z)+.6
      const angle=Math.atan2(b[1]-a[1],b[0]-a[0]),tone=bus?gold:blue,l=bus?14:6,w=bus?4.2:3
      car.position.set(x,y,z);car.rotation.y=-angle;car.scale.setScalar(scale);car.updateMatrix()
+     if(amount&&lit<96)glow.car(lit++,car.matrix,Math.cos(angle),Math.sin(angle),amount,l/2+.18,w*.32,1.6,scale)
      function block(dx,h,length,height,width,c){
        part.position.set(dx,h,0);part.scale.set(length,height,width);part.updateMatrix()
        fleetMesh.setMatrixAt(count,part.matrix.premultiply(car.matrix))
@@ -132,6 +143,7 @@ export function fleet(scene,g){
        point(-.8,0);point(2.8,0);point(-2.5,3.3)
      }
    }
+   if(amount)glow.finish(lit)
    marks.visible=fleetMesh.visible=!!count
    if(!count)return
    fleetMesh.count=count

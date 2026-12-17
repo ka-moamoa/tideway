@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {carLights} from './carLights.js'
 import {trafficProfile} from './trafficVolume.js'
 import {roadWidth} from './streets.js'
 
@@ -111,7 +112,7 @@ function routes(links){
 
 // A single instanced draw, including contact shadows, windows and lamps.
 // Paint is varied per instance, keeping the glass and lights independent.
-function cars(){
+function cars(brightness){
  const pos=[],col=[],paint=[],tint=new T.Color()
  const shape=new T.BoxGeometry().toNonIndexed().attributes.position
  function box(x,y,z,l,h,w,color,body=0,taper=1,lean=0,opacity=1){
@@ -130,8 +131,8 @@ function cars(){
  box(-.39,1.74,0,2.17,.16,1.58,0xffffff,1,.96)
  for(const s of [-1,1]){
    for(const x of [-1.45,1.45])box(x,.34,s*.94,.69,.64,.19,0x17222b)
-   box(2.28,.89,s*.65,.17,.31,.54,0xfff9cb)
-   box(-2.28,.87,s*.68,.17,.36,.55,0xff482d)
+   box(2.28,.89,s*.65,.23,.31,.54,0xfff9cb,2)
+   box(-2.28,.87,s*.68,.23,.36,.55,0xff482d,3)
  }
  box(0,.014,0,5.06,.02,2.33,0x0b141d,0,1,0,.48)
  box(0,0,0,5.64,.01,2.94,0x0b141d,0,1,0,.17)
@@ -143,9 +144,13 @@ function cars(){
  geo.computeVertexNormals()
  const mat=new T.MeshLambertMaterial({vertexColors:true,transparent:true})
  mat.onBeforeCompile=shader=>{
-   shader.vertexShader='attribute float paint; attribute vec4 finish;\n'+shader.vertexShader.replace('#include <color_vertex>',`#include <color_vertex>
-     vColor.rgb *= mix(vec3(1.), finish.rgb, paint);
+   shader.uniforms.lampLevel=brightness
+   shader.vertexShader='attribute float paint; attribute vec4 finish; varying vec3 lamp;\n'+shader.vertexShader.replace('#include <color_vertex>',`#include <color_vertex>
+     lamp = paint==2. ? vec3(2.,1.52,.82) : paint==3. ? vec3(1.6,.032,.008) : vec3(0.);
+     if(paint==1.)vColor.rgb *= finish.rgb;
      vColor.a *= finish.a;`)
+   shader.fragmentShader='uniform float lampLevel; varying vec3 lamp;\n'+shader.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+     totalEmissiveRadiance += lamp*lampLevel;`)
  }
  const mesh=new T.InstancedMesh(geo,mat,capacity)
  mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
@@ -159,8 +164,8 @@ export function createTraffic(scene,g,archive){
  group.name='Street traffic';group.visible=false;scene.add(group)
  const {links}=g.network,blocked=new Uint8Array(links.length)
  const pool=[],palette=[0xf6f4da,0xacd2de,0xba482e,0x379693,0xf4e5d1,0x416284,0xd0bca3,0xdbc076,0xe6edf1,0x627889].map(c=>new T.Color(c))
- const body=new T.Object3D()
- let frame,next,lanes,mesh,profile,dirty=true
+ const body=new T.Object3D(),brightness={value:0}
+ let frame,next,lanes,mesh,glow,profile,dirty=true
  function prepare(current,following,year){
    if(archive&&profile?.year!==(year||archive.year)){
      profile=trafficProfile(g.network,archive,g.pin?'pin':'savannah',year||archive.year)
@@ -169,7 +174,7 @@ export function createTraffic(scene,g,archive){
  }
  function update(){
    if(!lanes){
-     lanes=routes(links);mesh=cars();group.add(mesh)
+     lanes=routes(links);mesh=cars(brightness);group.add(mesh)
    }
    for(let i=0;i<links.length;i++){
      blocked[i]=frame.blocked?.[i]||next.blocked?.[i]||0
@@ -205,11 +210,20 @@ export function createTraffic(scene,g,archive){
    return a+b<1 ? values[k]*(1-a-b)+values[k+1]*a+values[k+g.w]*b
      : values[k+g.w+1]*(a+b-1)+values[k+1]*(1-b)+values[k+g.w]*(1-a)
  }
- function draw(time,pose,detail,enabled){
+ function draw(time,pose,detail,enabled,activity=1,lights=0){
    const [x,z,d,yaw,pitch]=pose
    group.visible=false
-   if(!enabled||!frame||d>=horizon)return 0
+   if(!enabled||!frame||d>=horizon||activity<=0)return 0
    if(dirty)update()
+   brightness.value=fade(lights)
+   if(brightness.value&&!glow){
+     glow=carLights(capacity,(x,z)=>sample(g.ground,x,z))
+     mesh.add(glow.mesh)
+   }
+   if(glow)glow.mesh.visible=brightness.value>0
+   // Activity never scales a moving car's distance. Fade individual cars
+   // in place and unlock the gaps between regular slots at rush hour.
+   const slots=activity>1?2:1
    const bias=.35*d*fade((48-pitch)/30),az=yaw*Math.PI/180
    const cx=x+bias*Math.sin(az),cz=z+bias*Math.cos(az)
    const radius=Math.min(detail?525:355,d*1.25+40)
@@ -217,12 +231,17 @@ export function createTraffic(scene,g,archive){
    for(const lane of lanes){
      const {minX,maxX,minZ,maxZ,speed,frequency,segments,distance,phase,seed}=lane
      if(minX>cx+radius||maxX<cx-radius||minZ>cz+radius||maxZ<cz-radius)continue
-     const head=(time+phase)*speed,spacing=lane.spacing/frequency
+     const head=(time+phase)*speed,spacing=lane.spacing/frequency/slots
      let seq=Math.floor(head/spacing),i=0
      for(let at=head-seq*spacing;at<distance;at+=spacing,seq--){
        while(segments[i].end<at)i++
        const s=segments[i]
        if(blocked[s.id])continue
+       const extra=slots===2&&seq%2!==0
+       const ticket=extra?(seq-1)/2+1000003:seq/slots
+       const level=extra?activity-1:activity
+       const presence=level>=1?1:fade((level-.94*hash(Math.imul(ticket,113)+seed*5417))/.06)
+       if(!presence)continue
        const t=(at-s.start)/(s.end-s.start)
        let px=s.x+(s.ex-s.x)*t,pz=s.z+(s.ez-s.z)*t,dx=s.dx,dz=s.dz
        // Blend headings and round each joint over the last few metres.
@@ -231,7 +250,7 @@ export function createTraffic(scene,g,archive){
        const neighbor=segments[i+step]
        let density=1
        if(profile){
-         const cutoff=hash(seq+seed*541)*frequency
+         const cutoff=hash(ticket+seed*541)*frequency
          density=+(profile.weights[s.id]>cutoff)
          if(edge<12&&neighbor){
            const adjacent=+(profile.weights[neighbor.id]>cutoff)
@@ -252,11 +271,11 @@ export function createTraffic(scene,g,archive){
        }
        const dist2=(px-cx)**2+(pz-cz)**2
        if(dist2>radius*radius||g.wet[g.cell(px,pz)])continue
-       const alpha=density*fade((Math.min(at-s.lo,s.hi-at)-3)/13)*fade((radius-Math.sqrt(dist2))/65)*fade((horizon-d)/170)
+       const alpha=presence*density*fade((Math.min(at-s.lo,s.hi-at)-3)/13)*fade((radius-Math.sqrt(dist2))/65)*fade((horizon-d)/170)
        if(alpha<.04||sample(frame.depth,px,pz)>.06||sample(next.depth,px,pz)>.06)continue
        const item=pool[n]??={}
        item.x=px;item.z=pz;item.dx=dx;item.dz=dz
-       item.id=seed*37+seq;item.dist2=dist2;item.alpha=alpha
+       item.id=seed*37+ticket;item.dist2=dist2;item.alpha=alpha
        n++
      }
    }
@@ -293,9 +312,11 @@ export function createTraffic(scene,g,archive){
      body.scale.set(tall?1.1:1, tall?1.19:1, tall?1.05:1)
      body.updateMatrix()
      mesh.setMatrixAt(count,body.matrix)
+     if(brightness.value)glow.car(count,body.matrix,dx,dz,brightness.value*opacity)
      finish.setXYZW(count++,tone.r,tone.g,tone.b,opacity)
    }
    mesh.count=count;group.visible=count>0
+   if(brightness.value)glow.finish(count)
    if(count)finish.needsUpdate=mesh.instanceMatrix.needsUpdate=true
    return count
  }

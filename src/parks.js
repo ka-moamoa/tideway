@@ -25,7 +25,7 @@ function distance(x,z,lines){
 export function createParks(g,geo){
  let seed=7731
  const rand=()=>(seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296
- const walks=[],trees=[],tiles=[],solid=[],round=[],group=new T.Group()
+ const lamps=[],riverLights=[],bridgeLights=[],walks=[],trees=[],tiles=[],solid=[],round=[],group=new T.Group()
  group.name='Park landmarks'
  const atlas=document.createElement('canvas')
  atlas.width=atlas.height=g.pin?512:2048
@@ -104,6 +104,7 @@ export function createParks(g,geo){
    box(x-.33*Math.sin(a),z+.33*Math.cos(a),1.03,2.67,.67,.12,0x845132,a)
  }
  function lamp(x,z){
+   lamps.push(world(x,z))
    cylinder(x,z,.32,.25,.83,iron)
    cylinder(x,z,2,.09,3.6,iron)
    cylinder(x,z,3.82,.26,.61,white)
@@ -382,5 +383,5 @@ export function createParks(g,geo){
  const map=new T.CanvasTexture(atlas)
  map.colorSpace=T.SRGBColorSpace
  map.flipY=false;map.anisotropy=4
- return {map,group,trees,tiles,walks,inside,basis:new T.Vector2(c,s)}
+ return {map,group,trees,tiles,walks,lamps,riverLights,bridgeLights,inside,basis:new T.Vector2(c,s)}
 }

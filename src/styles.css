@@ -529,3 +529,25 @@ body.comparing #tools{z-index:1}
 #drawer .subtabs button{padding:0 3px}
 @media(max-width:375px){#drawer .subtabs button{font-size:11px}}
 @media(max-width:730px){#readout{max-height:calc(100% - var(--bar) - 206px)}body:has(#readout:not([hidden])) #tools{display:none}}
+
+#timer{display:flex;gap:11px;align-items:center}
+#timeLabel{white-space:nowrap}
+#sceneClock{display:flex;align-items:center;justify-content:center;gap:7px;min-width:36px;height:36px;padding:0 10px;border-radius:11px;color:#ffdc8a;background:#ffd78215;font:500 12px Plex}
+#sceneClock em{display:flex}
+#sceneClock span:empty{display:none}
+#sceneClock svg{width:17px;height:17px}
+#sceneClock[data-icon=moon]{background:#80b7ff20;color:#badcff}
+#sceneClock:is([data-icon=sunrise],[data-icon=sunset]){color:#ffaf80;background:#ff85521a}
+#sceneClock.fixed{box-shadow:inset 0 0 0 1px currentColor}
+#sceneClock:hover{background:#ffffff21}
+@media(max-width:730px){
+ #timer{gap:8px;flex-direction:row}
+ #timeLabel{display:flex;flex-direction:column-reverse;align-items:end}
+ #timeLabel strong{line-height:1.1}
+ #sceneClock{height:32px;min-width:32px;padding:0 8px;gap:5px}
+}
+@media(max-width:390px){
+ #sceneClock{font-size:10px}
+ #timeLabel small{font-size:9px}
+ #timer{gap:4px}
+}

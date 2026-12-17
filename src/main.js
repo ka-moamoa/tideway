@@ -1,3 +1,4 @@
+import {dial,localHour,daylight,wrapHour} from './daylight.js'
 import {archiveNames,stormFor,archivedWeather,isEdited,timestamp,localClock,localDay,eastern} from './storms.js'
 import {stormLibrary} from './library.js'
 import {createForecast} from './forecast.js'
@@ -19,12 +20,12 @@ import {design,rainYears} from './model.js'
 const pin=location.hash.split('/')[0]==='#pin-point',site=pin?'pin':'savannah'
 const places=pin?pinPlaces:urbanPlaces
 import {inflateSync,strFromU8} from 'fflate'
-import {BookOpen,Compass,CalendarRange,Gamepad2,Star,Circle,ArrowLeft,Users,Bus,Volume2,VolumeX,BatteryCharging,Barrel,Drone,Landmark,Rocket,Vault,ShieldCheck,createElement,Columns2,Search,Image as Scenery,ChevronsLeftRight,MapPin,ChevronDown,ChevronUp,ChevronRight,Waves,Layers,Route,CircleHelp,Hammer,SlidersHorizontal,CloudRain,WavesArrowUp,Building2,Unplug,GitFork,Plus,Minus,Scan,Box,Maximize,Plane,Info,RotateCcw,Play,Pause,X,Shovel,Sprout,Trees,Fan,Fence,House,Undo2,Trophy,FileUp,Download,ArrowRight,Check,RotateCw,Sun,Eye,Map} from 'lucide'
+import {BookOpen,Compass,CalendarRange,Gamepad2,Star,Circle,ArrowLeft,Users,Bus,Volume2,VolumeX,BatteryCharging,Barrel,Drone,Landmark,Rocket,Vault,ShieldCheck,createElement,Columns2,Search,Image as Scenery,ChevronsLeftRight,MapPin,ChevronDown,ChevronUp,ChevronRight,Waves,Layers,Route,CircleHelp,Hammer,SlidersHorizontal,CloudRain,WavesArrowUp,Building2,Unplug,GitFork,Plus,Minus,Scan,Box,Maximize,Plane,Info,RotateCcw,Play,Pause,X,Shovel,Sprout,Trees,Fan,Fence,House,Undo2,Trophy,FileUp,Download,ArrowRight,Check,RotateCw,Sun,Moon,Sunrise,Sunset,Eye,Map} from 'lucide'
 import {lattice,defaultSettings,tools,presets,forcing,clamp,sum,comparison,run,centroid} from './model.js'
 import {createScene} from './scene.js'
 import debby from '../data/debby.json'
 import pulaski from '../data/pulaski.json'
-const icons={campaign:CalendarRange,book:BookOpen,compass:Compass,gamepad:Gamepad2,star:Star,circle:Circle,left:ArrowLeft,users:Users,bus:Bus,loud:Volume2,silent:VolumeX,shield:ShieldCheck,barrel:Barrel,battery:BatteryCharging,park:Landmark,drone:Drone,vault:Vault,floater:Waves,rocket:Rocket,compare:Columns2,chevrons:ChevronsLeftRight,search:Search,image:Scenery,pin:MapPin,down:ChevronDown,up:ChevronUp,right:ChevronRight,waves:Waves,layers:Layers,route:Route,help:CircleHelp,hammer:Hammer,adjust:SlidersHorizontal,rain:CloudRain,tide:WavesArrowUp,building:Building2,blocked:Unplug,split:GitFork,plus:Plus,minus:Minus,target:Scan,box:Box,expand:Maximize,fly:Plane,info:Info,replay:RotateCcw,play:Play,pause:Pause,x:X,shovel:Shovel,sprout:Sprout,trees:Trees,fan:Fan,fence:Fence,home:House,undo:Undo2,trophy:Trophy,upload:FileUp,save:Download,arrow:ArrowRight,check:Check,rotate:RotateCw,sun:Sun,eye:Eye,map:Map}
+const icons={campaign:CalendarRange,book:BookOpen,compass:Compass,gamepad:Gamepad2,star:Star,circle:Circle,left:ArrowLeft,users:Users,bus:Bus,loud:Volume2,silent:VolumeX,shield:ShieldCheck,barrel:Barrel,battery:BatteryCharging,park:Landmark,drone:Drone,vault:Vault,floater:Waves,rocket:Rocket,compare:Columns2,chevrons:ChevronsLeftRight,search:Search,image:Scenery,pin:MapPin,down:ChevronDown,up:ChevronUp,right:ChevronRight,waves:Waves,layers:Layers,route:Route,help:CircleHelp,hammer:Hammer,adjust:SlidersHorizontal,rain:CloudRain,tide:WavesArrowUp,building:Building2,blocked:Unplug,split:GitFork,plus:Plus,minus:Minus,target:Scan,box:Box,expand:Maximize,fly:Plane,info:Info,replay:RotateCcw,play:Play,pause:Pause,x:X,shovel:Shovel,sprout:Sprout,trees:Trees,fan:Fan,fence:Fence,home:House,undo:Undo2,trophy:Trophy,upload:FileUp,save:Download,arrow:ArrowRight,check:Check,rotate:RotateCw,sun:Sun,moon:Moon,sunrise:Sunrise,sunset:Sunset,eye:Eye,map:Map}
 const $=id=>document.getElementById(id), $$=s=>[...document.querySelectorAll(s)]
 const ic=name=>createElement(icons[name],{'aria-hidden':'true'}).outerHTML
 const escape=v=>String(v).replace(/[<>&"']/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'})[c])
@@ -42,6 +43,9 @@ const names={...Object.fromEntries(Object.entries(presets).map(([k,v])=>[k,v.nam
 // Scenic links open on a dry hour without changing the normal start view.
 const tours={
  '#savannah/streets':[68,244,163,19,54],
+ '#savannah/night':[68,244,158,28,44],
+ '#savannah/river-night':[-98,-350,810,52,14.55],
+ '#pin-point/night':[40,189,183,34,54],
  '#pin-point/streets':[40,189,183,34,54],
  '#savannah/colonial':[126,356,286,16,60],
  '#savannah/forsyth':[-415,1027,169,192,44],
@@ -49,6 +53,31 @@ const tours={
  '#pin-point/park':[-186,219,141,23,54]
 }
 const scenic=tours[location.hash]
+// An undated storm on a scenic link begins on dry streets at a specified
+// hour. Elapsed storm time and every simulated quantity remain unchanged.
+const startHour=scenic?(location.hash.endsWith('night')?21:8):0
+let previewHour=-1
+const previews=[[-1,'Follow storm clock'],[3,'03:00 · Late night'],[6.5,'06:30 · Sunrise'],[8,'08:00 · Morning rush'],[12.5,'12:30 · Lunch'],[17,'17:00 · Evening rush'],[19.25,'19:15 · Sunset'],[21,'21:00 · Night']]
+function startInstant(record){
+ return record?.initUtc||(state.preset==='debby'?debby.initUtc:state.preset==='import'?state.imported?.initUtc:null)
+}
+function showClock(h,stamp,elapsed){
+ const control=$('sceneClock'),fixed=previewHour>=0
+ control.hidden=mode!==0||!!layer
+ if(control.hidden)return
+ const phase=daylight(h)
+ const icon=phase.rim>.36?(h<12?'sunrise':'sunset'):phase.night>.54?'moon':'sun'
+ if(control.dataset.icon!==icon){
+   control.dataset.icon=icon
+   control.firstElementChild.innerHTML=ic(icon)
+ }
+ const label=dial(h)
+ control.lastElementChild.textContent=fixed||label!==elapsed?label:''
+ control.classList.toggle('fixed',fixed)
+ const description=(fixed?'Preview':stamp?'Savannah local time':'Scene time')+' · '+label+' · Change lighting and street activity'
+ control.title=description
+ control.setAttribute('aria-label',description)
+}
 const landmarkViews={
  'Forsyth Park Fountain':tours['#savannah/forsyth'],
  'Colonial Park Cemetery':tours['#savannah/colonial'],
@@ -188,6 +217,7 @@ function updateDrill(){
 function setLayer(name){
  layer=name==='off'?'':name
  scene.layer(layer,community[layer])
+ $('sceneClock').hidden=mode!==0||!!layer
  $('contextKey').hidden=!layer
  if(layer){
    $('contextCopy').innerHTML=layer==='holc'?'<b>1936 HOLC</b> · Red shows grade D<br>Mapping Inequality · University of Richmond · CC BY-NC 2.5':'<b>HUD low + moderate income</b> · 2016–20<br>Share of block group residents'
@@ -353,6 +383,9 @@ function displayPanel(){
  return `<label for="quality">Rendering quality</label>
  <select id="quality">${[['auto','Automatic'],['high','Detailed'],['lite','Lightweight']].map(([k,v])=>`<option value="${k}" ${graphics===k?'selected':''}>${v}</option>`).join('')}</select>
  <div id="renderHealth"></div>
+ <label for="sceneTime">Lighting and street activity</label>
+ <select id="sceneTime">${previews.map(([hour,name])=>`<option value="${hour}" ${previewHour===hour?'selected':''}>${name}</option>`).join('')}</select>
+ <p>Follow the clock or hold a time in Sandbox. ${startInstant(stormFor(state.preset))?'The storm uses Savannah local time.':'This scene starts at '+dial(startHour)+'.'} Rush hours and lights are illustrative. They leave flood depths and evacuation times unchanged.</p>
  <label>Street traffic<input id="trafficToggle" type="checkbox" ${quietMotion.matches?'disabled':showTraffic?'checked':''}></label>
  <label>People walking<input id="walkToggle" type="checkbox" ${quietMotion.matches?'disabled':showWalkers?'checked':''}></label>
  <label for="trafficYear">Traffic reference year</label>
@@ -462,20 +495,25 @@ function plot(){
 function redraw(force=false){
  if(!base||!scene)return
  const r=current(),i=Math.floor(clock),frame=r.frames[i],peak=mode===1
- const minutes=Math.floor(clock*60)
+ const minutes=Math.floor(clock*60+1e-7)
  const record=stormFor(state.preset)
+ const stamp=startInstant(record)
  const hh=minutes/60
  if(force||$('elapsed').dataset.minute!==String(minutes)){
    $('elapsed').dataset.minute=minutes
    $('elapsed').textContent=peak?'24 h':record?localClock(record,hh):[Math.floor(minutes/60),minutes%60].map(n=>String(n).padStart(2,'0')).join(':')
    $('clockTitle').textContent=peak?'Peak overlay':record?localDay(record,hh)+' '+eastern(record)+' · +'+i+'h':'Elapsed time'
+   const time=previewHour>=0?previewHour:stamp?localHour(stamp,hh):wrapHour(hh+startHour)
+   showClock(time,stamp,$('elapsed').textContent)
+   $('scrub').setAttribute('aria-valuetext',peak?'Peak overlay':$('elapsed').textContent+' '+$('clockTitle').textContent+(mode===0?' · Scene '+dial(time):''))
  }
  $('cursor').hidden=peak;$('scrub').value=clock;$('cursor').style.left=(clock/24*100)+'%'
  if(!force&&currentFrame===i&&previousRun===r&&previousMode===mode)return
  currentFrame=i;previousRun=r;previousMode=mode;legend(mode)
  compareNumbers()
  scene.area(comparing&&local&&mode!==2?nearby:null)
- scene.display(frame,r,mode,showRain,base,comparing?base.frames[i]:null,trafficYear||Number(record?.year))
+ const visualHour=previewHour>=0?previewHour:stamp?localHour(stamp,i):wrapHour(i+startHour)
+ scene.display(frame,r,mode,showRain,base,comparing?base.frames[i]:null,trafficYear||Number(record?.year),visualHour,previewHour>=0)
  $('rain').textContent=inch(sum(forcing(state).mm.slice(0,peak?24:i)))
  $('tide').textContent=feet(peak?Math.max(...r.frames.map(a=>a.tide)):frame.tide)
  $('rCaption').textContent=peak?'Rain total':'Rain so far'
@@ -696,7 +734,7 @@ function guide(){
 function open(name,refresh=false){
  const scroll=refresh?$drawer.scrollTop:0
  if(!refresh&&name===panel)name=''
- if(name&&driving)endDrill()
+ if(name&&driving&&name!=='graphics')endDrill()
  if(name!=='community'&&layer)setLayer('')
  if(name==='build'&&comparing){compareView(false);redraw(true)}
  panel=name;document.body.dataset.panel=name
@@ -761,6 +799,7 @@ $drawer.onchange=e=>{
  if(id==='labelsToggle')showLabels=checked
  if(id==='trafficToggle'){showTraffic=checked;scene.showTraffic(checked)}
  if(id==='walkToggle'){showWalkers=checked;scene.showWalkers(checked)}
+ if(id==='sceneTime'){previewHour=+value;redraw(true)}
  if(id==='trafficYear'){trafficYear=+value;redraw(true)}
  if(id==='rainToggle'){showRain=checked;redraw(true)}
  if(id==='member'){
@@ -953,6 +992,11 @@ function findRoad(){
 }
 function action(k,shortcut){
  if(chronicle?.active()||game?.active()||years?.active()||forecast?.active())return
+ if(k==='sceneTime'){
+   open('graphics',panel==='graphics')
+   $('sceneTime').focus()
+   return
+ }
  if(k==='guide'){openGuide();return}
  if(k==='contextGuide'){openGuide('place');return}
  if(k==='archive'||stormFor(k)){showLibrary(stormFor(k)?.id);return}
@@ -1088,6 +1132,14 @@ document.onkeydown=e=>{
  if(e.key==='+'||e.key==='=')scene.zoom(.82)
  if(e.key==='-')scene.zoom(1.2)
  if(e.key.startsWith('Arrow')){scene.stop();scene.pan(({ArrowLeft:60,ArrowRight:-60})[e.key]||0,({ArrowUp:60,ArrowDown:-60})[e.key]||0)}
+}
+// Fine pointer scrubbing through twilight, hour-sized keyboard steps.
+$('scrub').onkeydown=e=>{
+ const delta={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[e.key]
+ if(!delta)return
+ e.preventDefault()
+ e.target.value=clock+delta*(e.shiftKey ? .25 : 1)
+ e.target.dispatchEvent(new Event('input'))
 }
 $('scrub').oninput=e=>{const next=+e.target.value;stopPlay();clock=next;if(mode===1)setMode(0,false);else redraw()}
 let measuredAt=0,frameCount=0

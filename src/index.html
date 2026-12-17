@@ -86,8 +86,8 @@
       <button data-act="play" id="play" title="Play or pause (Space)" aria-label="Play"><em data-i="play"></em></button>
       <button data-act="speed" id="speed" title="Change playback speed">1×</button>
     </div>
-    <div id="timer"><strong id="elapsed"></strong><small id="clockTitle">Elapsed time</small></div>
-    <div id="chart"><div id="plot"></div><div id="cursor"></div><input type="range" aria-label="Storm hour" id="scrub" min="0" max="24" value="14" step="1"></div>
+    <div id="timer"><button id="sceneClock" data-act="sceneTime" aria-label="Change lighting and street activity" hidden><em></em><span></span></button><div id="timeLabel"><strong id="elapsed"></strong><small id="clockTitle">Elapsed time</small></div></div>
+    <div id="chart"><div id="plot"></div><div id="cursor"></div><input type="range" aria-label="Storm hour" id="scrub" min="0" max="24" value="14" step="0.01"></div>
     <button id="key" data-act="weather" title="Change weather conditions"><span><i></i>Rainfall</span><span><i></i>River level</span></button>
   </div>
 </footer>

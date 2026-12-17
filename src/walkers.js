@@ -216,9 +216,9 @@ export function createWalkers(scene,g,geo,parkWalks=[]){
    frame=current;next=following||frame
    for(let i=0;i<blocked.length;i++)blocked[i]=frame.blocked?.[i]||next.blocked?.[i]||0
  }
- function draw(time,[x,z,d,yaw,pitch],detail,enabled){
+ function draw(time,[x,z,d,yaw,pitch],detail,enabled,activity=1){
    group.visible=false
-   if(!enabled||!frame||d>=horizon)return 0
+   if(!enabled||!frame||d>=horizon||activity<=0)return 0
    if(!people){
      people=figures();group.add(people)
      clear=obstacles(g,geo)
@@ -231,34 +231,43 @@ export function createWalkers(scene,g,geo,parkWalks=[]){
    const max=detail?capacity:36
    const alpha=fade((horizon-d)/145)
    const {shirt,skin,gait}=people.geometry.attributes
+   // A group's route, companions and gait stay fixed when the clock changes.
+   // Fade whole groups at staggered thresholds. Above baseline, draw extra
+   // groups halfway between regular arrivals without moving regular walkers.
+   const busy=activity>1,share=busy?Math.min(activity-1,.25):activity
+   const feather=Math.min(.055,share,1-share)
    let n=0,count=0
    // Sort candidate groups, not people, so a pair stays together as the
    // camera moves. Only the near field needs obstacle and flood checks.
    for(const path of paths){
-     const {x0,x1,z0,z1,segments,pad,id,spacing,distance,phase,speed}=path
+     const {x0,x1,z0,z1,segments,pad,id,distance,phase,speed}=path
      if(blocked[id]||x0>x+radius||x1<x-radius||z0>z+radius||z1<z-radius)continue
-     const t=phase+speed*time
+     const t=phase+speed*time,spacing=busy?path.spacing*.5:path.spacing
      let seq=Math.floor(t/spacing),k=0
      for(let at=t-seq*spacing;at<distance;at+=spacing,seq--){
+       const extra=busy&&seq%2!==0
+       const seed=path.seed+(busy?Math.floor(seq*.5):seq)*19+(extra?104729:0)
+       const presence=(extra||activity<1)?fade(.5+(share-random(seed+3))/(2*feather)):1
+       if(!presence)continue
        while(k<segments.length-1&&segments[k].end<at+pad)k++
        const s=segments[k],u=at+pad-s.start
        const cx=s.x+u*s.dx,cz=s.z+u*s.dz
        const range=Math.hypot(cx-x,cz-z)
        if(range>radius)continue
        const q=queue[n]??={}
-       q.path=path;q.x=cx;q.z=cz;q.range=range;q.seq=seq
+       q.path=path;q.x=cx;q.z=cz;q.range=range;q.seed=seed
        // Ease shoulders around bends, including curved park paths.
        const v=s.end-at-pad,near=u<v?segments[k-1]:segments[k+1]
        const turn=near ? .5*fade(1-Math.min(u,v)/1.7) : 0
        q.yaw=Math.atan2(s.dz,s.dx)+(turn?turn*Math.atan2(s.dx*near.dz-s.dz*near.dx,s.dx*near.dx+s.dz*near.dz):0)
-       q.fade=fade(Math.min(at,distance-at)/3.4)
+       q.fade=presence*fade(Math.min(at,distance-at)/3.4)
        n++
      }
    }
    queue.length=n
    queue.sort((a,b)=>a.range-b.range)
    for(const q of queue){
-     const {path}=q,seed=path.seed+q.seq*19
+     const {path,seed}=q
      const size=random(seed+4),friends=size<.21?1:size<.72?2:3
      if(count+friends>max){
        // In a busy square the capacity limit can lie inside the viewport.

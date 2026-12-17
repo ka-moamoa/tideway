@@ -32,6 +32,12 @@ In **Graphics and effects**, choose a traffic reference year or leave Auto selec
 
 A reference extends along connected roads with the same name for up to 400 m in Savannah and 1,500 m in Pin Point, measured to segment midpoints. The nearest qualifying opposite carriageway of a divided road can share a reference. The visual density multiplier is `sqrt(AADT / 5000)`, limited to 0.36–2.3. The animation also has spacing, zoom and device limits. This setting changes the number of cars drawn and leaves speed, routing, closures and the simulation unchanged.
 
+## Time of day
+
+The hourly curves in [rhythm.js](../src/rhythm.js) are illustrative. Their values are relative densities based on a typical weekday pattern chosen for the game. The source data contain no hourly or pedestrian counts. A smooth 24-hour cycle adjusts how many cars and groups are visible, with car peaks around 08:00 and 17:00 and a walking peak around 12:30. It preserves the positions and speeds of vehicles that stay visible. Pausing the storm holds the activity pattern while vehicles continue moving.
+
+In Sandbox, the built-in undated storms count from midnight unless opened on a scenic link. Historical storms use the corresponding local time in America/New_York. The Sandbox preview can hold a time independently. Missions, Forecast Challenge and the long-term campaign use their own scenario clocks. The historical campaign uses the local time of each event during replay.
+
 ## Rebuilding the extract
 
 From the repository root, run `node geo/traffic.mjs --fetch` to download the source records into the ignored `geo/raw/traffic/` folder and regenerate `data/traffic.json`. Use `node geo/traffic.mjs` to rebuild offline from the cached files. Regenerate after either map’s roads or the network splitting logic change. Rerun the tests, then rebuild the game.

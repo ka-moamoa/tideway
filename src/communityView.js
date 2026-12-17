@@ -37,7 +37,7 @@ export function yearbook({scene,d,grid,btn,ic,show}){
      const f={hour:0,depth,rain:0,tide:0,flow}
      calm={peak:depth,deck:depth,frames:[f,f]}
    }
-   scene.display(calm.frames[0],calm,0,false,calm,null)
+   scene.display(calm.frames[0],calm,0,false,calm,null,undefined,12)
    scene.blend(0);scene.setTrips([]);scene.drive(-1);scene.projects([]);scene.split(null)
    document.getElementById('divider').hidden=true
  }

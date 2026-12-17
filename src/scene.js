@@ -1,3 +1,5 @@
+import {atmosphere} from './atmosphere.js'
+import {createLamps} from './lamps.js'
 import {grove} from './canopy.js'
 import {createParks} from './parks.js'
 import {createWalkers} from './walkers.js'
@@ -34,9 +36,14 @@ void main(){
   vec3 d=normalize(world-cameraPosition);
   float y=max(d.y,0.);
   vec2 uv=d.xz/(y+.072)*.62+vec2(clock*.024,clock*.006);
-  float sun=max(dot(d,normalize(vec3(-.83,.135,-.56))),0.);
+  float sun=max(dot(d,skySun),0.);
+  float moon=max(dot(d,moonDir),0.);
   vec3 zenith=mix(vec3(.23,.57,.8),vec3(.094,.183,.267),storm);
+  zenith=mix(zenith,vec3(.38,.32,.57),twilight*.83);
+  zenith=mix(zenith,vec3(.018,.047,.124),afterDark);
   vec3 col=mix(haze,zenith,smoothstep(.0,.40,y));
+  col+=vec3(.68,.24,.11)*twilight*pow(sun,8.);
+  float cloud=0.;
   if(detail>.5){
     float fn=0.;
     float weight=.5;
@@ -49,9 +56,21 @@ void main(){
     float cover=smoothstep(.34,.63,fn+storm*.13);
     vec3 soft=mix(vec3(1.,.952,.84),vec3(.67,.77,.86),smoothstep(.23,.76,fn));
     vec3 dark=mix(vec3(.64,.73,.79),vec3(.096,.181,.255),smoothstep(.22,.81,fn));
-    col=mix(col,mix(soft,dark,storm),cover*smoothstep(.004,.083,y));
+    cloud=cover*smoothstep(.004,.083,y);
+    vec3 vapor=mix(soft,dark,storm);
+    vapor=mix(vapor,vec3(.85,.37,.33)+vec3(.26,.28,.16)*sun,twilight*(.68+.23*sun));
+    vapor=mix(vapor,vec3(.095,.143,.234)*(.63+.45*fn+.7*pow(moon,6.)),afterDark);
+    col=mix(col,vapor,cloud);
+    if(afterDark>.03){
+      vec2 stars=d.xz*236./(1.+y);
+      float star=hash(floor(stars));
+      col+=vec3(.69,.81,1.)*smoothstep(.987,1.,star)*afterDark*(1.-storm)*(1.-cloud)
+        *smoothstep(.065,.32,y)*(1.-smoothstep(.0,.24,length(fract(stars)-.5)));
+    }
   }
-  col+=smoothstep(0.,.05,y)*vec3(1.,.71,.32)*(pow(sun,10.)*.22+pow(sun,210.)*.4+smoothstep(.99974,.9999,sun))*(1.-storm);
+  col+=smoothstep(0.,.05,y)*(1.-afterDark)*vec3(1.,.71,.32)*(pow(sun,10.)*.22+pow(sun,210.)*.4+smoothstep(.99974,.9999,sun))*(1.-storm);
+  col+=vec3(.76,.86,1.)*afterDark*(1.-.89*storm)*(1.-.9*cloud)*
+       (.11*pow(moon,18.)+.24*pow(moon,320.)+.89*smoothstep(.99976,.99985,moon));
   gl_FragColor=vec4(col,1.);
 }`
 const riverShader=`
@@ -179,7 +198,11 @@ export function createScene(el,g,geo,images,cb){
  const right=field()
  let left=null,divide=null,quality='auto',automatic=!mobile
  const parks=createParks(g,geo)
- const uniforms={parkMap:{value:parks.map},parkBasis:{value:parks.basis},streetData:{value:streetAtlas(g.network,g.pin,parks)},waves:{value:waveTile()},motion:{value:right.motion},inland:{value:0},envMapWater:{value:target.texture},pixels:{value:new T.Vector2()},groundPlane:{value:0},bow:{value:new V(1e5,1e5,0)},streaks:{value:1},blendTime:{value:0},clock:{value:0},depths:{value:right.tex},reflected:{value:target.texture},
+ const accents=details(g,geo,parks.riverLights)
+ const skyline=g.pin?new T.Group():landmarks(g,parks.bridgeLights)
+ const lamps=createLamps(scene,g,geo,parks)
+ const uniforms={lampMap:{value:lamps.map},lampLevel:{value:0},afterDark:{value:0},twilight:{value:0},occupancy:{value:0},skySun:{value:new V()},moonDir:{value:new V()},
+   parkMap:{value:parks.map},parkBasis:{value:parks.basis},streetData:{value:streetAtlas(g.network,g.pin,parks)},waves:{value:waveTile()},motion:{value:right.motion},inland:{value:0},envMapWater:{value:target.texture},pixels:{value:new T.Vector2()},groundPlane:{value:0},bow:{value:new V(1e5,1e5,0)},streaks:{value:1},blendTime:{value:0},clock:{value:0},depths:{value:right.tex},reflected:{value:target.texture},
    mode:{value:0},storm:{value:.55},zone:{value:new V(0,0,-1)},detail:{value:+automatic},change:{value:0},haze:{value:new T.Color(.76,.83,.85)}}
  const sky=new T.Mesh(new T.SphereGeometry(9500,36,16),new T.ShaderMaterial({uniforms,vertexShader:vertex,fragmentShader:skyShader,side:T.BackSide,depthWrite:false}))
  sky.renderOrder=-100
@@ -209,7 +232,7 @@ export function createScene(el,g,geo,images,cb){
  const ship=g.pin?new T.Group():makeShip()
  const rain=rainSystem(),actions=new T.Group()
  const eaves=new Float32Array(geo.buildings.length).fill(NaN)
- scene.add(hemi,sun,sun.target,sky,sea,land,city(geo,g,uniforms,eaves),trees,parks.group,g.pin?new T.Group():landmarks(g),details(g,geo),ship,water,roads.group,rain.rain,actions)
+ scene.add(hemi,sun,sun.target,sky,sea,land,city(geo,g,uniforms,eaves),trees,parks.group,skyline,accents,ship,water,roads.group,rain.rain,actions)
  const vehicles=fleet(scene,g),district=districtMap(scene,g)
  const traffic=createTraffic(scene,g,trafficArchive),walkers=createWalkers(scene,g,geo,parks.walks)
  let trafficOn=true,walking=true,hasTrips=false,overlay=false
@@ -362,10 +385,10 @@ export function createScene(el,g,geo,images,cb){
    if(mode===2)side.roads.update(frame)
    side.motion.needsUpdate=tex.needsUpdate=true
  }
- const gold=new T.Color(0xffdfae),overcast=new T.Color(0xd5edff)
- const fair=new T.Color(0xf5f5e9),rainy=new T.Color(0xd4eaff)
- const clearAir=new T.Color(.97,.844,.68),stormAir=new T.Color(.57,.68,.76)
- function display(frame,run,newMode,showRain,original,referenceFrame,year){
+ const illuminate=atmosphere(scene,sun,hemi,sea,renderer,uniforms,mobile)
+ let localTime=14,fixedTime=false
+ function display(frame,run,newMode,showRain,original,referenceFrame,year,hour=frame.hour,locked=false){
+   localTime=hour;fixedTime=locked
    mode=newMode;uniforms.mode.value=mode
    const weather=mode===0?Math.min(frame.rain/24,1):0
    uniforms.streaks.value=showRain?1:0
@@ -383,11 +406,6 @@ export function createScene(el,g,geo,images,cb){
    trees.visible=parks.group.visible=mode===0
    if(stories)stories.visible=mode===0
    uniforms.storm.value=weather
-   sun.color.copy(gold).lerp(overcast,weather);sun.intensity=mode===0?3.26-.9*weather:3.26
-   hemi.color.copy(fair).lerp(rainy,weather)
-   uniforms.haze.value.copy(clearAir).lerp(stormAir,weather)
-   if(mode===0)scene.fog.color.copy(uniforms.haze.value).convertSRGBToLinear()
-   else scene.fog.color.set(0xc0d3d7)
    scene.fog.near=mode===0?485:1700;scene.fog.far=mode===0?3000-410*weather:6400
    dirty=true
  }
@@ -524,8 +542,12 @@ export function createScene(el,g,geo,images,cb){
    // Ambient street life is cosmetic. Keep decision overlays and modeled
    // evacuation trips free of background cars, including paused trips.
    const ambient=mode===0&&!overlay&&divide===null&&!hasTrips&&vehicleTime<0&&!reducedMotion.matches
-   traffic.draw(t-epoch,pose,!!uniforms.detail.value,ambient&&trafficOn)
-   walkers.draw(t-epoch,pose,!!uniforms.detail.value,ambient&&walking)
+   const hour=localTime+(fixedTime?0:uniforms.blendTime.value)
+   const activity=illuminate(hour,uniforms.storm.value,mode!==0||overlay)
+   const detailed=!!uniforms.detail.value,lights=uniforms.lampLevel.value
+   lamps.draw(pose,detailed,lights,mode===0&&!overlay)
+   traffic.draw(t-epoch,pose,detailed,ambient&&trafficOn,activity.cars,lights)
+   walkers.draw(t-epoch,pose,detailed,ambient&&walking,activity.walkers)
    if(uniforms.detail.value&&(dirty&&t-mirrorTime>.056||t-mirrorTime>.42)&&mode===0){
      show(right)
      mirror.copy(cam)
@@ -539,7 +561,7 @@ export function createScene(el,g,geo,images,cb){
    rain.update(cam,t-epoch,raining)
    neighborhoods.tick?.(t)
    incidents.tick(cam,width,height)
-   vehicles.draw(vehicleTime,pose[2]);draw()
+   vehicles.draw(vehicleTime,pose[2],lights);draw()
    cb.labels(screen,pose)
  }
  requestAnimationFrame(render)

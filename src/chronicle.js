@@ -4,6 +4,7 @@ import {districts,yearRun} from './years.js'
 import {neighbor} from './neighbors.js'
 import {face} from './communityView.js'
 import {tripPosition} from './evacuation.js'
+import {localHour} from './daylight.js'
 import {archivedWeather,timestamp,localClock} from './storms.js'
 import {incidents,dispatch} from './incidents.js'
 import {works,series,sequences,current,assets,cash,dateOf,total,extra,begin,buy,installations,lots,interval,measure,rebuild,results,advance,snapshot,restore,relief} from './chronology.js'
@@ -165,7 +166,7 @@ export function createChronicle({scene,grid,centers,site,ic,covers,send,changeMa
  const repairSites=(remaining,total)=>d.map(({i,x,z})=>({x,z,i,remaining:remaining[i],total:total[i]})).filter(a=>a.total>0)
  function quiet(){
    scene.setTrips([]);scene.drive(-1);scene.blend(0);scene.area(null)
-   scene.display(calm.frames[0],calm,0,false,calm,null,Number(r?.year))
+   scene.display(calm.frames[0],calm,0,false,calm,null,Number(r?.year),12)
  }
  function plan(){
    ride=report=call=trial=built=initial=null;crew='none';frame=-1;quiet()
@@ -206,7 +207,7 @@ export function createChronicle({scene,grid,centers,site,ic,covers,send,changeMa
    const h=Math.floor(now),f=built.frames[h]
    scene.blend(now-h);scene.drive(ride?now:-1)
    if(frame!==h||force){
-     frame=h;scene.display(f,built,0,showRain(),baseline,null,Number(r.year))
+     frame=h;scene.display(f,built,0,showRain(),baseline,null,Number(r.year),localHour(r.initUtc,h))
      const i=f.outageDistrict
      const outages=f.outage?[{...d[i].road,i,backup:trial.backup.includes(i)}]:[]
      scene.incidents({trees:f.trees||[],outages,focus})

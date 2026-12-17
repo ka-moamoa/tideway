@@ -1,3 +1,4 @@
+import {lampGround} from './lamps.js'
 import {roadWidth,hasShoulder,streetShader} from './streets.js'
 import {optics,floodOptics} from './water.js'
 import * as T from 'three'
@@ -57,9 +58,10 @@ export function terrain(g,map,uniforms){
    shader.fragmentShader=patch(shader.fragmentShader).replace('#include <common>',`#include <common>
    uniform vec2 pixels; uniform float groundPlane,inland,blendTime;
    uniform sampler2D envMapWater,motion;
-   float hash(vec2 p);
-   ${optics}`).replace('#include <map_pars_fragment>',`#include <map_pars_fragment>
-   ${streetShader}`).replace('#include <map_fragment>',`
+   `).replace('#include <map_pars_fragment>',`#include <map_pars_fragment>
+   ${optics}
+   ${streetShader}
+   ${lampGround}`).replace('#include <map_fragment>',`
       #include <map_fragment>
       vec3 source=diffuseColor.rgb;
       float grey=dot(source,vec3(.212,.715,.073));
@@ -86,6 +88,7 @@ export function terrain(g,map,uniforms){
         }
       }
       diffuseColor.rgb=source;
+      if(lampLevel>0.)totalEmissiveRadiance+=lampGlow(vMapUv,water,length(vViewPosition),source);
    `)
  }
  const mesh=new T.Mesh(geo,mat);mesh.receiveShadow=true
@@ -100,7 +103,8 @@ export function terrain(g,map,uniforms){
 }
 export const common=`
 uniform sampler2D depths;
-uniform float mode,clock;
+uniform float mode,clock,afterDark,twilight,occupancy;
+uniform vec3 skySun,moonDir;
 vec4 readGrid(vec2 uv){return texture2D(depths,(vec2(uv.x,1.-uv.y)*vec2(240.,220.)+.5)/vec2(241.,221.));}
 float hash(vec2 p) {
  vec3 q=fract(vec3(p.xyx)*.1031);
@@ -210,6 +214,7 @@ export function city(data,g,uniforms,eaves){
        float light=hash(floor(grid)+vec2(kind));
        float top=h-feature.y;
        vec3 glass=mix(vec3(.025,.047,.061),vec3(.117,.192,.205),light);
+       float mullion=0.;
        if(mode<.5 && detail>.5){
          // The wall is parameterized in bays and floors. Suppress fine trim
          // when the projected bay is too small to sample it consistently.
@@ -231,7 +236,7 @@ export function city(data,g,uniforms,eaves){
            vec2 bars=1.-smoothstep(vec2(.013,.019),vec2(.013,.019)+aa,edge);
            float sash=max(bars.x,bars.y)*closeUp;
            glass=mix(glass,vec3(.51,.47,.37),sash*.77);
-           glow*=1.-sash;
+           glow*=1.-sash;mullion=sash;
            float lintel=(1.-smoothstep(.25,.28,edge.x))*
              (1.-smoothstep(.025,.06,abs(fract(grid.y)-.82)));
            baseColor=mix(baseColor,vec3(.79,.70,.53),lintel*.55*closeUp);
@@ -239,9 +244,27 @@ export function city(data,g,uniforms,eaves){
              (1.-smoothstep(.26,.3,edge.y))*step(.56,fract(kind))*(1.-step(21.,h));
            baseColor=mix(baseColor,vec3(.037,.082,.069),shutter*closeUp*.87);
          }
-         totalEmissiveRadiance+=vec3(.66,.32,.08)*glow*pane.x*pane.y*step(0.,feature.y);
+         totalEmissiveRadiance+=vec3(.66,.32,.08)*glow*pane.x*pane.y*step(0.,feature.y)*(1.-afterDark);
        }else{
          glass=mix(glass,vec3(1.,.66,.28),step(.92,light)*.82);
+       }
+       if(mode<.5 && (afterDark>0.||twilight>0.)){
+         // Stable bays, warmer storefronts and mixed upstairs windows. Fade
+         // unresolved panes into a dim average to avoid sparkling in flight.
+         float floorID=floor(grid.y);
+         float variety=hash(vec2(kind,floorID));
+         float size=max(aa.x,aa.y);
+         float fine=1.-smoothstep(.25,.81,size);
+         float building=hash(buildingCenter*.044);
+         float activeShare=clamp(occupancy*.81+.19*(variety-.45)+.45*(building-.53)+.08*step(floorID,0.),.018,.87);
+         float lit=smoothstep(1.-activeShare-.07,1.-activeShare+.06,light);
+         float shade=hash(floor(grid.yx)+vec2(49.15,kind));
+         vec3 lightColor=mix(vec3(1.,.425,.116),vec3(1.,.79,.44),shade);
+         lightColor=mix(lightColor,vec3(.48,.787,1.),.87*step(.88,variety));
+         float curtain=mix(.42,1.,smoothstep(.03,.74,1.-fract(grid.y)));
+         float paneGlow=mix(.128*activeShare,pane.x*pane.y*lit*curtain*(1.-mullion*.95),fine);
+         float brightness=max(afterDark,twilight*.58)*step(0.,feature.y)*(.54+.65*shade);
+         totalEmissiveRadiance+=lightColor*brightness*(1.54*paneGlow+.03*lit*fine*exp(-8.*dot(edge,edge)));
        }
        vec2 sill=1.-smoothstep(vec2(.25,.305)-aa,vec2(.25,.305)+aa,edge);
        baseColor=mix(baseColor,vec3(.64,.58,.48),sill.x*sill.y*.66);
@@ -345,7 +368,7 @@ export function boxes(items){
 }
 // Single merged mesh for the cable stayed bridge, City Hall cupola,
 // Plant Riverside chimneys and the cathedral spires.
-export function landmarks(g){
+export function landmarks(g,bridgeLights=[]){
  const parts=[],up=new T.Vector3(0,1,0)
  function put(geo,color,x,y,z){
    if(geo.index)geo=geo.toNonIndexed()
@@ -370,6 +393,10 @@ export function landmarks(g){
  for(let t=-900;t<1000;t+=20){
    const y=grade(t),y2=grade(t+20)
    beam(bridge(t,y),bridge(t+20,y2),28,4,metal)
+   if(t%40===0){
+     beam(bridge(t,y+2),bridge(t,y+10),.32,.32,metal)
+     bridgeLights.push([...bridge(t,y+10),1])
+   }
    for(let s of [-13,0,13])beam(bridge(t,y+2.4,s),bridge(t+20,y2+2.4,s),.95,1.15)
    for(let s of [-6,6])beam(bridge(t,y+2.2,s),bridge(t+20,y2+2.2,s),12,.25,0x616a6f)
    if(Math.abs(t)>350&&t%80===0)
@@ -377,6 +404,7 @@ export function landmarks(g){
  }
  for(let t of [-168,168]){
    for(let side of [-1,1]){
+     bridgeLights.push([...bridge(t,130,side*5),-1.3])
      beam(bridge(t,-3,side*17),bridge(t,64,side*16),6,5)
      beam(bridge(t,64,side*16),bridge(t,129,side*5),5.6,4.8)
      for(let n=1;n<16;n++)for(let dir of [-1,1]){

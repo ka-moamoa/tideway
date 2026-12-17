@@ -35,7 +35,7 @@ float drops(vec2 p,float t){
  return (1.-smoothstep(.008,.046,abs(r-.36*phase)))*phase*(1.-phase)*4.;
 }
 float specular(vec3 eye,vec3 n){
- vec3 h=normalize(eye+normalize(vec3(-.83,.145,-.56)));
+ vec3 h=normalize(eye+mix(skySun,moonDir,afterDark));
  return pow(max(0.,dot(h,n)),114.);
 }
 `
@@ -70,7 +70,8 @@ void main(){
  float fresnel=.045+.91*pow(1.-clamp(dot(n,eye),0.,1.),3.);
  float sun=specular(eye,n);
  vec3 col=mix(vec3(.046,.222,.266),vec3(.11,.423,.453),.4+.23*gustStrength+.26*ripple.z);
- vec3 sky=mix(haze,vec3(.32,.57,.75),.22+.23*storm);
+ col=mix(col,col*vec3(.205,.28,.46),afterDark);
+ vec3 sky=mix(haze,vec3(.32,.57,.75),(.22+.23*storm)*(1.-afterDark));
  vec3 reflectedColor=sky;
  if(detail>.5&&mode<.5&&inland<.5){
    vec2 uv=projected.xy/projected.w*.5+.5;
@@ -79,9 +80,10 @@ void main(){
    reflectedColor=sqrt(max(vec3(0.),texture2D(reflected,clamp(uv+warping,.001,.999)).rgb));
  }
  col=mix(col,mix(sky,reflectedColor,.82),.14+.70*fresnel);
- col+=vec3(1.,.87,.66)*sun*(1.15-.68*storm)+vec3(.09,.15,.16)*ripple.z;
- col+=vec3(.69,.9,1.)*glitter*(.15+.24*storm);
- col=mix(col,vec3(.84,.96,.96),min(.88,foam));
+ vec3 glint=mix(mix(vec3(1.,.87,.66),vec3(1.,.49,.16),twilight),vec3(.30,.48,.74),afterDark);
+ col+=glint*sun*(1.15-.68*storm)+vec3(.09,.15,.16)*ripple.z*(1.-.63*afterDark);
+ col+=vec3(.69,.9,1.)*glitter*(.15+.24*storm)*(1.-.64*afterDark);
+ col=mix(col,vec3(.84,.96,.96)*(1.-.56*afterDark),min(.88,foam));
  col=mix(col,haze,smoothstep(850.,2670.,dist-max(0.,cameraPosition.y-535.)));
  if(mode>.5)col=mix(col,vec3(.062,.17,.222),.73);
  gl_FragColor=vec4(col,1.);
@@ -117,6 +119,8 @@ export const floodOptics=`
           float froth=chop*(.35+.75*ribbon);
           vec3 pool=mix(vec3(.011,.186,.257),vec3(.006,.089,.134),smoothstep(.15,.64,water));
           vec3 ref=mix(vec3(.395,.645,.72),vec3(.31,.46,.59),storm);
+          ref=mix(ref,vec3(.52,.215,.112),twilight*.68);
+          ref=mix(ref,vec3(.058,.134,.258),afterDark);
           if(inland>.5){
             vec2 at=gl_FragCoord.xy/pixels;at.y=1.-at.y;
             vec3 image=texture2D(envMapWater,clamp(at+vec2(.009,.025)*ripple.xy,.002,.998)).rgb;
@@ -126,8 +130,9 @@ export const floodOptics=`
           float rough=froth*.89;
           float edge=(1.-covered)*smoothstep(.025,.064,water)*(.28+amount)*(.68+.72*ripple.z);
           source=mix(source,waterColor,covered*.96);
-          totalEmissiveRadiance+=covered*(vec3(.006,.022,.031)+vec3(.015,.041,.061)*ripple.z+
+          totalEmissiveRadiance+=covered*afterDark*vec3(.002,.019,.036);
+          totalEmissiveRadiance+=(1.-.51*afterDark)*(covered*(vec3(.006,.022,.031)+vec3(.015,.041,.061)*ripple.z+
             vec3(.42,.74,.85)*(rough*.49+raindrop*.19)+
-            vec3(1.,.92,.77)*specular(eye,n)*.71)+vec3(.26,.64,.67)*edge;
+            vec3(1.,.92,.77)*specular(eye,n)*.71)+vec3(.26,.64,.67)*edge);
         }
       }`

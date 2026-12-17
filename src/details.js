@@ -8,7 +8,7 @@ const stone=0xeadfc9,ivory=0xfff1d4,brass=0xc99138,gold=0xffdd76,patina=0x397b74
 const slate=0x454e58,iron=0x25333b,glass=0x233e55
 const frame=(x,z,a)=>(u,y,v)=>[x+u*Math.cos(a)-v*Math.sin(a),y,z+u*Math.sin(a)+v*Math.cos(a)]
 
-export function details(g,geo){
+export function details(g,geo,lamps=[]){
   const group=new T.Group(),parts=[]
   function add(mesh,point,color){
     if(mesh.index)mesh=mesh.toNonIndexed()
@@ -200,6 +200,7 @@ export function details(g,geo){
         column(at(k,.63,2.5),.56,1.15,iron,.43,8)
         column(at(k,2.86,6.2),.18,5.9,iron,.14,8)
         column(at(k,6.05,6.2),.45,.92,0xffda89,.62,6)
+        lamps.push(at(k,6.05,6.2))
         column(at(k,6.73,6.2),.73,.52,iron,.09,6)
       }
     }
