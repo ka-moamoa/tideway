@@ -42,7 +42,11 @@ const intro=`Choose a trip that matters to you. Maybe it’s the walk to school 
 3. **Check road access.** Drag the white handle or use the arrow keys. Choose Access. In the model, just over a centimeter of water makes the difference between open and closed at hour 15. Both plans lose the road by hour 16.
 4. **Plan the pickup.** In a separate Helene exercise, try backup power at Eastern Wharf. Choose one bus and then try the other. Who could travel earlier? Who had to wait?
 
-These exercises use a 10-year rain scenario and recorded weather for Helene. The outage, road closures and ride requests are simulated. The night preview makes the outage visible. Tutorial decisions stay separate from your plans and campaigns. If your Sandbox is untouched, **Keep garden in Sandbox** lets you try more projects on the same block.
+These exercises use a 10-year rain scenario and recorded weather for Helene. The outage, road closures and ride requests are simulated. The night preview makes the outage visible. Tutorial decisions stay separate from your plans and campaigns. If you already have a Sandbox plan, **Return to my Sandbox** keeps it intact.
+
+**Continue with my garden** brings your garden into an untouched Sandbox. Try **Build plan → Raise road → Raise here** on West Gaston Street. Check the road at hour 16, then see how many hours of access the deck adds across the storm. **Undo road** gives you back the credits. Choose **Show all controls** to skip this exercise, or **Explore freely** after you finish. **Baseline** shows the street without either project. **My plan** restores your changes. The map totals include other streets, which may still flood.
+
+Choose **Other ways to play** at the end of the lessons to try a campaign or Forecast Challenge.
 
 Open [Sandbox](https://ka-moamoa.github.io/tideway/play/#savannah) to start at hour 14 of a synthetic coastal storm. Choose **Flyover** to see the waterfront. Rewind, press Play and watch which streets change first.
 

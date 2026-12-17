@@ -4,6 +4,7 @@ import {forcing,clamp} from './model.js'
 import {archive,archivedWeather,localClock} from './storms.js'
 import {incidents,dispatch} from './incidents.js'
 import {tripPosition} from './evacuation.js'
+import {blockView,drawRoad} from './lessonView.js'
 import {lessonFilm} from './lessonFilm.js'
 
 const $=id=>document.getElementById(id)
@@ -28,7 +29,7 @@ const progress=()=>{
 export function offerStarter(hash){
  if(hash)return hash==='#savannah/start'
  const p=progress()
- if(p.dismissed||p.done)return false
+ if(p.dismissed||p.step==='done')return false
  if(p.step)return true
  // Existing saves predate the tutorial. Keep their usual landing view.
  try{
@@ -98,8 +99,9 @@ export function createStarter({scene,grid,centers,send,moveSplit,ic,launch,showR
    clear();intro()
  }
  function exit(mode){
-   if(!cursor.done){cursor.dismissed=true;save()}
+   cursor.dismissed=true;save()
    pending=null;runs={};report=call=early=coach=unpowered=ride=live=null
+   $('grip').removeAttribute('aria-describedby')
    clear();step='';menu=false;root.hidden=true;root.removeAttribute('data-step');root.replaceChildren()
    document.body.classList.remove('inGame','learning')
    if(location.hash==='#savannah/start')history.replaceState(null,'',location.href.split('#')[0]+'#savannah')
@@ -110,12 +112,15 @@ export function createStarter({scene,grid,centers,send,moveSplit,ic,launch,showR
  const exitButton=()=>button('exit','x','<span>Exit lesson</span>','learnExit','aria-label="Exit lesson to Sandbox"')
  function intro(){
    const resume=cursor.step&&cursor.step!=='done'
-   const text=resume?'Continue with lesson '+(chapter(cursor.step)+1)+' of 4, “'+chapters[chapter(cursor.step)][0]+'.”':
+   const review=cursor.step==='done'&&['early','late'].includes(cursor.bus)
+   const text=review?'All four lessons are complete. Review your pickup decision or replay a lesson.':resume?'Continue with lesson '+(chapter(cursor.step)+1)+' of 4, “'+chapters[chapter(cursor.step)][0]+'.”':
      'Follow a storm from the river to a neighborhood street. Can a rain garden give people more time to leave?'
    mount('intro',`<div class="learnFade"></div>
      <div class="learnIntro">
        <h1>Savannah</h1><p>${text}</p>
-       <div>${resume?action('resume','play','Continue lesson')+button('begin','replay','Start over'):action('begin','play','Start Here')}
+       <div>${review?action('review','check','Review results'):resume?action('resume','play','Continue lesson'):action('begin','play','Start Here')}
+         ${review||resume?button('begin','replay','Start over'):''}
+         ${cursor.high?button('chapters','book','Lessons','','aria-haspopup="dialog"'):''}
          ${button('exit','','Skip to Sandbox '+ic('right'))}</div>
        <small>Four short lessons · Simulated flooding</small>
      </div>`)
@@ -134,7 +139,26 @@ export function createStarter({scene,grid,centers,send,moveSplit,ic,launch,showR
    return `<div class="learnTop">
      ${button('chapters','book',`<span>${i+1} / 4 &nbsp; ${chapters[i][0]}</span>${ic('down')}
         <span class="learnTrack" aria-hidden="true">${chapters.map((a,k)=>`<i style="--done:${k<i?100:k===i?100*pct:0}%"></i>`).join('')}</span>`,'learnChapters','aria-haspopup="dialog"')}
-     ${exitButton()}</div>`
+     ${step==='done'?'':exitButton()}</div>`
+ }
+ function more(){
+   const options=[
+     ...(canBringPlan()?[['sandbox','waves','Start fresh in Sandbox','Open a coastal storm without the garden.']]:[]),
+     ['chronicle','book','Historical campaign','Meet the neighbors during Debby and Helene.'],
+     ['campaign','campaign','30-year campaign','Plan a city through six future storms.'],
+     ['forecast','rain','Forecast Challenge','Send a bus before the forecast is certain.']
+   ]
+   const sheet=document.createElement('dialog')
+   sheet.className='learnMenu learnPaths'
+   sheet.setAttribute('aria-label','Other ways to play')
+   sheet.innerHTML=`<div><h2>Other ways to play</h2>${button('close','x','','','aria-label="Back to results"')}</div>
+     ${options.map(([k,icon,title,desc])=>button(k,icon,`<span>${title}<small>${desc}</small></span>${ic('right')}`)).join('')}`
+   present(sheet)
+ }
+ function present(sheet){
+   menu=true
+   sheet.onclose=()=>{menu=false;sheet.remove()}
+   root.append(sheet);sheet.showModal()
  }
  function chapterMenu(){
    const icon=i=>i<cursor.high||cursor.done?'check':['rain','sprout','route','bus'][i]
@@ -146,15 +170,13 @@ export function createStarter({scene,grid,centers,send,moveSplit,ic,launch,showR
        `<span>${i+1}. ${title}</span>${i>cursor.high?'Locked':ic('replay')}`,'',i>cursor.high?'disabled':'')).join('')}
     <p>${cursor.high<3?'Complete each lesson to open the next one.':'All four lessons are open. Choose one to replay it.'}</p>
     ${button('exit','left','Go to Sandbox')}`
-   menu=true
-   sheet.onclose=()=>{menu=false;sheet.remove()}
-   root.append(sheet);sheet.showModal()
+   present(sheet)
  }
  function prompt(ack,title,words,kind='',controls=''){
    return `<section class="learnDock" aria-label="Current instruction">
      <div class="learnLesson">
        ${lessonFilm(kind)}
-       <div class="learnCopy" role="status">
+       <div class="learnCopy" id="learnInstruction" role="status">
          ${ack?`<div class="learnAck">${ic('check')}${ack}</div>`:''}
          <h2>${title}</h2><p>${words}</p>
        </div>
@@ -205,14 +227,14 @@ export function createStarter({scene,grid,centers,send,moveSplit,ic,launch,showR
         dragged?'impact':'compare',dragged?action('access','route','Access'):'')
      case 'road':return twins('Closed · '+cm(report.depthBefore),'Open · '+cm(report.depthAfter))+
        '<svg id="learnRoad" aria-hidden="true"><polyline/><polyline/></svg>'+
-       prompt('Access unlocked · Hour '+lesson.crossing,'One extra hour on West Gaston',
+       prompt('Access · Back to hour '+lesson.crossing,'One extra hour on West Gaston',
         'This road closes at '+Math.round(report.threshold*100)+' cm. With the garden it stays open until hour '+(lesson.crossing+1)+'. Next, plan a pickup during Helene.','bus',action('road','bus','Try Helene'))
      case 'power':return wharfTag+prompt('Pickup lesson unlocked','A new storm at '+name,
        'In this Helene exercise, the pickup loses power at '+localClock(helene,circuit.outage.start)+'. Run the outage to see what changes.','power',action('power','play','Run outage'))
      case 'backup':return wharfTag+prompt('Grid outage · '+localClock(helene,circuit.outage.start),'Only '+unpowered.capacity+' coach seats remain',
        'The stop is dark. Switch on a microgrid to light the pickup and restore loading capacity.','power',action('backup','battery','Microgrid'))
      case 'dispatch':return wharfTag+prompt('Backup on · '+coach.capacity+' coach seats','Which bus would you send?',
-       'Look back at both departures. You get one trip. '+call.blocks[wharf.i].urgent+' riders need the early shuttle.','bus',
+       'Rewind to '+localClock(helene,early.start)+'. You can send one bus. '+call.blocks[wharf.i].urgent+' riders can’t wait for the coach.','bus',
        [early,coach].map(o=>button(o.mode?'late':'early','bus',`<span>${localClock(helene,o.start)} · ${o.label}<small>${o.served} riders · ${o.urgentServed} urgent</small></span>`,'learnRide',o.open?'':'disabled')).join(''))
      case 'ride':return sceneLabel('bus',name+' · '+localClock(helene,ride.start))+
        prompt(ride.label+' dispatched',ride.served+' riders on board','Follow the bus along the route that was open for this trip.','',button('jump','right','See results'))
@@ -223,9 +245,10 @@ export function createStarter({scene,grid,centers,send,moveSplit,ic,launch,showR
          <h1>${ride.served} riders picked up</h1>
          <p>${missed?`The coach carried ${ride.served-early.served} more people, but ${missed} missed their deadline.`:`The shuttle reached all ${ride.urgentServed} urgent riders. The later coach could have taken ${coach.served-ride.served} more people.`}</p>
          ${button('other','replay',ride.mode?'Try the early shuttle':'Try the later coach','learnRetry')}
-         <div class="learnNext">${canBringPlan()?action('keep','sprout','Keep garden in Sandbox')+button('sandbox','map','Open Sandbox'):action('sandbox','map','Back to Sandbox')}
-         </div>
-         <div class="learnMore">${button('chronicle','book','History')}${button('campaign','campaign','30-year campaign')}${button('forecast','rain','Forecast')}</div></section>`
+         ${canBringPlan()?`<div class="learnReturn"><h2>Back to West Gaston Street</h2>
+           <p>Your garden kept the road open for one extra hour. Take it into Sandbox and see if you can keep the road open longer.</p></div>`:''}
+         <div class="learnNext">${canBringPlan()?action('keep','sprout','Continue with my garden'):action('sandbox','map','Return to my Sandbox')}
+           ${button('more','','Other ways to play '+ic('right'),'','aria-haspopup="dialog"')}</div></section>`
      }
    }
 }
@@ -254,10 +277,8 @@ export function createStarter({scene,grid,centers,send,moveSplit,ic,launch,showR
    }
  }
  function aim(){
-   const narrow=innerWidth<650,portrait=innerHeight>innerWidth
-   const block=lesson.camera.slice()
-   block[2]=Math.max(420,portrait?310*innerHeight/innerWidth:lesson.camera[2])
-   block[1]+=block[2]*(narrow ? .108 : .057)
+   const portrait=innerHeight>innerWidth
+   const block=blockView()
    if(step==='pin')scene.fly([-580,655,portrait?1480:1580,12,48],1.65)
    else if(step==='ride'){
      const p=tripPosition(ride,ride.start)
@@ -273,11 +294,13 @@ export function createStarter({scene,grid,centers,send,moveSplit,ic,launch,showR
    }
  }
  function show(next){
+   const reenter=step==='intro'||step==='loading'
+   if(next==='done'&&!ride)ride=cursor.bus==='early'?early:coach
    step=next;elapsed=0;stamp=-1;menu=false
    const progressStep={running:'scrub',ride:'dispatch'}[step]||step
    cursor.step=progressStep;cursor.high=Math.max(chapter(step),cursor.high)
    cursor.dismissed=false
-   if(step==='done')cursor.done=true
+   if(step==='done'){cursor.done=true;cursor.bus=ride.mode?'late':'early'}
    save()
    const coast=chapter(step)===3
    const timing={pin:first,play:first,running:first,scrub:lesson.playTo,road:lesson.crossing,
@@ -304,9 +327,14 @@ export function createStarter({scene,grid,centers,send,moveSplit,ic,launch,showR
    }
    const kind=step==='road'?2:['build','split'].includes(step)?1:0
    draw(now,kind,true)
-   if(!['running','scrub','impact','garden','compare','backup'].includes(step))aim()
-   if(step==='split')$('grip').focus({preventScroll:true})
-   if(step==='scrub')$('learnTime').focus({preventScroll:true})
+   if(reenter||!['running','scrub','impact','garden','compare','backup'].includes(step))aim()
+   $('grip').removeAttribute('aria-describedby')
+   const control=step==='split'?$('grip'):step==='scrub'?$('learnTime'):
+     root.querySelector('.learnTarget,.learnAction,.learnRide,[data-learn=play]')
+   if(control){
+     if($('learnInstruction'))control.setAttribute('aria-describedby','learnInstruction')
+     control.focus({preventScroll:true})
+   }
  }
  function go(next){
    const coast=chapter(next)===3
@@ -318,7 +346,7 @@ export function createStarter({scene,grid,centers,send,moveSplit,ic,launch,showR
    else request(missing,()=>go(next))
  }
  function divided(n){
-   if(step!=='split'||dragged||Math.abs(n-50)<6)return
+   if(step!=='split'||dragged||Math.abs(n-50)<1)return
    dragged=true
    // Keep the native slider focused and its pointer capture intact.
    const dock=root.querySelector('.learnDock')
@@ -330,8 +358,23 @@ export function createStarter({scene,grid,centers,send,moveSplit,ic,launch,showR
    ride=o
    go(motion.matches?'done':'ride')
  }
+ // A reload in the pickup chapter may have loaded only Helene. Wait for
+ // both matching runs before handing control to Sandbox in a single frame.
+ function continueGarden(){
+   const missing=['base','plan'].find(k=>!runs[k])
+   if(missing){
+     mount('loading',exitButton()+`<div class="learnWaiting" role="status">${ic('sprout')} Restoring West Gaston Street…</div>`)
+     request(missing,continueGarden)
+     return
+   }
+   const garden=runs.plan,original=runs.base,summary=report
+   exit()
+   bringPlan(lesson,original,garden,summary)
+ }
  function choose(cmd){
-   if(cmd==='keep'&&step==='done'&&canBringPlan()){exit();bringPlan(lesson);return}
+   if(cmd==='keep'&&step==='done'&&canBringPlan()){continueGarden();return}
+   if(cmd==='more'){more();return}
+   if(cmd==='review'){go('done');return}
    if(cmd==='exit'||cmd==='sandbox'){exit();return}
    if(cmd==='chapters'){chapterMenu();return}
    if(cmd==='close'){root.querySelector('dialog').close();return}
@@ -377,13 +420,7 @@ export function createStarter({scene,grid,centers,send,moveSplit,ic,launch,showR
  }
  function label(project){
    if(step==='road'){
-     const points=grid.network.links[report.road.link].p.map(([x,z])=>{
-       const p=project(x,z,.6)
-       return p.visible?Math.round(p.x)+','+Math.round(p.y):''
-     }).join(' ')
-     const line=$('learnRoad')
-     if(line.firstElementChild.getAttribute('points')!==points)
-       for(const node of line.children)node.setAttribute('points',points)
+     drawRoad($('learnRoad'),grid.network.links[report.road.link],project)
      return
    }
    const pin=$('learnPin')
@@ -395,6 +432,11 @@ export function createStarter({scene,grid,centers,send,moveSplit,ic,launch,showR
  }
  function key(e){
    if(menu)return
+   if(step==='split'&&dragged&&e.target===$('grip')&&e.key==='Tab'&&!e.shiftKey){
+     e.preventDefault()
+     root.querySelector('[data-learn=access]').focus({preventScroll:true})
+     return
+   }
    if(e.key==='Escape')exit()
    if(e.code==='Space'&&step==='play'&&!e.target.closest('button')){e.preventDefault();choose('play')}
  }

@@ -551,3 +551,32 @@ body.comparing #tools{z-index:1}
  #timeLabel small{font-size:9px}
  #timer{gap:4px}
 }
+
+/* With a plan on a small screen, a collapsed summary must leave room
+   to see the street while switching between Baseline and My plan. */
+@media(max-width:730px) and (min-height:561px){
+ :where(body:not(.comparing)) #stats:where(:has(#numbers[hidden]):has(#versus:not([hidden]))){
+   display:grid;grid-template-columns:1fr 1fr;width:min(388px,100% - 2 * var(--in));align-items:center;
+   & .weatherline,& #weather small,& #weather em{display:none}
+   & #weather{height:43px;min-width:0;padding:6px 9px;gap:6px}
+   & #weather .storm{width:24px;height:25px;flex-shrink:0}
+   & #weather strong{font-size:12px}
+   & #impact{border-top:none}
+   & #impact .headline{padding:10px 8px;height:43px;font-size:11px;gap:4px}
+   & #logButtons{margin:0 10px;gap:6px;padding:0 0 6px;border-top:none}
+   & #logButtons button{min-height:38px}
+   & #versus{margin:0 6px 6px}
+   & #versus button{height:33px;font-size:11px}
+   @media(max-height:665px){
+     width:min(388px,100% - 2 * var(--in) - 48px);
+     & #impact .headline{white-space:normal;text-align:left}
+     & #logButtons{margin-inline:8px}
+   }
+   @media(max-height:665px) and (max-width:389px){
+     & #logButtons em,& #weather .storm{display:none}
+   }
+ }
+}
+@media(max-width:389px) and (min-height:561px){
+ #stats:has(#numbers[hidden]):has(#versus:not([hidden])) #found{display:none}
+}

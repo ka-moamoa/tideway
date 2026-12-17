@@ -36,3 +36,12 @@ const blocked=run=>run.frames.slice(crossing-1,crossing+2).map(f=>f.blocked[repo
 assert.deepEqual(blocked(base),[0,1,1])
 assert.deepEqual(blocked(plan),[0,0,1])
 console.log('West Gaston tutorial verified the rain garden, local entry exposures and one extra open road hour.')
+
+const spot=grid.network.nearest(report.road.x,report.road.z,false)
+assert.equal(spot.link,report.road.link)
+const deck={type:'road',x:spot.x,z:spot.z,angle:spot.angle}
+const raised=yearRun(grid,{settings,actions:[project,deck]})
+assert.equal(raised.frames[crossing+1].blocked[spot.link],0)
+const cuts=run=>run.frames.slice(1).filter(frame=>frame.blocked[spot.link]).length
+assert.equal(cuts(plan)-cuts(raised),9)
+console.log('First Sandbox project verified nine more hours of access compared with the garden alone.')

@@ -4,6 +4,8 @@
 
 New players who open the game without a map link begin with **Start Here**. Follow the river to West Gaston Street, play a storm, plant a rain garden, compare access and schedule a pickup during a simulated Helene outage. The nine silent animated illustrations work offline. Reduced motion gives still instructions. Choose the chapter name to repeat unlocked lessons, or exit to Sandbox at any point. Reopen the tutorial through **Campaign** or **Help**. Progress is saved locally, separately from game saves and project budgets. Direct mode links bypass onboarding.
 
+At the end, **Continue with my garden** carries the same storm, block and rain garden into an untouched Sandbox. Try raising West Gaston Street at hour 16 and check how many more hours the road stays open. You can undo the road or choose **Show all controls** to explore on your own. **Other ways to play** offers a fresh storm, either campaign and Forecast Challenge. If a workshop plan is already open, the tutorial offers to return to that plan.
+
 ![Savannah riverfront in Tideway](docs/media/poster.jpg)
 
 Open the game online or open a built copy of Tideway.html in a desktop browser with WebGL 2 and hardware acceleration. Both maps, the simulation, search indexes and generated storm soundscape work offline. The opening view is downtown Savannah and part of Hutchinson Island. **Community → Switch to Pin Point** loads a separate study area in Chatham County. These two windows leave gaps in the regional road system.

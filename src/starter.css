@@ -52,8 +52,8 @@ body.learning #credits{z-index:9;bottom:3px}
 .learnTarget:before,.learnTarget:after{position:absolute;left:50%;transform:translateX(-50%);content:"";background:var(--lime)}
 .learnTarget:before{top:100%;height:24px;width:2px}
 .learnTarget:after{top:calc(100% + 16px);width:12px;height:12px;border:2px solid #162b32;border-radius:50%;box-shadow:0 0 0 7px #c2f77c57}
-#learnRoad{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#112732;stroke-linecap:round;stroke-width:4;stroke-dasharray:7 9}
-#learnRoad polyline+polyline{stroke:white;stroke-width:2}
+:is(#learnRoad,.fpRoad){position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#112732;stroke-linecap:round;stroke-width:4;stroke-dasharray:7 9}
+:is(#learnRoad,.fpRoad) polyline+polyline{stroke:white;stroke-width:2}
 #starter:is([data-step=play],[data-step=running],[data-step=scrub]) .learnDock{bottom:calc(var(--floor) + 94px)}
 .learnTimebar{display:flex;align-items:center;gap:17px;padding:14px 18px;min-height:82px}
 #starter .learnTimebar button{width:46px;height:46px;border-radius:50%;background-color:#233b47}
@@ -83,11 +83,14 @@ body.inGame.learning #grip{top:46%}
 #starter .learnFinish h1{font-size:clamp(26px,3vw,34px);letter-spacing:-.035em;line-height:1.2}
 #starter .learnFinish p{font-size:16px}
 #starter .learnRetry{color:var(--sea);padding:10px 0;font-size:14px;margin:6px 0 9px}
-.learnNext,.learnMore{display:flex;gap:10px;flex-wrap:wrap}
-#starter :is(.learnNext,.learnMore) button{flex:1 1 auto;font-size:14px}
+.learnNext{display:flex;gap:10px;flex-wrap:wrap}
+#starter .learnNext button{flex:1 1 auto;font-size:14px}
 #starter .learnNext button:not(.learnAction){background:#29444f}
-.learnMore{margin-top:4px}
-#starter .learnMore button{font-size:13px;color:#c0d1dc}
+.learnReturn{border-top:1px solid #ceeaff38;padding-top:16px;margin-bottom:18px}
+#starter .learnReturn h2{font-size:18px}
+#starter .learnPaths>button{white-space:normal;padding:13px;gap:13px}
+#starter .learnPaths>button:hover{background-color:#26404d}
+#starter .learnPaths small{margin-top:4px;line-height:1.4}
 #starter .learnMenu{padding:20px;width:min(390px,100vw - 32px);border-radius:18px;border:1px solid #b1ebf938;color:#f4f9fb;background:#0f222b}
 .learnMenu::backdrop{background:#05141ccc}
 .learnMenu>div{display:flex;align-items:center;justify-content:space-between}
@@ -117,8 +120,7 @@ body.inGame.learning #grip{top:46%}
  .learnTwins{top:78px;gap:9px}
  .learnTwins>div{padding:9px 11px}
  .learnTwins b{font-size:14px}
- #starter .learnMore button{padding:9px 4px;font-size:12px}
- #starter .learnMore button svg{display:none}
+ #starter .learnNext button{flex-basis:100%}
  #starter .learnTarget{font-size:14px}
  .learnTimebar{gap:10px;padding:10px;min-height:70px}
  #learnHour{font-size:15px;min-width:65px}
@@ -157,4 +159,46 @@ body.inGame.learning #grip{top:46%}
  .learnTwins b{font-size:12px}
  body.inGame.learning #grip{top:42%}
  #starter .learnFinish{max-height:calc(100dvh - 90px)}
+}
+
+/* Keep the live Sandbox and its comparison slider, introducing one action at a time. */
+body[data-practice] :is(#labels,#location,#stats,#legend,#tools,footer,#notice,#readout,header nav,header .brand,header .commands>button:not(#build)){display:none!important}
+body[data-practice] header{display:flex;justify-content:flex-end;height:auto;left:auto}
+body[data-practice]:not([data-practice=garden]) header{display:none}
+body[data-practice] #divider{top:0;bottom:0;z-index:2}
+body[data-practice] #grip{top:46%}
+body[data-practice] #paired{top:calc(var(--in) + 64px)}
+body[data-practice] #scope:disabled{opacity:1;cursor:default}
+body[data-practice] #scope svg{display:none}
+body[data-practice] #build{box-shadow:0 2px 8px #14220a70,0 0 0 3px #203a21}
+#firstProject{position:fixed;inset:0;pointer-events:none;z-index:7;outline:none}
+#firstProject button{pointer-events:auto;padding:11px 15px;border-radius:11px;min-height:44px}
+.fpAll{position:absolute;left:var(--in);top:calc(var(--in) + 5px);font-size:14px}
+.fpAll:hover,.fpActions button:not(.primary):hover{background-color:#345260}
+.fpCoach{position:absolute;left:50%;transform:translateX(-50%);bottom:max(30px,env(safe-area-inset-bottom));display:flex;align-items:center;gap:18px;width:min(690px,100% - 24px);padding:20px;border-radius:17px;pointer-events:auto;max-height:54dvh;overflow:auto}
+.fpCoach h2{font-size:21px;line-height:1.2;margin:6px 0;letter-spacing:-.035em;font-weight:800;text-wrap:balance}
+.fpCoach p{margin:0;font-size:14px;color:#dbe6ea;text-wrap:pretty}
+.fpStatus{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--sea)}
+.fpStatus svg{width:17px;height:17px}
+.fpActions{display:flex;flex-direction:column-reverse;gap:8px;margin-left:auto}
+.fpActions button:not(.primary){background:#28414d}
+.fpPoint{position:absolute;top:0;left:0;margin-top:-21px;background:var(--lime);color:var(--ink);box-shadow:0 0 0 2px #112732,0 5px 12px #0d1d2980}
+.fpPoint::after{content:"";position:absolute;top:100%;left:calc(50% - 2px);height:23px;width:4px;background:var(--lime);box-shadow:0 0 0 1px #112732}
+.fpPoint:hover{background-color:#e2ffbd}
+@media(max-width:670px){
+ .fpCoach{padding:15px;gap:12px;flex-wrap:wrap}
+ .fpCoach h2{font-size:18px}
+ .fpCoach p,.fpAll{font-size:13px}
+ .fpActions{flex-direction:row;width:100%}
+ .fpActions button{flex:auto}
+ .fpCoach .lessonFilm{width:68px}
+ #fpPrompt{flex:1}
+ .fpStatus{font-size:12px}
+ .fpAll{top:var(--in)}
+ #firstProject button{padding:10px 12px}
+}
+@media(max-width:375px),(max-height:480px){
+ .fpCoach .lessonFilm,.fpAll svg,.fpActions button:first-child:not(:only-child) svg{display:none}
+ .fpCoach{padding:12px;bottom:21px}
+ #firstProject button{padding:10px;font-size:13px}
 }

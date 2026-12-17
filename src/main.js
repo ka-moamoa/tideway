@@ -2,6 +2,7 @@ import {dial,localHour,daylight,wrapHour} from './daylight.js'
 import {archiveNames,stormFor,archivedWeather,isEdited,timestamp,localClock,localDay,eastern} from './storms.js'
 import {stormLibrary} from './library.js'
 import {createForecast} from './forecast.js'
+import {firstProject} from './firstProject.js'
 import {createStarter,offerStarter} from './starter.js'
 import {createChronicle} from './chronicle.js'
 import {createYears} from './campaign.js'
@@ -88,7 +89,7 @@ const landmarkViews={
 let state={...defaultSettings,site},clock=scenic?0:14,playing=false,speed=1,mode=0,base,plan,baseline=false
 let grid,geo,centers,scene,worker,job=0,busy=false,panel='',toast,activeTool='',angle=0,actions=[],undo=[],inspect=null
 const journal=newJournal()
-let starter,chronicle,forecast,years,game,coaching,stressBase=null,oddsFactor=2,oddsSeed=1
+let starter,practice,chronicle,forecast,years,game,coaching,stressBase=null,oddsFactor=2,oddsSeed=1
 let custom=null,activeWeather=0,showLabels=true,showRain=true,showTraffic=true,showWalkers=true,trafficYear=0,currentFrame=-1,previousRun,previousMode,flyover=false
 const budget=()=>12-sum(actions.map(a=>tools[a.type].cost)), current=()=>baseline?base:plan
 const tip=(s,ms=2850)=>{clearTimeout(toast);$('notice').textContent=s;$('notice').hidden=!s;if(s)toast=setTimeout(()=>$('notice').hidden=true,ms)}
@@ -571,6 +572,7 @@ function receive({id,baseline:b,plan:p,test,stressResult,testBase,...data}){
  if(found&&$('loading').hidden)tip('Discovery · '+found+'  —  See Discover',4300)
  $('loading').hidden=true
  plot();redraw(true);markers()
+ if(practice?.active())practice.receive(plan)
  if(id===1&&offerStarter(location.hash))action('start')
  if(id===1&&scenic)scene.fly(scenic,1.75)
  if(id===autoJob){autoJob=0;speed=1;playing=true;player()}
@@ -670,23 +672,25 @@ function buildContent(){
  const safe=!d.newly&&delta<=0,roadTarget=Math.min(3,base.closed)
  const goal=(icon,title,value,target)=>{
    const met=safe&&target>0&&value>=target
-   const progress=value<0?`${f(-value)} more`:target?`${f(value)} / ${target}`:'None cut'
+   const progress=value<0?`${f(-value)} more`:target?`${f(value)} (goal ${target})`:'None cut'
    return `<div class="goal${met?' met':''}">${ic(met?'check':icon)} ${title}<b>${progress}</b></div>`
  }
  const isolation=delta?`${f(Math.abs(delta))} ${delta<0?'fewer':'more'} isolated junctions at peak`:'Peak isolation unchanged'
- return `<div class="planGoals" aria-live="polite">
- ${goal('building','Protect five buildings',d.spared,5)}
- ${goal('route','Fewer road links cut at peak',base.closed-plan.closed,roadTarget)}
+ const compact=mobile()||innerHeight<=700
+ const catalog=`${tabs([['core','Essentials'],['everyday','Neighborhood'],['future','Futures lab']],buildPage,'catalog')}
+ ${buildPage==='future'?`<div class="future">${ic('rocket')} <span>Experimental challenge<br><small>Can your concept survive a blackout?</small></span></div><p class="hint">Fictional district deployments and capacities. Select a concept for its limits.</p>`:''}
+ <div class="toolgrid">${Object.entries(tools).filter(([,t])=>(t.group||'core')===buildPage).map(([k,t])=>choice('tool-'+k,t.icon,t.name,buildPage==='future'?({swarm:'Six-hour drone response',float:'Lift with rising water',vault:'Power-dependent storage'})[k]:'',`<b>${t.cost} cr</b>`,activeTool===k).replace('<button ',t.cost>free?'<button disabled ':'<button ')).join('')}</div>
+ ${activeTool?`<p class="hint">${tools[activeTool].desc}</p>${activeTool==='wall'?wide('rotate','rotate','Rotate barrier · '+angle+'°'):''}`:''}`
+ return `${compact?catalog:''}<div class="planGoals" aria-live="polite">
+ ${goal('building','Buildings spared',d.spared,5)}
+ ${goal('route','Fewer closures at map peak',base.closed-plan.closed,roadTarget)}
  <small class="${safe?'':'warning'}">${actions.length?`${safe?'':'Try again · '}${f(d.newly)} newly exposed · ${isolation}`:'No new exposures or increase in peak isolation.'}</small>
  </div>
  ${coaching&&!busy&&(coaching.spot||plan.closed)?`<div class="set findTargets">${coaching.spot?wide('findBlock','target','Find exposed block'):''}${plan.closed?wide('findRoad','route','Find cut road'):''}</div>`:''}
  <div class="funds" aria-label="Remaining credits">${Array.from({length:12},(_,i)=>`<i class="${i<free?'remaining':''}"></i>`).join('')}</div>
  <small>${free} of 12 credits left · Illustrative costs</small>
  ${coaching&&!busy?`<div class="coach">${escape(mode===2&&!actions.length?'Red lines mark road links cut at this hour. Try Raise road on one of them.':coaching.feedback)}</div>`:''}
- ${tabs([['core','Essentials'],['everyday','Neighborhood'],['future','Futures lab']],buildPage,'catalog')}
- ${buildPage==='future'?`<div class="future">${ic('rocket')} <span>Experimental challenge<br><small>Can your concept survive a blackout?</small></span></div><p class="hint">Fictional district deployments and capacities. Select a concept for its limits.</p>`:''}
- <div class="toolgrid">${Object.entries(tools).filter(([,t])=>(t.group||'core')===buildPage).map(([k,t])=>choice('tool-'+k,t.icon,t.name,buildPage==='future'?({swarm:'Six-hour drone response',float:'Lift with rising water',vault:'Power-dependent storage'})[k]:'',`<b>${t.cost} cr</b>`,activeTool===k).replace('<button ',t.cost>free?'<button disabled ':'<button ')).join('')}</div>
- ${activeTool?`<p class="hint">${tools[activeTool].desc}</p>${activeTool==='wall'?wide('rotate','rotate','Rotate barrier · '+angle+'°'):''}`:''}
+ ${compact?'':catalog}
  ${actions.length?`<button class="primary" data-act="showPair">${ic('compare')} Compare on map</button>`:''}
  <div class="set">${actions.length?wide('test','shield','Stress test'):''}${wide('details','layers','Compare totals')}</div>
  <div class="set">${wide('save','save','Save plan')}${wide('clear','replay','Clear')}</div>`
@@ -819,6 +823,7 @@ function markers(){
  (baseline?[]:actions).map((a,i)=>`<div class="label project"><button title="Review ${tools[a.type].name}" data-act="project-${i}">${ic(tools[a.type].icon)}</button></div>`).join('')
 }
 function labels(project,pose){
+ if(practice?.active()){practice.label(project);return}
  if(starter?.active()){starter.label(project);return}
  if(chronicle?.active()){chronicle.label(project);return}
  if(forecast?.active()){forecast.label(project);return}
@@ -846,16 +851,16 @@ function labels(project,pose){
  }
 }
 function validPoint(p){return p&&Number.isFinite(p.x)&&Number.isFinite(p.z)&&Math.abs(p.x)<=2390&&p.z>=-1990&&p.z<=2390}
-function placement(p){
- if(!activeTool||baseline||!validPoint(p))return
+function placement(p,type=activeTool){
+ if(!type||baseline||!validPoint(p))return
  let {x,z}=p,theta=angle*Math.PI/180
- if(activeTool==='road'){
+ if(type==='road'){
    const near=grid.network.nearest(x,z,false)
    if(!near||near.distance>95)return
    x=near.x;z=near.z;theta=near.angle
  }
  if(grid.wet[grid.cell(x,z)])return
- return {type:activeTool,x,z,angle:theta}
+ return {type,x,z,angle:theta}
 }
 function commit(next){
  undo.push(actions);actions=next;baseline=false
@@ -864,6 +869,7 @@ function commit(next){
  scene.projects(actions);markers();compute()
 }
 function click(p){
+ if(practice?.active()){practice.map(p);return}
  if(starter?.active()){starter.map(p);return}
  if(chronicle?.active()||game?.active()||years?.active()||forecast?.active())return
  if(panel==='community'&&validPoint(p)){
@@ -998,7 +1004,11 @@ function findRoad(){
  if(spot)focusBuildTarget(spot.x,spot.z,spot.d,0,68)
  tip(`${spot?spot.name:'Access'} · ${f(frame.closed)} links cut at hour ${clock}. Try Raise road on a red line.`,4000)
 }
+function undoLast(){
+ if(undo.length){actions=undo.pop();baseline=false;scene.projects(actions);markers();compute()}
+}
 function action(k,shortcut){
+ if(practice?.active()){practice.action(k);return}
  if(starter?.active())return
  if(chronicle?.active()||game?.active()||years?.active()||forecast?.active())return
  if(k==='start'){
@@ -1115,7 +1125,7 @@ function action(k,shortcut){
   case 'inspectZoom':scene.focus(inspect.x,inspect.z,380);break
   case 'run':state=draft;stopPlay();open('');compute(true);break
   case 'rotate':angle=(angle+30)%180;open('build',true);break
-  case 'undo':if(undo.length){actions=undo.pop();baseline=false;scene.projects(actions);markers();compute()}break
+  case 'undo':undoLast();break
   case 'clear':commit([]);break
   case 'base':case 'plan':baseline=k==='base';if(baseline){activeTool='';document.body.classList.remove('placing');if(panel==='build')open('build',true)}scene.projects(baseline?[]:actions);markers();redraw(true);break
   case 'save':save();break
@@ -1142,6 +1152,7 @@ document.onclick=e=>{
 }
 document.onkeydown=e=>{
  if($('howToPlay').open||$('fieldGuide').open||$('stormLibrary').open)return
+ if(practice?.active()){practice.key(e);return}
  if(starter?.active()){starter.key(e);return}
  if(chronicle?.active()){chronicle.key(e);return}
  if(forecast?.active()){forecast.key(e);return}
@@ -1230,16 +1241,31 @@ async function boot(){
    send:data=>{if(!worker)return false;worker.postMessage(data);return true},
    saveJSON
  }
+ if(!pin)practice=firstProject({scene,grid,ic,budget,undo:undoLast,
+    access:hour=>{compareView(false);clock=hour;setMode(2,false);scene.area(null)},
+    placeRoad:road=>{
+      const project=placement(road,'road')
+      if(!project||budget()<tools.road.cost)return false
+      commit(actions.concat(project));return true
+    },
+    release:wasGarden=>{
+      tip('')
+      if(!wasGarden)actionCollapse()
+      $('world').focus({preventScroll:true})
+    }
+ })
  if(!pin)starter=createStarter({...shared,launch:mode=>action(mode),
     // Only offer a handoff from an untouched Sandbox. Returning to a
     // workshop plan always brings back the original actions and clock.
     canBringPlan:()=>job===1&&!actions.length&&!undo.length&&!custom&&!observations.length&&!note&&state.preset===defaultSettings.preset,
-    bringPlan:lesson=>{
+    bringPlan:(lesson,original,garden,summary)=>{
       setLayer('');selected=null;inspect=null;$('readout').hidden=true
       state={...lesson.settings};clock=lesson.peak;divider=50;local=true
       actions=[{...lesson.project}];undo=[[]];baseline=false
-      setMode(1,false);compareView(true);targetProject(0,false)
-      scene.fly(lesson.camera,1.2);compute(true)
+      base=original;plan=garden
+      targetProject(0,false);compareView(true);setMode(1,false)
+      practice.start(summary)
+      receive({id:++job,baseline:original,plan:garden})
     }
  })
  forecast=createForecast({...shared,escape,openGuide:()=>openGuide('forecast')})

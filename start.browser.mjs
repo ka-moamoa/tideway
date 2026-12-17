@@ -22,6 +22,13 @@ async function session(name){
  const control=k=>root.locator('[data-learn="'+k+'"]:visible').first()
  const press=k=>touch?control(k).tap():control(k).click()
  const act=k=>page.locator('[data-act="'+k+'"]:visible').first().click()
+ const controls=()=>page.locator('button:visible, input:visible, select:visible, [role=slider]:visible').count()
+ const practice=async step=>{
+   await page.locator('body[data-practice="'+step+'"] #firstProject').waitFor()
+   await page.waitForTimeout(350)
+   await page.screenshot({path:out+'/'+name+'-practice-'+step+'.png'})
+   assert.deepEqual(errors,[])
+ }
  async function visit(hash=''){
    await page.goto('about:blank') // A hash-only navigation would keep the old document.
    await page.goto(base.href+hash,{timeout:60000})
@@ -51,8 +58,10 @@ async function session(name){
      await visit()
      await phase('intro');await press('begin');await phase('pin');await press('pin')
      await phase('play');await press('play');await phase('scrub')
+     const hour=await page.inputValue('#learnTime')
      await page.reload({timeout:60000});await phase('intro');await press('resume')
-     await phase('scrub')
+     await check('scrub')
+     assert.equal(await page.inputValue('#learnTime'),hour)
      await press('chapters')
      assert.equal(await root.locator('dialog button:disabled').count(),3)
      await press('chapter-0');await phase('pin')
@@ -61,7 +70,8 @@ async function session(name){
      console.log('Interrupted lesson resumed and opting out persisted.')
      return
    }
-   if(touch){await visit('#savannah');await sandbox()}
+   let fullControls
+   if(touch){await visit('#savannah');await sandbox();fullControls=await controls()}
    await visit(touch?'#savannah/start':'')
    await check('intro')
    assert.equal(await page.locator('#build').isVisible(),false)
@@ -89,11 +99,14 @@ async function session(name){
      await page.mouse.move(pos.x-35,pos.y+pos.height/2,{steps:6})
      await page.mouse.up()
      assert.ok(Number(await grip.getAttribute('aria-valuenow'))<original-6)
+     await press('access')
    }else{
-     for(let i=0;i<5;i++)await page.keyboard.press('ArrowLeft')
-     assert.equal(Number(await grip.getAttribute('aria-valuenow')),original-10)
+     await page.keyboard.press('ArrowLeft')
+     assert.ok(Number(await grip.getAttribute('aria-valuenow'))<original)
+     await page.keyboard.press('Tab')
+     assert.equal(await page.evaluate(()=>document.activeElement.dataset.learn),'access')
+     await page.keyboard.press('Enter')
    }
-   await press('access')
    for(const step of ['road','power','backup']){await check(step);await press(step)}
    await check('dispatch');await press(touch?'late':'early')
    if(!touch)await phase('ride')
@@ -105,10 +118,54 @@ async function session(name){
      await press('chapters')
      assert.equal(await root.locator('dialog button:disabled').count(),0)
      await press('close')
-     await press('keep');await sandbox()
-     await page.waitForFunction(()=>document.getElementById('prior').textContent==='7'&&document.getElementById('later').textContent==='4')
+     // Start observing before the tap. Waiting for the final counts would
+     // miss a flash of the previous coastal storm during the handoff.
+     const [first]=await Promise.all([page.waitForFunction(()=>{
+       const el=id=>document.getElementById(id)
+       if(!el('starter').hidden||!el('build').getClientRects().length)return false
+       return {
+         paired:!!el('paired').getClientRects().length,
+         counts:[el('prior').textContent,el('later').textContent],
+         notice:el('notice').getClientRects().length?el('notice').textContent:''
+       }
+     }),press('keep')])
+     const initial=await first.jsonValue()
+     assert.equal(initial.paired,true)
+     assert.deepEqual(initial.counts,['7','4'])
+     assert.doesNotMatch(initial.notice,/simulating/i)
+     await sandbox();await practice('garden')
+     const gardenControls=await controls()
+     assert.ok(gardenControls<fullControls,'Garden handoff must expose fewer controls than Sandbox')
+     console.log('Visible phone controls, garden and full Sandbox',gardenControls,fullControls)
+     await page.locator('#build').tap();await practice('choose')
+     assert.equal(await page.textContent('#elapsed'),'16:00')
+     await page.locator('[data-act=tool-road]:visible').tap();await practice('place')
+     await page.locator('[data-act=raiseHere]:visible').tap();await practice('result')
+     const result=await page.innerText('#firstProject')
+     assert.match(result,/\b9\b/)
+     assert.match(result,/open/i)
+     assert.equal(await page.textContent('#count'),'2')
+     await page.locator('[data-act=undoRoad]:visible').tap()
+     await page.locator('body[data-practice=choose] #firstProject').waitFor()
+     assert.equal(await page.textContent('#count'),'1')
+     await page.locator('[data-act=allControls]:visible').tap()
+     await page.locator('body[data-practice]').waitFor({state:'detached'})
+     await sandbox()
+     assert.equal(await page.textContent('#count'),'1')
+     assert.ok((await controls())>gardenControls)
+     await act('base');await act('plan')
+     await act('build')
+     // A first-time player should see at least one project, even before scrolling.
+     const visibleProject=await page.locator('#drawer .toolgrid button').evaluateAll(btns=>btns.some(b=>{
+       const r=b.getBoundingClientRect()
+       return r.bottom<innerHeight&&r.right<innerWidth&&b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))
+     }))
+     assert.ok(visibleProject)
+     await act('close')
    }else{
-     await press('sandbox');await sandbox()
+     await press('more');await press('sandbox');await sandbox()
+     assert.equal(await page.textContent('#count'),'')
+     assert.match(await page.textContent('#event'),/coastal storm/i)
    }
    await visit();await sandbox()
    if(!touch){
@@ -118,7 +175,9 @@ async function session(name){
      const plan=()=>page.evaluate(()=>['count','elapsed'].map(id=>document.getElementById(id).textContent))
      const before=await plan()
      assert.deepEqual(before,['1','17:00'])
-     await act('help');await act('start');await phase('intro');await press('exit');await sandbox()
+     await act('help');await act('start');await phase('intro');await press('review');await phase('done')
+     assert.equal(await control('keep').count(),0)
+     await press('sandbox');await sandbox()
      assert.deepEqual(await plan(),before)
      await act('campaign')
      await page.locator('[data-year=tutorial]').click()
